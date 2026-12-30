@@ -55,7 +55,7 @@ export function insights(games, extra = null) {
     if (castle) { o.castled++; o.castleAt.push(castle); }
     const op = g.opening ? g.opening[1].split(':')[0] : 'Other', side = g.me === 'w' ? o.openW : o.openB, r = side[op] = side[op] || { n: 0, w: 0, l: 0 }; r.n++; if (won) r.w++; else if (lost) r.l++;
     // clock
-    const base = +(String(g.tc || '').split('+')[0]) || 0, inc = +(String(g.tc || '').split('+')[1]) || 0, clk = g.moves.map(m => m.clk);
+    const base = +(String(g.tc || '').split('+')[0]) || 0, inc = +(String(g.tc || '').split('+')[1]) || 0, clk = (g.moves || g.steps || []).map(m => m.clk);
     if (base >= 180 && clk.some(x => x !== undefined)) {
       o.time.games++; if (g.res === 'timeout') o.time.lost++;
       let last = base; mine.forEach(s => { const c = clk[s.i]; if (c === undefined) return; const used = Math.max(0, last - c + inc); o.time.avg.push(used); if (used > 45) o.time.slow++; last = c; });

@@ -15,6 +15,7 @@ import { waits } from './resume.js';
 import { covers } from './fun.js';
 import { PIC } from './basepics.js';
 import { daysOn } from './days.js';
+import { yearCard, countIn } from './year.js';
 
 const DOORS = [['play', 'swords', 'Play', '#ffc94d'], ['learn', 'graduation-cap', 'Learn', '#5fb7e8'], ['puzzles', 'puzzle', 'Puzzles', '#8fca57'], ['mistakes', 'rotate-ccw', 'My mistakes', '#ff8ac0'], ['gotham', 'play', 'GothamChess', '#f0ead9'], ['openings', 'book-open', 'Openings', '#ff9d6b']];
 
@@ -26,7 +27,7 @@ export function home(host, o, nav) {
       <div class="hwho"><h1>${esc(STAGES[g].name)}</h1><p>${known() ? `Level ${state.elo}` : 'New here'}</p>${nx ? `<span class="gb"><i style="width:${pc}%"></i></span><small>${known() ? `Grows at level ${nx.at}` : 'Level: not known yet'}</small>` : '<small>Nobody laughs at his name any more</small>'}</div>
       <div class="hop">${s ? `<span class="stk" title="Days in a row">${icon('flame')}${s === 1 ? 'Day one!' : `${s} days`}</span>` : ''}<button class="gear mus" data-do="mus" aria-label="${musicOn() ? 'Music off' : 'Music on'}">${icon(musicOn() ? 'music' : 'music-off')}</button><button class="gear" data-do="set" aria-label="Settings">${icon('settings')}</button></div><div class="cont"></div></section>
     <div class="nline"></div><div class="six" role="navigation" aria-label="Where to?">${DOORS.map(([v, i, t, c]) => `<button style="--c:${c}" data-do="go" data-x="${v}">${icon(i)}<b>${t}</b></button>`).join('')}</div>
-    <button class="lstg" data-do="go" data-x="games">${icon('chart-no-axes-column-increasing')}<span><b>My games</b><small>Go through every match with Miku</small></span>${icon('chevron-right')}</button>
+    <div class="yrs">${yearCard(state.yrn || 0)}</div><button class="lstg" data-do="go" data-x="games">${icon('chart-no-axes-column-increasing')}<span><b>My games</b><small>Go through every match with Miku</small></span>${icon('chevron-right')}</button>
     <section class="sec"><h2 class="hrow">Something different<button class="lnk" data-do="go" data-x="fun">All games${icon('chevron-right')}</button></h2>${covers()}</section>${coachNotes && coachNotes.text ? `<section class="cnote"><img src="img/cast/miku_happy.webp" alt=""><div><h2>${esc(coachNotes.title || 'New from Miku')}</h2><p>${esc(coachNotes.text)}</p></div></section>` : ''}<section class="sec"><h2>GothamChess for you</h2><div class="yts gfy">${gfy = forYou(4).map(v => videoCard(v)).join('')}</div></section></div>`;
   const was = {}, put = (k, h) => { if (was[k] !== h) { was[k] = h; $(k, host).innerHTML = h; } }; let now = null; const bar = () => {
     const first = !state.check && !state.games.length, st = first ? null : nextStep();
@@ -38,6 +39,6 @@ export function home(host, o, nav) {
   clicks(host, { net: (_, b) => (line === 'install' ? globalThis.honseSite.install() : line === 'move' ? whoAreYou(() => nav('home')) : netTap(b, nav)), nonet: () => { state.set[{ install: 'noinst', move: 'nomv' }[line] || 'nonet'] = 1; save(); bar(); }, now: () => now.f(), go: x => nav(x), me: () => nav('me'), set: () => nav('settings'), mus: (_, b) => { musicSwitch(!musicOn()); b.innerHTML = icon(musicOn() ? 'music' : 'music-off'); b.setAttribute('aria-label', musicOn() ? 'Music off' : 'Music on'); } });
   // the land and the next step are there at once when they are known. only the very first time she has to look at the games first
   if ((!state.check && !state.games.length) || (state.road && state.road.ch && state.road.ch.length)) bar(); else { put('.hbk', dim() ? PIC.hall : side(landNow())); put('.cont', '<div class="contb big wtg"></div>'); }
-  profile(getGame).then(({ ins }) => { if (!alive) return; bar(); if (ins) { const g = $('.gfy', host), n = forYou(4).map(v => videoCard(v)).join(''); if (g && n !== gfy) { gfy = n; g.innerHTML = n; } } });
+  profile(getGame).then(({ ins, base }) => { if (!alive) return; bar(); const yn = countIn(base); if (yn !== state.yrn) { state.yrn = yn; save(); const q = $('.yrs', host), t = yearCard(yn); if (q && q.innerHTML !== t) q.innerHTML = t; } if (ins) { const g = $('.gfy', host), n = forYou(4).map(v => videoCard(v)).join(''); if (g && n !== gfy) { gfy = n; g.innerHTML = n; } } });
   daysOn(host); const onNet = () => alive && now && bar(); addEventListener('cc', onNet); return { destroy() { alive = false; removeEventListener('cc', onNet); } };
 }

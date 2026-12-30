@@ -5,6 +5,7 @@ import { BOARDS, boardFor } from './boards.js';
 import { CLASS } from './coach.js';
 import { pic, stage, STAGES } from './cast.js';
 import { SITE } from './build.js';
+import { Pos } from './chess.js';
 
 const W = 1080, H = 1350, img = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; }), SERIF = "Georgia, 'Times New Roman', serif", SANS = 'Archivo, system-ui, sans-serif';
 /** words in lines that fit. gives back the lines */
@@ -40,9 +41,24 @@ async function paper(x, d) {
 /** d: {won, lost, bot, col, me, pos, m, c, acc, moves, level, head, sub, why, cap, quote, day}. gives back a picture file */
 export async function paint(d) { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); try { await Promise.all([document.fonts.load(`900 90px Archivo`), document.fonts.load(`700 30px Archivo`)]); } catch (e) { /* another font then */ } if ('fontStretch' in x) x.fontStretch = 'expanded'; d.flip = d.me === 'b'; await (d.won ? won : paper)(x, d); return new Promise(r => c.toBlob(r, 'image/jpeg', .92)); }
 
-/** shows the picture, with whatever this place can do with it */
-export async function sharePic(d) {
-  const S = sheet(`<h2 class="h">A picture of this game</h2><div class="pst"><div class="spin"></div></div><div class="pstb"></div>`, { cls: 'psh' }), B = await paint(d), U = URL.createObjectURL(B), F = new File([B], `honse-${d.won ? 'win' : 'news'}.jpg`, { type: 'image/jpeg' }), can = SITE && navigator.canShare && navigator.canShare({ files: [F] }), touch = matchMedia('(pointer: coarse)').matches; if (!S.root.isConnected) return;
-  $('.pst', S.root).innerHTML = `<img src="${U}" alt="${esc(d.won ? `You beat ${d.bot.name}` : 'The front page of the newspaper')}">`; $('.pstb', S.root).innerHTML = SITE ? `${can ? `<button class="b p big" data-do="send">${icon('send')}Send it</button>` : ''}<a class="b${can ? '' : ' p'} big" href="${U}" download="${F.name}">${icon('download')}Save it</a>` : `<p class="note">${touch ? 'Hold the picture to save or send it.' : 'Right-click the picture to save or copy it.'}</p>`;
-  clicks(S.root, { send: async () => { try { await navigator.share({ files: [F], text: `${d.won ? `I beat ${d.bot.name} in Honse!` : 'Tomorrow\'s newspaper is not kind to me.'}` }); } catch (e) { if (e.name !== 'AbortError') toast('Sending is not possible here. Save it instead'); } } });
+/** the whole year in one picture. d: the numbers of js/yearmath.js, piece: [type, how many it took], hour: words */
+export async function yearPic(d) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); try { await Promise.all([document.fonts.load('900 90px Archivo'), document.fonts.load('700 30px Archivo')]); } catch (e) { /* another font then */ } if ('fontStretch' in x) x.fontStretch = 'expanded';
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0f6d78'); g.addColorStop(.55, '#0c4753'); g.addColorStop(1, '#08262e'); x.fillStyle = g; x.fillRect(0, 0, W, H); x.save(); x.translate(800, 330); x.fillStyle = '#ffffff12'; for (let i = 0; i < 18; i++) { x.rotate(Math.PI / 9); x.beginPath(); x.moveTo(0, 0); x.lineTo(1700, -130); x.lineTo(1700, 130); x.fill(); } x.restore();
+  const h = await img(`img/hero/hype${stage() || ''}.webp`); if (h) x.drawImage(h, 520, -14, 600, 600); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.shadowColor = '#000a'; x.shadowBlur = 26; x.shadowOffsetY = 7; x.fillStyle = '#ffd35a'; x.font = `850 58px ${SANS}`; x.fillText('My year', 60, 118); x.fillStyle = '#fff'; const [, z] = fit(x, String(d.Y), 560, 1, 250, s => `900 ${s}px ${SANS}`); x.font = `900 ${z}px ${SANS}`; x.fillText(String(d.Y), 50, 118 + z * .86); x.font = `800 44px ${SANS}`; x.fillText('on the board', 60, 118 + z * .86 + 62); x.shadowBlur = 0; x.shadowOffsetY = 0;
+  const tile = (a, b, w, t, big, bg, fg, pc) => { round(x, a, b, w, 152, 26); x.fillStyle = bg; x.shadowColor = '#0007'; x.shadowBlur = 22; x.fill(); x.shadowBlur = 0; x.fillStyle = fg; x.textAlign = 'left'; const P = pc ? 126 : 0, [, s] = fit(x, big, w - 52 - P, 1, 70, k => `900 ${k}px ${SANS}`); x.font = `900 ${s}px ${SANS}`; x.fillText(big, a + 26, b + 78); const [, s1] = fit(x, t, w - 50, 1, 29, k => `700 ${k}px ${SANS}`); x.font = `700 ${s1}px ${SANS}`; x.fillText(t, a + 27, b + 122); if (pc) x.drawImage(pc, a + w - 118, b + 2, 98, 98); };
+  const S = 560, y0 = 560, B = d.best, n = v => v.toLocaleString('en-GB'), M = { p: 'my pawns', n: 'my horses', b: 'my bishops', r: 'my rooks', q: 'my queen', k: 'my king' }, pc = await img(src(d.piece[0].toUpperCase()));
+  if (B) { let P = new Pos(B.f); for (const u of B.pre) { const m = P.find(u); if (!m) break; P = P.play(m); } const m = P.find(B.u); x.save(); round(x, 48, y0 - 12, S + 24, S + 96, 28); x.fillStyle = '#071d23'; x.shadowColor = '#000a'; x.shadowBlur = 34; x.fill(); x.restore(); x.save(); round(x, 60, y0, S, S, 16); x.clip(); await board(x, 60, y0, S, P.play(m), { flip: B.me === 'b', m, c: B.mate && B.c !== 'brilliant' ? 'great' : B.c }); x.restore(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `800 36px ${SANS}`; x.fillText(B.c !== 'brilliant' && B.mate ? 'My best checkmate' : 'My best move', 60 + S / 2, y0 + S + 54); }
+  const X = B ? 664 : 60, Wd = B ? 356 : 960, T = [[n(d.n), d.n === 1 ? 'game' : 'games', '#ffd35a', '#33230a'], [n(d.by.n), 'jumps with my horses', '#ff8ac0', '#3a0d24'], [`${d.piece[1]}`, `taken by ${M[d.piece[0]]}`, '#8fd0f5', '#0c2f45', pc], [d.hour, 'is my time', '#b79cf2', '#22104a']]; T.forEach(([b, t, bg, fg, p], i) => tile(X, y0 - 12 + i * 168, Wd, t, b, bg, fg, p)); await brand(x, H - 62, '#e9f4f4'); return new Promise(r => c.toBlob(r, 'image/jpeg', .92));
 }
+
+/** shows a picture, with whatever this place can do with it. o: head, name, text, alt */
+export function showPic(B, { head, name, text, alt }) {
+  const S = sheet(`<h2 class="h">${head}</h2><div class="pst"><div class="spin"></div></div><div class="pstb"></div>`, { cls: 'psh' }), fill = B => {
+    const U = URL.createObjectURL(B), F = new File([B], name, { type: 'image/jpeg' }), can = SITE && navigator.canShare && navigator.canShare({ files: [F] }), touch = matchMedia('(pointer: coarse)').matches; if (!S.root.isConnected) return;
+    $('.pst', S.root).innerHTML = `<img src="${U}" alt="${esc(alt)}">`; $('.pstb', S.root).innerHTML = SITE ? `${can ? `<button class="b p big" data-do="send">${icon('send')}Send it</button>` : ''}<a class="b${can ? '' : ' p'} big" href="${U}" download="${F.name}">${icon('download')}Save it</a>` : `<p class="note">${touch ? 'Hold the picture to save or send it.' : 'Right-click the picture to save or copy it.'}</p>`;
+    clicks(S.root, { send: async () => { try { await navigator.share({ files: [F], text }); } catch (e) { if (e.name !== 'AbortError') toast('Sending is not possible here. Save it instead'); } } });
+  }; if (B.then) B.then(fill); else fill(B); return S;
+}
+/** the picture of one game */
+export const sharePic = d => showPic(paint(d), { head: 'A picture of this game', name: `honse-${d.won ? 'win' : 'news'}.jpg`, text: d.won ? `I beat ${d.bot.name} in Honse!` : 'Tomorrow\'s newspaper is not kind to me.', alt: d.won ? `You beat ${d.bot.name}` : 'The front page of the newspaper' });

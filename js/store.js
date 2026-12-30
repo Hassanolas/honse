@@ -3,6 +3,7 @@
 const KEY = 'rookie-1', GK = 'rookie-g-';
 import { FRIENDS } from './build.js';
 import { base, user } from './cloud.js';
+import { tally } from './yearmath.js';
 const fresh = () => ({ v: 1, at: 0, elo: FRIENDS ? 400 : 364, base: FRIENDS ? 0 : 364, puzzle: 520, done: {}, book: {}, puz: { seen: [], hist: [], best: {} }, tower: {}, days: {}, skills: {}, games: [], seen: {}, set: { sound: true, blips: true, vo: 1, vm: 'all', pace: 'normal', names: false, fx: 2, ...(FRIENDS ? { look: 'miku', board: 'miku' } : { board: 'sea' }), pieces: 'p3', shield: true, ping: true } });
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
@@ -40,7 +41,7 @@ export const getGame = id => read(GK + id);
 export function addGame(g) {
   g.id = g.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 5); write(GK + g.id, g);
   state.games.push({ id: g.id, at: g.at, bot: g.bot, me: g.me, res: g.res, why: g.why, acc: g.acc ? Math.round(g.acc[g.me] || 0) : null, op: g.opening ? g.opening[1] : null, n: g.steps.length, name: g.name, opp: g.opp }); state.games.sort((a, b) => a.at - b.at);
-  while (state.games.length > 60) { const o = state.games.shift(); try { localStorage.removeItem(GK + o.id); } catch (e) { /* fine */ } }
+  while (state.games.length > 60) { const o = state.games.shift(), q = getGame(o.id); if (q && q.steps) { const y = new Date(q.at).getFullYear(); state.yt = state.yt || {}; try { state.yt[y] = tally([q], y, state.yt[y]); } catch (e) { /* the numbers can wait */ } } try { localStorage.removeItem(GK + o.id); } catch (e) { /* fine */ } }
   save(); if (db) db.doc('games/' + g.id).set(JSON.parse(JSON.stringify(g))).catch(() => {}); return g.id;
 }
 /** save a stored game again after a change */

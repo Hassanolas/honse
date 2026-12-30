@@ -457,6 +457,7 @@ js/flavor.js
 js/free.js
 js/fun.js
 js/fx.js
+js/goal.js
 js/gotham.js
 js/home.js
 js/honse.js
@@ -506,6 +507,9 @@ js/trail.js
 js/ui.js
 js/variants.js
 js/voice.js
+js/year.js
+js/yearmath.js
+js/yeartalk.js
 js/you.js
 licenses/Archivo-OFL.txt
 licenses/DotGothic16-OFL.txt
@@ -521,6 +525,7 @@ voice/101.mp3
 voice/102.mp3
 voice/104.mp3
 voice/105.mp3
+voice/106.mp3
 voice/11.mp3
 voice/12.mp3
 voice/13.mp3
