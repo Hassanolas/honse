@@ -20,8 +20,8 @@ export const mineGreen = ar => ar.map(([a, b, c]) => [a, b, c === 'red' ? 'green
 export class Stage {
   /** ask: () => what the question box needs to know about the position. false: no box */
   constructor(host, { onMove, strips = true, bar = true, cls = '', ask = null } = {}) {
-    host.innerHTML = ''; this.root = el(`<div class="stage ${cls}${strips ? '' : ' nostrip'}"><header class="hd"><button class="leave" aria-label="Leave">${icon('arrow-left')}</button><span class="sy"></span><div class="ht"><h1></h1><p></p></div><span class="dots"></span><button class="more" aria-label="More">${icon('ellipsis')}</button></header><div class="col"><div class="strip top"></div><div class="mid">${bar && state.set.evb !== 0 ? '<div class="ev" title="Who is winning" aria-hidden="true"><i></i></div>' : ''}<div class="fit"></div></div><div class="strip bot"></div></div><div class="rt"><div class="sc"></div><div class="tb" role="toolbar" aria-label="Moves" hidden></div><div class="ctl"></div><div class="xtra"></div><div class="mvs" role="list" aria-label="Your moves so far"></div><div class="ask"></div></div></div>`); host.append(this.root);
-    this.ro = new Miku($('.sc', this.root)); this.ro.box.addEventListener('click', () => { if (this.showing && this.hurry) this.hurry(); }); this.board = new Board($('.fit', this.root), { onMove, onTap: s => { if (this.held) { this.stopShow(); return true; } return this.onTap && this.onTap(s); } }); this.ctl = $('.ctl', this.root); this.tb = $('.tb', this.root); this.extra = $('.xtra', this.root); this.mvs = $('.mvs', this.root); this.ev = $('.ev', this.root); this.map = {}; this.run = 0;
+    host.innerHTML = ''; this.root = el(`<div class="stage ${cls}${strips ? '' : ' nostrip'}"><header class="hd"><button class="leave" aria-label="Leave">${icon('arrow-left')}</button><span class="sy"></span><div class="ht"><h1></h1><p></p></div><span class="dots"></span><button class="more" aria-label="More">${icon('ellipsis')}</button></header><div class="col"><div class="strip top"></div><div class="mid">${bar && state.set.evb !== 0 ? '<div class="ev" title="Who is winning" aria-hidden="true"><i></i></div>' : ''}<div class="fit"></div></div><div class="strip bot"></div></div><div class="rt"><div class="sc"></div><div class="tb" role="toolbar" aria-label="Tools" hidden></div><div class="ctl"></div><div class="low"></div><div class="xtra"></div><div class="mvs" role="list" aria-label="Your moves so far"></div><div class="ask"></div></div></div>`); host.append(this.root);
+    this.ro = new Miku($('.sc', this.root)); this.ro.box.addEventListener('click', () => { if (this.showing && this.hurry) this.hurry(); }); this.board = new Board($('.fit', this.root), { onMove, onTap: s => { if (this.held) { this.stopShow(); return true; } return this.onTap && this.onTap(s); } }); this.ctl = $('.ctl', this.root); this.tb = $('.tb', this.root); this.extra = $('.xtra', this.root); this.low = $('.low', this.root); this.mvs = $('.mvs', this.root); this.ev = $('.ev', this.root); this.map = {}; this.run = 0;
     clicks(this.root, new Proxy({}, { get: (_, k) => this.map[k] })); $('.leave', this.root).addEventListener('click', () => this.root.dispatchEvent(new CustomEvent('leave', { bubbles: true })));
     $('.more', this.root).addEventListener('click', e => { e.stopPropagation(); this.openMenu(); }); this.root.addEventListener('ping', e => this.board.ping(e.detail)); if (ask) this.asker = new AskBar($('.ask', this.root), this, ask); else $('.ask', this.root).remove();
   }
@@ -33,14 +33,22 @@ export class Stage {
   say(o) { return this.ro.say(o); }
   /** wait until she is done and everybody could read it */
   async done() { for (;;) { const c = this.ro.cur; await c; if (this.showing) { await this.showing; await wait(1500); } if (c === this.ro.cur && !this.showing) return; } }
-  /** somebody reads in peace: nothing goes on before a tap */
-  tapped(ok) { return new Promise(r => { const x = this.ro.xt, b = el(`<button class="b p goon">Go on${icon('arrow-right')}</button>`), end = () => { clearInterval(t); b.remove(); this.ro.box.removeEventListener('click', end); r(); }, t = setInterval(() => { if (!ok() || !b.isConnected) end(); }, 300); x.append(b); x.classList.remove('wt'); b.addEventListener('click', e => { e.stopPropagation(); end(); }); setTimeout(() => this.ro.box.addEventListener('click', end), 250); }); }
-  controls(html, map = {}) { this.ctl.innerHTML = html; Object.assign(this.map, map); }
-  /** the row that is always there: [[key, symbol, word, can it do something now, symbol behind the word]]. null: no row */
-  tools(l, map = {}) {
-    const T = this.tb; if (!l) { T.hidden = true; T.innerHTML = ''; return; } Object.assign(this.map, map); const k = l.map(x => x[0]).join(); if (T.dataset.k !== k || !T.firstChild) { T.dataset.k = k; T.innerHTML = l.map(([d, ic, t, , r]) => `<button data-do="${d}">${r ? '' : icon(ic)}<span>${t}</span>${r ? icon(ic) : ''}</button>`).join(''); } T.hidden = false;
-    l.forEach(([, , t, on], i) => { const b = T.children[i]; b.disabled = !on; const s = $('span', b); if (s.textContent !== t) s.textContent = t; });
+  /** the game waits while she talks. one button, always at the same place, goes on at once. tap: nothing goes on without it */
+  async pause(ok, tap = false) {
+    let go; const hit = new Promise(r => { go = r; }), t = setInterval(() => { if (!ok()) go(); }, 250), id = this.pz = (this.pz || 0) + 1;
+    this.controls(`<button class="b p goon" data-do="goon">Go on${icon('arrow-right')}</button>`, { goon: () => { if (this.showing) this.stopShow(); this.ro.skip(); go(); } });
+    await Promise.race([hit, tap ? new Promise(() => {}) : this.done()]); clearInterval(t); if (this.pz === id && $('.goon', this.ctl)) this.controls('');
   }
+  /** something from outside slides in for a while: a video that fits. it covers nothing that is needed */
+  card(html, ms = 18000) { $$('.crd', this.root).forEach(c => c.remove()); if (!html) return; const c = el(`<div class="crd">${html}<button class="crx" aria-label="Close">${icon('x')}</button></div>`), bye = () => { c.classList.add('out'); setTimeout(() => c.remove(), 300); }; $('.crx', c).addEventListener('click', bye); this.root.append(c); setTimeout(bye, ms); }
+  controls(html, map = {}) { this.ctl.innerHTML = html; Object.assign(this.map, map); }
+  /** the row that is always there: [[key, symbol, word, can it do something now, 'p' when it stands out]]. null: no row, then the other buttons take its place. else they stand in her box */
+  tools(l, map = {}) {
+    const T = this.tb; if (!l) { T.hidden = true; T.innerHTML = ''; delete T.dataset.k; return this.seat(); } Object.assign(this.map, map); const k = l.map(x => x[0]).join(); if (T.dataset.k !== k || !T.firstChild) { T.dataset.k = k; T.innerHTML = l.map(([d, ic, t, , p]) => `<button data-do="${d}" class="${p || ''}">${icon(ic)}<span>${t}</span></button>`).join(''); } T.hidden = false;
+    l.forEach(([, ic, t, on, p], i) => { const b = T.children[i]; b.disabled = !on; b.classList.toggle('p', p === 'p'); const s = $('span', b); if (s.textContent !== t) { s.textContent = t; const v = $('.ic', b); if (v) v.outerHTML = icon(ic); } }); this.seat();
+  }
+  /** where the other buttons stand: in her box, or in the place of the row */
+  seat() { const inn = !this.tb.hidden; this.root.classList.toggle('tls', inn); if (inn ? this.ctl.parentNode !== this.ro.slot : this.ctl.parentNode === this.ro.slot) { if (inn) this.ro.slot.append(this.ctl); else this.tb.after(this.ctl); } }
   /** a button that can't do anything right now looks like it */
   can(k, on) { $$(`[data-do="${k}"]`, this.root).forEach(b => { b.disabled = !on; }); }
   /** what is behind the three dots: what this board can do, and what every board can do */
@@ -94,20 +102,14 @@ export const lead = (pos, me) => { const b = pos.balance(me), a = Math.abs(b); r
 /** The free board: go through moves and try your own, without touching the real game.
  *  root: one position. or path: [{pos, m, c, say}] with everything that led here and what came after, at: where to start in it */
 export class Explorer {
-  constructor(st, { root, me, path = null, at = null, title = 'Try it out', exit = 'Back to my game', onExit, enemy = true }) {
-    this.st = st; this.me = me; this.enemy = enemy; this.onExit = onExit; this.nodes = path && path.length ? path.map(n => ({ ...n })) : [{ pos: root }]; this.i = this.base = at === null ? this.nodes.length - 1 : Math.max(0, Math.min(this.nodes.length - 1, at)); this.title = title; this.exitText = exit; this.run = 0; if (st.showing) st.stopShow();
+  constructor(st, { root, me, path = null, at = null, title = 'Try it out', exit = 'Back to it', onExit, enemy = true, more = [] }) {
+    this.more = more; this.st = st; this.me = me; this.enemy = enemy; this.onExit = onExit; this.nodes = path && path.length ? path.map(n => ({ ...n })) : [{ pos: root }]; this.i = this.base = at === null ? this.nodes.length - 1 : Math.max(0, Math.min(this.nodes.length - 1, at)); this.title = title; this.exitText = exit; this.run = 0; if (st.showing) st.stopShow();
     const hd = $('.hd', st.root); this.keep = { ctl: st.ctl.innerHTML, tb: st.tb.innerHTML, tk: st.tb.dataset.k || '', th: st.tb.hidden, mvs: st.mvs.innerHTML, map: { ...st.map }, onMove: st.board.o.onMove, onTap: st.onTap, free: st.board.free, extra: st.extra.innerHTML, hd: hd.innerHTML }; st.root.classList.add('exploring'); st.onTap = null; st.head({ ic: 'hand', title, sub: 'Move any piece. Nothing here counts.', dots: null, col: 'var(--gold)' });
     st.board.o.onMove = (m, h) => this.user(m, h); this.ui();
   }
-  ui() {
-    this.st.controls(`<div class="act4 two"><button class="b" data-do="xp">${icon(this.playing ? 'pause' : 'play')}${this.playing ? 'Stop' : 'Play it'}</button><button class="b p" data-do="xx">${icon('check')}${esc(this.exitText)}</button></div><p class="note xn"></p>`,
-      { xb: () => this.step(-1), xf: () => this.step(1), xp: () => (this.playing ? this.stop() : this.auto(true)), xx: () => this.close(), goto: x => { this.stop(); this.show(+x + 1); } }); this.list();
-  }
-  /** a button that can't do anything right now looks like it and says so */
-  buttons() {
-    const c = this.st.ctl, b = $('[data-do="xp"]', c); this.st.tools([['xb', 'undo-2', 'Undo', this.i > 0], ['xf', 'redo-2', 'Redo', this.i < this.nodes.length - 1]]); if (!b) return; b.disabled = this.nodes.length < 2;
-    $('.xn', c).textContent = !this.nodes[this.i].pos.moves().length ? 'The game is over here. Go back a move to try something.' : '';
-  }
+  ui() { this.st.controls(''); Object.assign(this.st.map, { xb: () => this.step(-1), xf: () => this.step(1), xp: () => (this.playing ? this.stop() : this.auto(true)), xx: () => this.close(), goto: x => { this.stop(); this.show(+x + 1); } }); this.list(); }
+  /** a button that can't do anything right now looks like it */
+  buttons() { this.st.tools([['xb', 'undo-2', 'Undo', this.i > 0], ['xf', 'redo-2', 'Redo', this.i < this.nodes.length - 1], ['xp', this.playing ? 'pause' : 'play', this.playing ? 'Stop' : 'Play it', this.nodes.length > 1], ...this.more, ['xx', 'check', this.exitText, true, 'p']]); }
   list() { this.st.moves(this.nodes.slice(1).map((n, k) => ({ m: n.m, c: n.c, mine: this.nodes[k].pos.turn === this.me })), this.i - 1); this.buttons(); }
   /** put the board on the starting point and say something */
   open(o) { const n = this.nodes[this.i]; this.st.board.set(n.pos, { quiet: true, last: n.m ? [n.m.from, n.m.to] : null }); this.st.board.enable('both'); this.list(); this.rate(this.i); return this.st.say(o); }
@@ -132,5 +134,5 @@ export class Explorer {
     const said = st.say({ mood: moodFor(j.c), badge: j.c, head: bad ? esc(x.why ? x.why.head : quip(j.c)) : quip(j.c), text: n.say, loud: bad && j.c !== 'inaccuracy' });
     if (this.enemy && P.turn === this.me && v.after[0]) { await said; if (id !== this.run) return; const r = n.pos.find(v.after[0].uci); if (!r) return; st.board.marks({ arrows: [[r.from, r.to, 'red']] }); await wait(800); if (id !== this.run) return; const s = { pos: n.pos, m: r, next: n.pos.play(r) }, k = this.push(r); k.cap = caption(s, this.me); st.board.set(k.pos, { move: r, arrows: [], slow: true }); st.board.enable('both'); this.list(); const c = await e.look(k.pos.fen(), { depth: 10, prio: 3, tag: 'xpl' }); if (id === this.run && c) { st.score(c.lines[0], k.pos.turn); st.say({ mood: 'point', head: 'And they answer', text: `${esc(k.cap)} <b>${scoreText(c.lines[0], k.pos.turn, this.me)}.</b> Your move again.` }); } }
   }
-  close(quiet) { this.stop(); engine().drop('xpl'); const st = this.st, k = this.keep; st.root.classList.remove('exploring'); st.board.o.onMove = k.onMove; st.onTap = k.onTap; st.map = k.map; st.ctl.innerHTML = k.ctl; st.tb.innerHTML = k.tb; st.tb.dataset.k = k.tk; st.tb.hidden = k.th; st.mvs.innerHTML = k.mvs; st.extra.innerHTML = k.extra; const h = $('.hd', st.root), t = document.createElement('div'); t.innerHTML = k.hd; for (const c of ['.sy', '.ht', '.dots']) $(c, h).replaceWith($(c, t)); if (!quiet && this.onExit) this.onExit(k.free); }
+  close(quiet) { this.stop(); engine().drop('xpl'); const st = this.st, k = this.keep; st.root.classList.remove('exploring'); st.board.o.onMove = k.onMove; st.onTap = k.onTap; st.map = k.map; st.ctl.innerHTML = k.ctl; st.tb.innerHTML = k.tb; st.tb.dataset.k = k.tk; st.tb.hidden = k.th; st.seat(); st.mvs.innerHTML = k.mvs; st.extra.innerHTML = k.extra; const h = $('.hd', st.root), t = document.createElement('div'); t.innerHTML = k.hd; for (const c of ['.sy', '.ht', '.dots']) $(c, h).replaceWith($(c, t)); if (!quiet && this.onExit) this.onExit(k.free); }
 }

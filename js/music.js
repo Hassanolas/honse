@@ -2,7 +2,7 @@
 // full: at home and on the Path. quiet: only a few soft notes while somebody thinks. tense: the clock runs out.
 import { state, save } from './store.js';
 
-const F = m => 440 * 2 ** ((m - 69) / 12), N = { C: 0, 'C#': 1, Db: 1, D: 2, Eb: 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, Ab: 8, A: 9, Bb: 10, B: 11 }, nt = s => { const m = s.match(/^([A-G][#b]?)(\d)$/); return N[m[1]] + 12 * (+m[2] + 1); };
+const F = m => 440 * 2 ** ((m - 69) / 12), N = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 }, nt = s => { const m = s.match(/^([A-G][#b]?)(\d)$/); return N[m[1]] + 12 * (+m[2] + 1); };
 /** "E5 0 3, G5 4 3 | ..." : note, when, how long (sixteenths), one part per bar */
 const tune = s => s.split('|').map(b => b.split(',').map(x => x.trim()).filter(Boolean).map(x => { const [n, a, l] = x.split(/\s+/); return [+a, nt(n), +l]; }));
 const chords = s => s.split('|').map(b => b.trim().split(/\s+/).map(nt)); // the first note is the bass
