@@ -8,8 +8,10 @@ export const SETS = {
 };
 export const styleOf = (set, st) => { const s = SETS[set] || SETS.p3; return s.st.includes(st) ? st : s.st[0]; };
 const ID = s => (s === 'p3' ? 'hon' : s), sheet = (set, st) => `img/set/${ID(set)}-${st}.${st === 'pix' ? 'png' : 'webp'}`, ORDER = 'PNBRQK';
+/** the pages in Claude carry the drawn sets inside the program, because they may only have so many files */
+const inl = u => (globalThis.__svg && globalThis.__svg[u]) || u;
 /** pieces that lie around as files of their own: the horses in 3D and the drawn sets */
-export const single = (set, st) => (SETS[set].ext ? (side, k) => `img/${set}/${side}${k}.${SETS[set].ext}` : set === 'p3' && styleOf(set, st) === '3d' ? (side, k) => `img/p3/${side}${k}.webp` : null);
+export const single = (set, st) => (SETS[set].ext ? (side, k) => inl(`img/${set}/${side}${k}.${SETS[set].ext}`) : set === 'p3' && styleOf(set, st) === '3d' ? (side, k) => `img/p3/${side}${k}.webp` : null);
 /** a small picture of one piece for a page: gives back the style of an element */
 export function chip(set, st, side, k) { st = styleOf(set, st); const f = SETS[set].ext && single(set, st); return f ? `background:url(${f(side, k)}) center/100% 100%` : `background:url(${sheet(set, st)}) ${ORDER.indexOf(k) * 20}% ${side === 'w' ? 0 : 100}%/600% 200%${st === 'pix' ? ';image-rendering:pixelated' : ''}`; }
 
