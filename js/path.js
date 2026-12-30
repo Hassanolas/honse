@@ -1,5 +1,5 @@
 // The Path: one road through six lands. Honse stands at the next step, Miku says what it is. When a step is done he runs on, and at the end of a land somebody guards the gate.
-import { $, $$, el, esc, icon, clicks, wait, calm, clamp, pick } from './ui.js';
+import { $, $$, el, esc, icon, clicks, wait, calm, clamp, pick, pull } from './ui.js';
 import { chapters, where, step, nextStep, news, points, isDone, TOPICS } from './road.js';
 import { LANDS, landOf, scenery, weather } from './lands.js';
 import { pic } from './cast.js';
@@ -21,6 +21,7 @@ class Path {
   constructor(host, o, nav) {
     this.nav = nav; this.on = true; this.host = host; host.innerHTML = `<div class="pth"><div class="pbn"></div><div class="pscr" tabindex="-1"><div class="world"></div></div><div class="wth" aria-hidden="true"></div><aside class="pcard" aria-live="polite"></aside></div>`; this.wth = $('.wth', host); this.scr = $('.pscr', host); this.world = $('.world', host); this.card = $('.pcard', host); this.bn = $('.pbn', host);
     clicks(host, { node: x => this.pick(...x.split('-').map(Number)), go: () => this.go(), back: () => { this.sel = null; this.show(); this.look(this.spot(this.w.c, this.w.i).y, true); }, resume: () => { const g = live.get(); nav('game', { ...g.cfg, resume: g }); } });
+    pull(this.card, this.scr); pull(this.bn, this.scr); for (const e of ['touchstart', 'wheel']) this.host.firstElementChild.addEventListener(e, () => { this.hand = true; }, { passive: true }); // somebody scrolls: the camera lets go of Honse
     this.scr.addEventListener('scroll', () => this.banner(), { passive: true }); this.rs = new ResizeObserver(() => { const w = this.scr.clientWidth; if (w && w !== this.W && this.ready) { this.draw(); this.look(this.spot(this.w.c, this.w.i).y); } }); this.rs.observe(this.scr);
     you().then(() => { if (!this.on) return; this.ready = true; this.start(); });
   }
@@ -71,7 +72,7 @@ class Path {
     const gate = this.spot(n.c, n.i).gate; await wait(500); if (!this.on) return; const [x, y] = midOf(old); snd('star'); ring(x, y, '#ffd34f', 150, 8, .7); burst(x, y, ['#ffd34f', '#fff', '#39c5bb'], 26, { kind: 'star', v: 7, z: 13, g: .04 }); const f = el('<b class="plus">+10</b>'); f.style.left = `${this.spot(n.c, n.i).x}px`; f.style.top = `${this.spot(n.c, n.i).y - 40}px`; this.world.append(f); setTimeout(() => f.remove(), 1500); old.classList.add('pop');
     if (gate) { const g = old.closest('.gate'), b = botById(chapters()[n.c].g); g.classList.remove('nw'); const gb = $('.gob', g); if (gb) gb.remove(); const s = el('<span class="says"></span>'); g.append(s); babble(s, pick(n.res === 'win' ? YES : NO), b.id); await wait(1500); if (!this.on) return; snd('rise'); g.classList.add('op', 'mv'); if (!calm()) this.scr.animate([{ translate: '0 0' }, { translate: '0 3px' }, { translate: '0 -3px' }, { translate: '0 0' }], { duration: 110, iterations: 9 }); await wait(1300); if (!this.on) return; confetti(120); snd('win'); await wait(700); if (!this.on || !b) return; s.remove(); }
     else await wait(500); if (!this.on) return; const from = this.along(this.spot(n.c, n.i)); this.w = w; if (w.end) { this.draw(); this.show(); this.banner(); return; } const p0 = this.place(n.c, n.i), sc = this.scr.scrollTop; this.draw(); this.scr.scrollTop = sc; this.stand(p0); await this.run(from, this.along(this.spot(w.c, w.i)), p0); if (!this.on) return;
-    if (w.c !== n.c) { const L = landOf(w.c), t = el(`<div class="hello"><small>Chapter ${w.c + 1}</small><b>${esc(L.t)}</b><span>${esc(TOPICS[chapters()[w.c].t].t)}</span></div>`); $('.pth', this.host).append(t); snd('stage'); await wait(2600); t.classList.add('out'); setTimeout(() => t.remove(), 500); } this.card.classList.remove('off'); this.show(); this.banner(); this.look(this.spot(w.c, w.i).y, true);
+    if (w.c !== n.c) { const L = landOf(w.c), t = el(`<div class="hello"><small>Chapter ${w.c + 1}</small><b>${esc(L.t)}</b><span>${esc(TOPICS[chapters()[w.c].t].t)}</span></div>`); $('.pth', this.host).append(t); snd('stage'); await wait(2600); t.classList.add('out'); setTimeout(() => t.remove(), 500); } this.card.classList.remove('off'); this.show(); this.banner(); if (!this.hand) this.look(this.spot(w.c, w.i).y, true);
   }
   /** he gallops along the road, and the screen follows him */
   run(a, b, p0) {
@@ -81,7 +82,7 @@ class Path {
         if (!this.on) { clearInterval(beat); return done(); } const u = clamp((t - t0) / T, 0, 1), e = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2; let [x, y] = this.point(a + D * e); y += 24; const q = clamp(u / .14, 0, 1), z = clamp((u - .84) / .16, 0, 1); x = p0.x + (x - p0.x) * q; y = p0.y + (y - p0.y) * q; x += (end.x - x) * z; y += (end.y - y) * z;
         const hop = Math.abs(Math.sin(t / 105)) * 17 * Math.min(1, 4 * (1 - u)), dx = x - px; if (Math.abs(dx) > .4) last = dx > 0 ? 1 : -1; px = x; this.hn.style.transform = `translate(${x.toFixed(1)}px,${(y - hop).toFixed(1)}px)`; this.hn.style.setProperty('--f', z > .9 ? end.f : last || end.f); this.hn.style.setProperty('--r', `${(Math.sin(t / 105) * 8 * (1 - z)).toFixed(1)}deg`);
         if (t - dust > 85 && u < .93) { dust = t; const d = el('<i class="dst"></i>'); d.style.left = `${x + (Math.random() - .5) * 26}px`; d.style.top = `${y + (Math.random() - .3) * 12}px`; this.world.append(d); setTimeout(() => d.remove(), 700); }
-        this.scr.scrollTop += (clamp(y - 24 - v * k, 0, this.all - v) - this.scr.scrollTop) * .16; if (u < 1) this.raf = requestAnimationFrame(f); else { clearInterval(beat); this.hn.classList.remove('gal'); this.hn.style.setProperty('--r', '0deg'); this.stand(end); im.src = pic('honse', 'cool'); snd('neigh'); this.look(this.spot(this.w.c, this.w.i).y, true); done(); }
+        if (!this.hand) this.scr.scrollTop += (clamp(y - 24 - v * k, 0, this.all - v) - this.scr.scrollTop) * .16; if (u < 1) this.raf = requestAnimationFrame(f); else { clearInterval(beat); this.hn.classList.remove('gal'); this.hn.style.setProperty('--r', '0deg'); this.stand(end); im.src = pic('honse', 'cool'); snd('neigh'); if (!this.hand) this.look(this.spot(this.w.c, this.w.i).y, true); done(); }
       }; this.raf = requestAnimationFrame(f);
     });
   }

@@ -108,6 +108,9 @@ body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}input,
 @media(max-width:860px){.game:not(.exploring) .ht h1{flex:none}.game:not(.exploring) .ht p{flex:1 1 0;min-width:0}.prv{width:30px;height:30px;background:none}.prv::after{content:'';position:absolute;inset:-7px}}
 .steps textarea{width:100%;margin:8px 0;border-radius:13px;border:2px solid #fff3;background:var(--bg2);padding:10px 12px;font:500 16px/1.3 ui-monospace,monospace;resize:none}.icn{width:54px;height:54px;border-radius:13px;flex:none}.nline>.icn{width:46px;height:46px;border-radius:11px}.steps .ic{vertical-align:-5px;width:22px;height:22px}
 /* the whole screen of a phone: nothing under the clock */
-@media(max-width:860px){.page:not(.h2o){padding-top:calc(14px + var(--st))}body::before{content:'';position:fixed;left:0;right:0;top:0;height:var(--st);z-index:19;pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,#0000);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}body:is([data-view=home],[data-view=path],[data-view=play],:has(#view.lock)):not(.sc)::before{display:none}}
+@media(max-width:860px){.page:not(.h2o){padding-top:calc(14px + var(--st))}body::before{content:'';position:fixed;left:0;right:0;top:0;height:var(--st);z-index:19;pointer-events:none;background:color-mix(in srgb,var(--bg) 80%,#0000);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:opacity .22s}body:is([data-view=home],[data-view=path],:has(#view.lock)):not(.sc)::before{opacity:0}}
 /* the install line stands right under the big button */
 .h2o.fr .nline.in{order:0;margin-top:22px}@media(max-width:860px){.h2o.fr .nline.in{margin-top:18px}.nline.in small{display:none}}
+/* only this page scrolls, never the whole window. a finger on a card moves the page under it, see pull() in js/ui.js */
+html,body{overscroll-behavior:none}@media(max-width:860px){.pcard,.pbn,.nxb{touch-action:none}}
+.hsc{overflow-x:clip}.mkp>div{padding-bottom:14px}.mkp img{align-self:end}

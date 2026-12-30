@@ -9,6 +9,15 @@ export const wait = ms => new Promise(r => setTimeout(r, ms));
 export const pick = a => a[Math.floor(Math.random() * a.length)];
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** something lies on top of a scrolling page: a finger or the mouse wheel on it moves that page, as if it were not there */
+export function pull(top, scr) {
+  let y = 0, v = 0, t = 0, id = 0, goal = null; const own = () => top.scrollHeight > top.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(top).overflowY), stop = () => { cancelAnimationFrame(id); goal = null; }, ON = { passive: true };
+  scr.addEventListener('touchstart', stop, ON); scr.addEventListener('wheel', stop, ON);
+  top.addEventListener('wheel', e => { if (own() || e.ctrlKey) return; const d = e.deltaY * (e.deltaMode === 1 ? 34 : 1), run = goal !== null; if (!run) cancelAnimationFrame(id); goal = clamp((run ? goal : scr.scrollTop) + d, 0, scr.scrollHeight - scr.clientHeight); if (run) return; const f = () => { if (goal === null) return; const r = goal - scr.scrollTop; if (Math.abs(r) < 1.2) { scr.scrollTop = goal; goal = null; return; } scr.scrollTop += Math.abs(r) < 5 ? Math.sign(r) * 1.2 : r * .24; id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); }, ON);
+  top.addEventListener('touchstart', e => { stop(); y = e.touches[0].clientY; t = e.timeStamp; v = 0; }, ON);
+  top.addEventListener('touchmove', e => { if (own()) return; const n = e.touches[0].clientY, d = y - n, dt = Math.max(1, e.timeStamp - t); scr.scrollTop += d; v = v * .3 + d / dt * .7; y = n; t = e.timeStamp; }, ON);
+  top.addEventListener('touchend', e => { if (own() || e.timeStamp - t > 70 || Math.abs(v) < .06) return; let l = performance.now(); const f = n => { const dt = Math.min(40, Math.max(0, n - l)); l = n; scr.scrollTop += v * dt; v *= Math.pow(.9975, dt); if (Math.abs(v) > .04) id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); }, ON);
+}
 export const plural = (n, w, many) => `${n} ${n === 1 ? w : many || w + 's'}`;
 
 /** one click listener per element, always with the newest actions: buttons carry data-do="name" and optional data-x */

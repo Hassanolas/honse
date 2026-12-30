@@ -1,5 +1,5 @@
 // The tower: every floor an opponent.
-import { $, $$, el, esc, icon, clicks, seg, segVal, segs, sheet, pick } from './ui.js';
+import { $, $$, el, esc, icon, clicks, seg, segVal, segs, sheet, pick, pull } from './ui.js';
 import { BOTS, botById, near } from './bots.js';
 import { pic } from './cast.js';
 import { scene, DOOR } from './scene.js';
@@ -27,7 +27,7 @@ export function tower(host, o, nav) {
     <div class="lab">Your pieces ${seg('col', [['w', `<img src="${src('K')}" alt="">White`], ['r', `${icon('refresh-cw')}Surprise`], ['b', `<img src="${src('k')}" alt="">Black`]], L.col || 'r')}</div><details class="mo"><summary>${icon('settings')}More choices</summary><div class="lab">Clock ${seg('clk', [['0', 'No clock'], ['600+0', '10 min'], ['900+10', '15 min']], L.clk === '300+3' ? '600+0' : L.clk || '0')}</div><div class="lab">Miku ${seg('co', [['1', 'Helps me'], ['0', 'Only after the game']], L.co || '1')}</div><div class="lab">Start ${seg('st', [['', 'Normal'], ['vienna', 'The Vienna'], ['middle', 'Middle game'], ['end', 'Endgame']], '')}</div></details></div>`; };
   const stars = Array.from({ length: 46 }, (_, i) => `<i class="star" style="left:${(i * 37.7) % 100}%;top:${(i * i * 2.3) % 58}%;opacity:${.2 + (i % 5) / 7}"></i>`).join('');
   host.innerHTML = `<div class="tw"><div class="twr">${stars}<div class="tower"><div class="top"><i></i><i></i><i></i><i></i><i></i></div>${[...BOTS].reverse().map(floor).join('')}<div class="gnd"></div></div></div><button class="b p big nxb" data-do="next">${icon('swords')}${dark(nextBot()) ? 'Go to the top floor' : `Play ${nextBot().name}`}</button><aside class="side">${panel(bot)}</aside></div>`;
-  const side = $('.side', host), phone = () => innerWidth <= 860;
+  const side = $('.side', host), phone = () => innerWidth <= 860; pull(side, $('.twr', host)); pull($('.nxb', host), $('.tw', host));
   const go = r => { const v = id => segVal($('#' + id, r)); L.col = v('col'); L.clk = v('clk'); L.co = v('co'); save(); const c = L.clk === '0' ? null : { base: +L.clk.split('+')[0], inc: +L.clk.split('+')[1] }, st = v('st'); let me = L.col === 'r' ? pick(['w', 'b']) : L.col, s = null; if (st === 'vienna') { me = 'w'; s = { name: 'the Vienna', moves: ['e2e4', 'e7e5', 'b1c3'] }; } if (st === 'middle' || st === 'end') return nav('game', { ...practice(st), bot: bot.id, clock: c, coach: L.co !== '0' }); nav('game', { bot: bot.id, me, clock: c, coach: L.co !== '0', start: s }); };
   const knock = async () => { $$('.scrim').forEach(x => x.remove()); await scene(DOOR); (state.secret = state.secret || {}).queen = 1; save(); nav('play', { bot: 'miku', open: true }); };
   const hello = r => { const h = $('.hiy', r); if (h && bot.say && bot.say.hi) babble(h, pick(bot.say.hi), bot.id); };
