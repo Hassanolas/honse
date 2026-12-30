@@ -70,8 +70,9 @@ async function firsts() { const r = await fetch(`${api()}/games/archives`, { cac
 /** the level on chess.com says more than twelve puzzles: rapid games first */
 function measure(l) { const c = cc(); if (c.cal || !l.length) return; const s = [...l].filter(g => g.my).sort((a, b) => a.end - b.end), sec = g => +String(g.tc).split('+')[0] || 0, x = s.filter(g => g.cls === 'rapid' || (sec(g) >= 600 && sec(g) < 36000)).pop() || s.pop(); if (!x) return; c.cal = 1; if (state.games.filter(g => g.bot !== 'chesscom').length < 5) level(x.my); }
 /** says who they are. gives back '' or what is wrong */
-export async function named(n) {
-  n = String(n).trim().replace(/^@/, ''); if (!/^[\w-]{2,30}$/.test(n)) return 'That does not look like a chess.com name.'; if (SITE) { const r = await fetch(api(n)).catch(() => null); if (!r) return 'chess.com does not answer right now. Try again in a moment.'; if (r.status === 404) return 'chess.com does not know that name. Check the spelling.'; }
+export const QUIET = 'chess.com does not answer the app right now. You can get your games as a file instead.';
+export async function named(n, blind = false) {
+  n = String(n).trim().replace(/^@/, ''); if (!/^[\w-]{2,30}$/.test(n)) return 'That does not look like a chess.com name.'; if (SITE && !blind) { const r = await fetch(api(n)).catch(() => null); if (!r) return QUIET; if (r.status === 404) return 'chess.com does not know that name. Check the spelling.'; }
   const c = cc(); if ((c.name || '').toLowerCase() !== n.toLowerCase()) Object.assign(c, { last: 0, seen: [], cal: 0 }); c.name = n; save(); live.state = SITE ? 'on' : 'file'; if (SITE) { clearInterval(timer); timer = 0; begin(); } tell({ check: true }); return '';
 }
 /** called once at the start. finds out what this window can do */
