@@ -4,7 +4,7 @@
 // tests/check-course.mjs plays every line through the engine, tests/words.mjs checks every {square}.
 export const REP = [
   { id: 'vienna', name: 'The Vienna', me: 'w', col: '#ff6b4f', tag: 'You have White', vid: 'JVxENCPcCjU', vt: 'WIN WITH 1. E4 | The Vienna Gambit',
-    about: 'You attack early. First a knight comes out, then you throw a pawn at their centre. Most players at your level have never seen it.',
+    about: 'You attack early. First a knight comes out, then you throw a pawn at their centre. It is not played very often, so it surprises people.',
     ideas: ['First the knight on the queen\'s side. It protects your pawn in the middle.', 'Then the pawn in front of your king\'s bishop goes two steps. It hits their centre and opens a road for your rook.', 'If they take that pawn, push your centre pawn and chase their knight back home.'],
     lines: [
       { id: 'v1', name: 'They take your pawn', often: 'What most players at your level do', moves: 'e4 e5 Nc3 Nf6 f4 exf4 e5 Ng8 Nf3 d6 d4 dxe5 Qe2',

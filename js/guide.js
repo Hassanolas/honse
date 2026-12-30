@@ -6,6 +6,7 @@ import { SKILLS } from './insights.js';
 import { BOTS } from './bots.js';
 import { KINDS, LEAVE, funGame } from './variants.js';
 import { nextBot, diff } from './tower.js';
+import { practice } from './starts.js';
 import { esc, icon } from './ui.js';
 
 const S = () => (YOU && YOU.ins && YOU.ins.skills) || {}, G = () => (YOU && YOU.ins && YOU.ins.n) || 0, x = n => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
@@ -48,6 +49,11 @@ export const MODES = {
   hill: kind('hill', 'Whoever has the middle wins. Even more here!', 'fighting for the middle', ['plans', 'opening', 'kingsafety']),
   odds: { t: 'Head start', s: 'Somebody much stronger leaves a few pieces at home.', ic: 'hand-coins', col: '#7fd3c8', min: 10, gd: 'winning a game that is already good', get r() { return `${strong().name} is much stronger than you, but the queen stays at home today. Win it!`; }, sk: ['endgames', 'trades', 'stalemate'], go: o => ['game', { ...funGame('odds', strong().id, null, 'q'), ...o }] },
 };
+/** a real game that needs exactly what a lesson was about. skill: the habit of the lesson. what nav() takes */
+export function gameFor(skill) {
+  const me = Math.random() < .5 ? 'w' : 'b', normal = (k, more = {}) => ['game', { bot: foe().id, me, clock: null, coach: true, goal: k, ...more }];
+  return ({ forks: () => MODES.horses.go({}), tacticsD: () => MODES.horses.go({}), mates: () => MODES.checks.go({}), attack: () => MODES.checks.go({}), defence: () => MODES.checks.go({}), stalemate: () => MODES.odds.go({}), promotion: () => MODES.pawns.go({}), pawnends: () => MODES.pawns.go({}), endgames: () => ['game', practice('end')], plans: () => ['game', practice('middle')], time: () => normal('blunders', { clock: { base: 300, inc: 0 } }), threats: () => normal('threats'), safety: () => normal('safety'), count: () => normal('safety'), trades: () => normal('safety'), opening: () => normal('opening'), kingsafety: () => normal('opening') }[skill] || (() => normal('free')))();
+}
 /** the small ones: one minute, one habit */
 export const MINUTE = { threat: ['Under attack', 'Which of your pieces is in danger?', 'triangle-alert', 'threats'], safe: ['Safe or not?', 'An arrow shows a move. Does the piece survive?', 'shield', 'safety'], free: ['Free stuff', 'One of their pieces has no protection. Tap it!', 'gem', 'free'], knight: ['Knight run', 'Bring the knight to the star without being caught.', 'map', 'tacticsD'] };
 /** the habit of the player this game helps with the most, as a number to compare */

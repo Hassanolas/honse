@@ -32,6 +32,8 @@ MISSION.combos2 = MISSION.combos; // old name in saved games
 export function goal(prac) {
   const f = ((YOU && YOU.ins && YOU.ins.focus) || ['threats', 'safety', 'opening']).map(k => (k === 'combos' ? 'free' : k)).filter((k, i, a) => MISSION[k] && a.indexOf(k) === i).slice(0, 3), a = f[0] || 'threats', L = [a, f[1] || 'safety', a, f[2] || 'blunders', 'blunders', a, 'combos'].filter(x => !prac || x !== 'opening'), k = L[state.games.length % L.length]; return { k, t: MISSION[k].t };
 }
+/** a mission somebody asked for */
+export const goalOf = k => (MISSION[k] ? { k, t: MISSION[k].t } : goal());
 export const goalMet = (k, steps, me) => (MISSION[k] || MISSION.blunders).look(steps.filter(s => s.turn === me), steps, me).ok;
 export const goalEnd = (k, steps, me) => (MISSION[k] || MISSION.blunders).look(steps.filter(s => s.turn === me), steps, me).end;
 export const goalHow = k => (MISSION[k] || MISSION.blunders).how;
