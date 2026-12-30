@@ -2,7 +2,7 @@
 // and a summary of what went right and wrong.
 import { Pos, START, typeOf, other, VAL, colorOf } from './chess.js';
 import { win } from './engine.js';
-import { facts, sayFacts, judge, badWhy, gameAccuracy, walk } from './coach.js';
+import { facts, sayFacts, judge, badWhy, plainReply, gameAccuracy, walk } from './coach.js';
 
 let BOOK = null; // Map: position key -> [eco, name] ; positions along the way have name of the last named one
 export function loadBook(rows) {
@@ -39,7 +39,7 @@ export async function explainMove(P, m, before, after, { me, last = null, engine
   const threat = bad || judged.isBest ? await threatOf(P, engine, { prio, tag, me }) : null;
   const bf = best ? facts(P, best, { pv: before[0].pv, me, last, threat, line: before[0] }) : [];
   const out = { bestSan: best ? P.san(best) : null, bestUci: best ? best.uci : null, bestSay: sayFacts(bf) };
-  if (bad) out.why = badWhy(P, m, after && after[0], { me, best, bestFacts: bf, threat, last, judged });
+  if (bad) { const r = plainReply(P, m, after); if (r) out.reply = (r.pv || [r.uci]).slice(0, 8); out.why = badWhy(P, m, r, { me, best, bestFacts: bf, threat, last, judged }); }
   else { const l = before.find(x => x.uci === m.uci), f = l && best && m.uci === best.uci ? bf : facts(P, m, { pv: l ? l.pv : [m.uci, ...((after && after[0] && after[0].pv) || [])], me, last, threat, line: l || null }); out.why = sayFacts(f); }
   return out;
 }
@@ -72,7 +72,7 @@ export async function reviewGame(game, engine, { me = 'w', depth = 12, onStep, t
   for (let i = 0; i < mv.length; i++) {
     const P = pos[i], m = mv[i], v = await surely(P, m, L[i], L[i + 1], { book: inBook(pos[i + 1]), prevSwing: prevLoss, last: mv[i - 1] || null }, engine, { time: 1200, prio, tag }), j = v.j; L[i] = v.before; L[i + 1] = v.after;
     const s = { uci: m.uci, san: P.san(m), c: j.c, loss: +j.loss.toFixed(3), drop: j.drop, wb: +j.before.toFixed(3), wa: +j.after.toFixed(3), phase: P.phase(), turn: P.turn, line: L[i][0] ? { cp: L[i][0].cp, mate: L[i][0].mate } : null };
-    if (explain) { const e = await explainMove(P, m, L[i], L[i + 1], { me, last: mv[i - 1] || null, engine, judged: j, prio, tag }); if (!e) return null; Object.assign(s, e); s.pv = L[i][0] ? L[i][0].pv.slice(0, 8) : []; s.reply = L[i + 1][0] ? L[i + 1][0].pv.slice(0, 8) : []; }
+    if (explain) { const e = await explainMove(P, m, L[i], L[i + 1], { me, last: mv[i - 1] || null, engine, judged: j, prio, tag }); if (!e) return null; Object.assign(s, e); s.pv = L[i][0] ? L[i][0].pv.slice(0, 8) : []; if (!s.reply) s.reply = L[i + 1][0] ? L[i + 1][0].pv.slice(0, 8) : []; }
     steps.push(s); prevLoss = j.c === 'book' ? 0 : j.loss;
   }
   const acc = {}, counts = { w: {}, b: {} };

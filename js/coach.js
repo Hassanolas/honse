@@ -226,13 +226,13 @@ export function facts(P, m, { pv = [m.uci], me = P.turn, threat = null, last = n
     const def = Q.attackers(x, T), realDef = def.filter(d => Q.moves(d).some(z => z.to === x));
     if (last && last.to === x && last.cap) {
       const lostV = V(last.cap), a = NAME[typeOf(m.cap)], b = NAME[typeOf(last.cap)], close = Math.abs(v - lostV) < 1;
-      add('recapture', v > lostV + .5 ? 85 : 74, v > lostV + .5 ? `Take the ${a}` : 'Take back', v > lostV + .5 ? `${cap1(w.T)} gave ${an(a)} for ${an(b)}, and ${an(a)} is worth more. Good for ${w.U === 'you' ? 'you' : 'them'}!` : close ? `${cap1(w.T)} took ${w.Ur} ${b}, ${w.U} take the ${a}. A fair trade.` : `${cap1(w.T)} took ${w.Ur} ${b}, so ${w.U} at least get the ${a} for it.`, { sq: [x], skill: 'trades' });
+      add('recapture', v > lostV + .5 ? 86 : v >= 2.5 ? 81 : 74, v > lostV + .5 ? `Take the ${a}` : 'Take back', v > lostV + .5 ? `${cap1(w.T)} gave ${an(a)} for ${an(b)}, and ${an(a)} is worth more. Good for ${w.U === 'you' ? 'you' : 'them'}!` : close ? `${cap1(w.T)} took ${w.Ur} ${b}, ${w.U} take the ${a}. A fair trade.` : `${cap1(w.T)} took ${w.Ur} ${b}, so ${w.U} at least get the ${a} for it.`, { sq: [x], skill: 'trades' });
     }
     else if (m.enp) add('enp', 50, 'En passant', `The special pawn capture: ${w.Tr} pawn jumped two squares past ${w.Ur} pawn, so it can be taken as if it had moved only one.`, { sq: [x] });
     else if (!realDef.length && def.length && v >= 1) {
       const pinned = Q.pins(T).find(p => p.abs && def.includes(p.pinned)), pin2 = pinned && def.length === 1 && !Q.inCheck();
       add('pinnedDef', 88, `Free ${NAME[typeOf(m.cap)]}`, pin2 ? `${capT(piece(P, x, w.Tr))} looks protected by ${piece(P, pinned.pinned, w.Tr)}. But that one is pinned, so it can't take back.` : def.length === 1 && typeOf(P.b[def[0]]) === 'k' && Q.attackers(x, S).length ? `Only the king protects ${piece(P, x, w.Tr)}, and he can't take back: ${piece(Q, Q.attackers(x, S)[0], w.Ur)} guards that square.` : `${capT(piece(P, x, w.Tr))} looks protected, but nothing can really take back.`, { sq: [x], skill: 'pins' });
-    } else if (!def.length) add('free', 70 + Math.min(20, v * 3), v >= 3 ? `Free ${NAME[typeOf(m.cap)]}` : 'A free pawn', `Nothing protects ${piece(P, x, w.Tr)}, so ${w.U} just take it.`, { sq: [x], skill: 'free' });
+    } else if (!def.length) add('free', 70 + Math.min(25, v * 3), v >= 3 ? `Free ${NAME[typeOf(m.cap)]}` : 'A free pawn', `Nothing protects ${piece(P, x, w.Tr)}, so ${w.U} just take it.`, { sq: [x], skill: 'free' });
     else if (v > VAL[t] && gain > 0) add('up', 72 + Math.min(18, (v - VAL[t]) * 2.5), `${cap1(NAME[t])} takes ${NAME[typeOf(m.cap)]}`, `Even if ${w.T} take back, ${w.U} give ${an(NAME[t])} and get ${an(NAME[typeOf(m.cap)])}, and ${an(NAME[typeOf(m.cap)])} is worth more.`, { sq: [x], skill: 'trades' });
     else if (gain > 0) add('count', 72, 'More attackers than defenders', support(P, x, S) > support(P, x, T) ? `${cap1(w.U)} attack ${piece(P, x, w.Tr)} with ${withN(support(P, x, S))}, and ${w.T} protect it with only ${withN(support(P, x, T))}. So ${w.U} come out ahead.` : `If everything gets traded on that square, ${w.U} come out ahead.`, { sq: [x], skill: 'count' });
     else if (v === VAL[t] || ('bn'.includes(typeOf(m.cap)) && 'bn'.includes(t))) {
@@ -304,7 +304,7 @@ export function facts(P, m, { pv = [m.uci], me = P.turn, threat = null, last = n
   // --- gaining time by attacking something
   if (!F.some(f => ['fork', 'trap'].includes(f.k)) && !Q.inCheck()) {
     const was = new Set((P.inCheck() ? [] : P.hanging(T)).map(h => h.sq)), hit = Q.hanging(T).filter(h => !was.has(h.sq) && (h.by.includes(x) || dc) && V(h.piece) >= 3)[0];
-    if (hit && (safe || Q.see(x, T) <= 1)) add('attack', 34 + V(hit.piece) * 2, `Attacks the ${NAME[typeOf(hit.piece)]}`, `${capT(piece(Q, hit.by.includes(x) ? x : hit.by[0], w.Ur))} attacks ${piece(Q, hit.sq, w.Tr)}, so ${w.T} have to do something about it.`, { sq: [hit.sq], ar: [[nameOf(hit.by.includes(x) ? x : hit.by[0]), nameOf(hit.sq), 'orange']] });
+    if (hit && (safe || Q.see(x, T) < .9)) add('attack', 34 + V(hit.piece) * 2, `Attacks the ${NAME[typeOf(hit.piece)]}`, `${capT(piece(Q, hit.by.includes(x) ? x : hit.by[0], w.Ur))} attacks ${piece(Q, hit.sq, w.Tr)}, so ${w.T} have to do something about it.`, { sq: [hit.sq], ar: [[nameOf(hit.by.includes(x) ? x : hit.by[0]), nameOf(hit.sq), 'orange']] });
   }
   if (Q.inCheck() && !F.some(f => f.w >= 70)) add('check', 24, 'Check', `${cap1(w.Tr)} king is attacked, so ${w.T} have to do something about that first.`, { sq: [Q.king(T)] });
 
@@ -352,7 +352,7 @@ export function facts(P, m, { pv = [m.uci], me = P.turn, threat = null, last = n
   }
   if ('bnrq'.includes(t) && !home && !m.cap) {
     const a = P.attacks(m.from).length, b = Q.attacks(x).length;
-    if (b >= a + 3) add('active', 26, `Better square for the ${NAME[t]}`, 'From here it can go to many more squares than before.', { sq: [x], skill: 'plans' });
+    if (b >= a + 3) add('active', 26, `Better square for the ${NAME[t]}`, `From here ${piece(Q, x, w.Ur)} can go to many more squares than before.`, { sq: [x], skill: 'plans' });
     const k = Q.king(T), near = Q.attacks(x).filter(s => dist(s, k) <= 1).length - P.attacks(m.from).filter(s => dist(s, k) <= 1).length;
     if (near >= 2 && phase === 'middlegame') add('kingatt', 32, 'Aims at the king', `The ${NAME[t]} joins the attack: it now covers squares right next to ${w.Tr} king.`, { sq: [x, k], skill: 'attack' });
   }
@@ -447,6 +447,23 @@ export function sacrifice(P, m) {
  * (scores from the other side's view). book: true when the move is still opening theory. prevSwing: how much winning chance the
  * opponent's last move gave away.
  */
+/** what the other side can simply take after move x, minus what x itself took */
+const handed = (P, x) => { const Q = P.play(x); let g = 0; for (const r of Q.moves()) if (r.cap || r.promo) g = Math.max(g, Q.seeMove(r)); return g - (x.cap ? V(x.cap) : 0) - (x.promo ? VAL[x.promo] - 1 : 0); };
+/** in a game that is won or lost anyway the winning chances do not move any more. a piece given away for nothing still is one, so nobody gets praised for it */
+function simply(P, m, best, after, E, A, loss, fine) {
+  const lost = E <= .1 && A <= .1, won = E >= .93 && A >= .93; if (fine || !best || !(after && after[0]) || !(lost || won) || loss > .05) return null; const l = after[0], b = P.find(best.uci); if (!b) return null;
+  const cap = v => Math.max(-14, Math.min(14, v)), drop = cap(pawns(best)) - cap(-pawns(l)), blind = lost && (best.mate < 0 || l.mate > 0); if (won && l.mate < 0) return null;
+  const T = other(P.turn), g = handed(P, m) - handed(P, b), put = lost && P.see(m.from, T) < .9 ? P.play(m).see(m.to, T) - (m.cap ? V(m.cap) : 0) : 0, cp = best.mate === undefined && l.mate === undefined; // put: the moved piece itself lands where it gets taken
+  if (put >= 2.5 || (g >= 2.5 && (blind || drop >= .8)) || (lost && cp && drop >= 3)) return { c: 'mistake', drop }; if (put >= .9 || (g >= .9 && (blind || drop >= .8)) || (cp && drop >= (lost ? 1.5 : 3))) return { c: 'inaccuracy', drop };
+  return g >= .9 || lost ? { c: 'good', drop } : null;
+}
+/** how to show what a bad move costs: a piece that simply gets taken says more than a deep trick, as long as it costs about as much */
+export function plainReply(P, m, after) {
+  const l = after && after[0]; if (!l || (l.mate > 0 && l.mate <= 3)) return l; const Q = P.play(m), r0 = Q.find(l.uci); if (!r0) return l;
+  let v = Math.max(2.4, (r0.cap ? Q.seeMove(r0) : 0) + .9, swing(Q, settle(Q, l.pv || [l.uci]).end, Q.turn).net - 1.1), b = null; for (const r of Q.moves()) if (r.cap) { const g = Q.seeMove(r); if (g > v) { v = g; b = r; } }
+  if (!b) return l; const k = after.find(x => x.uci === b.uci); return k ? (win(l) - win(k) <= .08 ? k : l) : win(l) >= .95 ? { cp: l.cp ?? 900, uci: b.uci, pv: [b.uci] } : l;
+}
+
 export function judge(P, m, before, after, { book = false, prevSwing = 0, last = null } = {}) {
   const Q = P.play(m), best = before[0], E = win(best), over = Q.moves().length === 0;
   const same = best && best.uci === m.uci, listed = before.find(l => l.uci === m.uci);
@@ -460,6 +477,7 @@ export function judge(P, m, before, after, { book = false, prevSwing = 0, last =
   const sac = loss <= .02 ? sacrifice(P, m) : null;
   if (sac && A >= .5 && (second === null || second < .93 || E < .97) && (same || loss <= .01)) return set('brilliant');
   if (book && loss <= .06) return set('book');
+  const given = simply(P, m, best, after, E, A, loss, same || over); if (given) return { ...out, ...given };
   const hadMate = best && best.mate > 0, keepsMate = over || (after && after[0] && after[0].mate < 0);
   if (same || loss <= .004) {
     const easy = (last && last.to === m.to && m.cap) || (m.cap && P.seeMove(m) >= 2);
