@@ -1,7 +1,7 @@
 // The coach's brain. Everything said here is checked on the board or in the engine's line first.
 // "S" is the side that moves, "T" the other side. Texts use you/they depending on who the student is.
 import { Pos, VAL, NAME, sq, nameOf, file, rank, colorOf, typeOf, other, between, kingZone, dist, isDark } from './chess.js';
-import { win, pawns } from './engine.js';
+import { win, pawns, winAt } from './engine.js';
 
 const V = p => VAL[typeOf(p)];
 const cap1 = s => s[0].toUpperCase() + s.slice(1);
@@ -464,7 +464,20 @@ export function plainReply(P, m, after) {
   if (!b) return l; const k = after.find(x => x.uci === b.uci); return k ? (win(l) - win(k) <= .08 ? k : l) : win(l) >= .95 ? { cp: l.cp ?? 900, uci: b.uci, pv: [b.uci] } : l;
 }
 
-export function judge(P, m, before, after, { book = false, prevSwing = 0, last = null } = {}) {
+/** lv: the level of whoever moved. with it the sign follows the rules chess.com gives for its own: how many expected points a move loses for somebody of this level. without it, Honse's own way */
+export function judge(P, m, before, after, opt = {}) { const o = ownWay(P, m, before, after, opt); return opt.lv ? { ...o, ...likeThem(P, m, before, after, opt), own: o.c } : o; }
+/** Excellent up to .02, Good up to .05, Inaccuracy up to .10, Mistake up to .20, then Blunder. Miss: the other side slipped and gave a winning position away, and this move did not take it */
+export const WINNING = .64;
+export const byLoss = x => (x <= .02 ? 'excellent' : x <= .05 ? 'good' : x <= .10 ? 'inaccuracy' : x <= .20 ? 'mistake' : 'blunder');
+export const isMiss = (E, A, loss, prevEp) => prevEp >= .08 && E >= WINNING && A < WINNING && loss > .05 && loss < prevEp + .1;
+function likeThem(P, m, before, after, { book = false, prevEp = 0, last = null, lv }) {
+  const Q = P.play(m), best = before[0], over = !Q.moves().length, W = l => winAt(l, lv), E = W(best), same = !!best && best.uci === m.uci, listed = before.find(l => l.uci === m.uci); let A = over ? (Q.inCheck() ? 1 : .5) : after && after[0] ? 1 - W(after[0]) : listed ? W(listed) : E; if (same) A = Math.max(A, E - .008);
+  const loss = Math.max(0, E - A), sec = before[1] ? W(before[1]) : null, r = c => ({ c, ep: loss }); if (P.moves().length === 1) return r('forced'); if (over && Q.inCheck()) return r(sec !== null && sec < .8 ? 'great' : 'best');
+  const sac = loss <= .02 ? sacrifice(P, m) : null; if (sac && A >= .48 && (sec === null || sec < .88) && (same || loss <= .01)) return r('brilliant'); if (book && loss <= .05) return r('book');
+  if (same || loss <= .003) { const easy = (last && last.to === m.to && m.cap) || (m.cap && P.seeMove(m) >= 2); return r(same && sec !== null && E - sec >= .11 && E >= .42 && !easy ? 'great' : same ? 'best' : 'excellent'); }
+  if (best && best.mate > 0 && !(after && after[0] && after[0].mate < 0) && A >= .5) return r(best.mate <= 3 || loss > .05 ? 'miss' : byLoss(loss)); return r(isMiss(E, A, loss, prevEp) ? 'miss' : byLoss(loss));
+}
+function ownWay(P, m, before, after, { book = false, prevSwing = 0, last = null } = {}) {
   const Q = P.play(m), best = before[0], E = win(best), over = Q.moves().length === 0;
   const same = best && best.uci === m.uci, listed = before.find(l => l.uci === m.uci);
   let A = over ? (Q.inCheck() ? 1 : .5) : after && after[0] ? 1 - win(after[0]) : listed ? win(listed) : E;

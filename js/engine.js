@@ -68,5 +68,8 @@ export function win(l) {
   if (l.mate !== undefined) return l.mate > 0 ? 1 : 0;
   return 1 / (1 + Math.exp(-0.00368208 * Math.max(-1500, Math.min(1500, l.cp))));
 }
+/** the same for somebody of this level. where both players still make many mistakes, an advantage is worth less, so a slip costs less */
+export const slope = lv => .0019 + .0008 * Math.max(100, Math.min(3000, lv)) / 1000;
+export function winAt(l, lv) { if (!l) return .5; if (l.mate !== undefined) return l.mate > 0 ? 1 : 0; return 1 / (1 + Math.exp(-slope(lv) * Math.max(-1500, Math.min(1500, l.cp)))); }
 /** one comparable number in pawns, mates counted as very large */
 export const pawns = l => (l.mate !== undefined ? (l.mate > 0 ? 100 - l.mate : -100 - l.mate) : l.cp / 100);

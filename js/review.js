@@ -62,7 +62,7 @@ export async function surely(P, m, before, after, opt, engine, { depth = 18, tim
 /**
  * game: {fen, moves:[{uci, clk}]}. Calls onStep(i, n) while it works. Returns {steps, acc:{w,b}, counts, opening}
  */
-export async function reviewGame(game, engine, { me = 'w', depth = 12, onStep, tag = 'review', prio = -1, explain = true } = {}) {
+export async function reviewGame(game, engine, { me = 'w', depth = 12, onStep, tag = 'review', prio = -1, explain = true, lv = null } = {}) {
   const pos = [new Pos(game.fen || START)], mv = [];
   for (const x of game.moves) { const m = pos[pos.length - 1].find(x.uci); if (!m) break; mv.push(m); pos.push(pos[pos.length - 1].play(m)); }
   const L = [];
@@ -71,10 +71,10 @@ export async function reviewGame(game, engine, { me = 'w', depth = 12, onStep, t
     else { const r = await engine.look(pos[i].fen(), { depth, multipv: 3, tag, prio }); if (!r) return null; L.push(r.lines); }
     onStep && onStep(i + 1, pos.length);
   }
-  const steps = []; let prevLoss = 0;
+  const steps = []; let prevLoss = 0, prevEp = 0;
   for (let i = 0; i < mv.length; i++) {
-    const P = pos[i], m = mv[i], v = await surely(P, m, L[i], L[i + 1], { book: inBook(pos[i + 1]), prevSwing: prevLoss, last: mv[i - 1] || null }, engine, { time: 1200, prio, tag }), j = v.j; L[i] = v.before; L[i + 1] = v.after;
-    const s = { uci: m.uci, san: P.san(m), c: j.c, loss: +j.loss.toFixed(3), drop: j.drop, wb: +j.before.toFixed(3), wa: +j.after.toFixed(3), phase: P.phase(), turn: P.turn, line: L[i][0] ? { cp: L[i][0].cp, mate: L[i][0].mate } : null };
+    const P = pos[i], m = mv[i], v = await surely(P, m, L[i], L[i + 1], { book: inBook(pos[i + 1]), prevSwing: prevLoss, prevEp, lv: lv ? lv[P.turn] : 0, last: mv[i - 1] || null }, engine, { time: 1200, prio, tag }), j = v.j; prevEp = j.ep || 0; L[i] = v.before; L[i + 1] = v.after;
+    const s = { uci: m.uci, san: P.san(m), c: j.c, ...(j.ep === undefined ? {} : { ep: +j.ep.toFixed(3) }), loss: +j.loss.toFixed(3), drop: j.drop, wb: +j.before.toFixed(3), wa: +j.after.toFixed(3), phase: P.phase(), turn: P.turn, line: L[i][0] ? { cp: L[i][0].cp, mate: L[i][0].mate } : null };
     if (explain) { const e = await explainMove(P, m, L[i], L[i + 1], { me, last: mv[i - 1] || null, engine, judged: j, prio, tag }); if (!e) return null; Object.assign(s, e); s.pv = L[i][0] ? L[i][0].pv.slice(0, 8) : []; if (!s.reply) s.reply = L[i + 1][0] ? L[i + 1][0].pv.slice(0, 8) : []; }
     steps.push(s); prevLoss = j.c === 'book' ? 0 : j.loss;
   }

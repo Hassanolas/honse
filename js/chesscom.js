@@ -1,4 +1,5 @@
 // Games from chess.com. Only finished ones: chess.com lists a game when it is over, and nothing here ever looks at a running one.
+import { lvBoth, likeCC } from './labels.js';
 import { Pos, readPgn } from './chess.js';
 import { engine, book } from './brain.js';
 import { reviewGame } from './review.js';
@@ -33,8 +34,8 @@ export async function take(list, { onStep, most = 6 } = {}) {
   try {
     await book(); for (const [k, g] of L.entries()) {
       const p = g.pg || readPgn(g.pgn)[0], c = cc(), seen = () => { c.seen = [...(c.seen || []), g.end].slice(-80); c.last = Math.max(c.last || 0, g.end); }; if (!p || p.moves.length < 8) { seen(); continue; }
-      const r = await reviewGame(p, engine(), { me: g.me, depth: 12, tag: 'cc', prio: -2, onStep: (i, n) => { busy = { i, n, k: k + 1, of: L.length }; onStep && onStep(busy); } }); if (!r) break; const won = g.res === 'win';
-      const G = { id: 'cc' + g.end, /* the link differs between the list and the file, the end time never does */ at: g.end * 1000, date: g.end, bot: 'chesscom', name: `chess.com, against ${g.opp ? 'a ' + g.opp : 'somebody'}`, me: g.me, my: g.my, opp: g.opp, res: g.res, why: won ? 'won' : g.res, fen: p.fen, tc: g.tc, cls: g.cls, moves: p.moves.map(m => ({ uci: m.uci, clk: m.clk })), steps: r.steps.map(slim), acc: r.acc, opening: r.opening }; seen(); if (g.my) c.rating = g.my; if (!getGame(G.id) && !state.games.some(x => x.id === G.id)) { addGame(G); out.push(G); }
+      const r = await reviewGame(p, engine(), { me: g.me, lv: lvBoth(g.me, g.my, g.opp), depth: 12, tag: 'cc', prio: -2, onStep: (i, n) => { busy = { i, n, k: k + 1, of: L.length }; onStep && onStep(busy); } }); if (!r) break; const won = g.res === 'win';
+      const G = { ...(likeCC() ? { cc: 1 } : {}), id: 'cc' + g.end, /* the link differs between the list and the file, the end time never does */ at: g.end * 1000, date: g.end, bot: 'chesscom', name: `chess.com, against ${g.opp ? 'a ' + g.opp : 'somebody'}`, me: g.me, my: g.my, opp: g.opp, res: g.res, why: won ? 'won' : g.res, fen: p.fen, tc: g.tc, cls: g.cls, moves: p.moves.map(m => ({ uci: m.uci, clk: m.clk })), steps: r.steps.map(slim), acc: r.acc, opening: r.opening }; seen(); if (g.my) c.rating = g.my; if (!getGame(G.id) && !state.games.some(x => x.id === G.id)) { addGame(G); out.push(G); }
     }
   } finally { busy = null; save(); tell({ done: out.length, games: out }); } return out;
 }
