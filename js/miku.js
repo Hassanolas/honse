@@ -1,0 +1,96 @@
+// Miku, the coach: her camera, her words with pictures, and her patience. Nothing goes on before she is done.
+import { el, $, $$, wait, pick, calm, icon } from './ui.js';
+import { blip, play } from './sound.js';
+import { POKE } from './talk.js';
+import { fxOn } from './fx.js';
+import { CLASS } from './coach.js';
+import { CAST, pic, moodOf, talks, honseLine, stage } from './cast.js';
+import { rich, words, squares } from './say.js';
+import { speak, hush, onTalk, on as voiceOn, canSpeak, wake, load, warm } from './voice.js';
+import { state, save } from './store.js';
+
+const MOODS = ['neutral', 'happy', 'talk', 'point', 'think', 'shock', 'scream', 'facepalm', 'sad', 'cry', 'sus', 'angry', 'hype', 'mind', 'thumb', 'oops', 'wow', 'snap'], BG = { snap: 'dark', shock: 'pink', scream: 'pink', oops: 'pink', angry: 'pink', sad: 'blue', cry: 'blue', hype: 'gold', mind: 'gold', wow: 'gold' };
+export const HON = { mood: 'neutral' };
+/** a figure for cards and heroes */
+export const figure = (m, c = '', who = 'miku') => `<div class="bod ${c}"><img class="fim${who === 'honse' ? ' hav' : ''}" src="${pic(who, m)}" alt="" draggable="false"></div>`;
+let loaded = false; export const preload = () => { if (loaded) return; loaded = true; const L = [...new Set(MOODS.flatMap(m => { const k = moodOf('miku', m); return talks(k) ? [`img/cast/miku_${k}.webp`, `img/cast/miku_${k}_t.webp`] : [`img/cast/miku_${k}.webp`]; }))]; let k = 0; const nx = () => { const u = L[k++]; if (!u) return; const i = new Image(); i.onload = i.onerror = nx; i.src = u; }; nx(); nx(); };
+
+/** how long one word takes to appear, in milliseconds */
+export const PACE = { slow: 190, normal: 125, fast: 70 }; const pace = () => PACE[state.set.pace] || PACE.normal;
+/** the same setting for everything that moves by itself: beat(1500) waits longer for somebody who likes it slow */
+export const tempo = () => ({ slow: 1.4, fast: .65 })[state.set.pace] || 1; export const beat = ms => wait(ms * tempo());
+
+/** her box. say({mood, badge, head, text, big, loud, line, hon, extra, instant}) resolves when everybody could read it (true) or when something else came (false) */
+export class Miku {
+  constructor(host) {
+    this.root = el(`<section class="coach" aria-label="Miku, your coach"><div class="cam"><div class="rays"></div><b class="tag">Miku</b><button class="mute" hidden></button><div class="bod lead"><img class="fim" src="${pic('miku', 'neutral')}" alt="Miku" draggable="false"></div><b class="jd" hidden></b></div><div class="say" aria-live="polite"><h2></h2><p></p><button class="prv" hidden aria-label="What did she say before?" title="What did she say before?">${icon('rotate-ccw')}</button></div><div class="xt"></div></section>`);
+    host.append(this.root); const $1 = s => $(s, this.root); this.cam = $1('.cam'); this.bod = $1('.bod'); this.img = $1('.fim'); this.box = $1('.say'); this.h = $1('h2'); this.p = $1('.say p'); this.xt = $1('.xt'); this.mt = $1('.mute'); this.jd = $1('.jd'); this.pv = $1('.prv'); this.n = 0; this.pv.addEventListener('click', e => { e.stopPropagation(); this.before(); }); this.cur = Promise.resolve(true); preload(); this.sound(); load().then(() => { this.sound(); warm(QUIPS); });
+    this.cam.addEventListener('click', e => { if (!e.target.closest('.mute')) this.poke(); }); this.mt.addEventListener('click', () => { wake(); state.set.vo = state.set.vo === 0 ? 1 : 0; save(); if (!state.set.vo) hush(); else if (this.last) speak(this.last); this.sound(); });
+    this.box.addEventListener('click', e => { const w = e.target.closest('.pw'); if (w && w.dataset.sq) return void this.ping([w.dataset.sq]); if (e.target.closest('button,a')) return; if (!this.over) return this.skip(); if (this.box.classList.contains('open')) this.box.classList.remove('open'); else if (innerWidth <= 860 && this.long()) this.box.classList.add('open'); });
+    // more buttons under her box, a turned phone, another window size: fit again
+    if (window.ResizeObserver) { const ro = new ResizeObserver(() => { cancelAnimationFrame(this.fr); this.fr = requestAnimationFrame(() => { if (this.root.isConnected) this.fit(); else ro.disconnect(); }); }); ro.observe(this.box); ro.observe(host); }
+    this.off = onTalk(t => { if (!this.root.isConnected) return this.off(); this.cam.classList.toggle('talking', t); this.flap(t); this.sound(); });
+  }
+  sound() { this.mt.hidden = !canSpeak(); const v = voiceOn(); this.mt.innerHTML = icon(v ? 'volume-2' : 'volume-x'); this.mt.setAttribute('aria-label', v ? 'Turn her voice off' : 'Turn her voice on'); this.mt.classList.toggle('off', !v); }
+  /** her mouth while the sound plays */
+  flap(on) { clearInterval(this.fl); const k = moodOf('miku', this.now || 'neutral'), set = t => { this.img.src = `img/cast/miku_${k}${t ? '_t' : ''}.webp`; }; if (!on || !talks(k)) { if (this.now) set(false); return; } let t = false; this.fl = setInterval(() => { t = !t; set(t); }, 130); }
+  mood(m, big = false) {
+    if (!MOODS.includes(m)) m = 'neutral'; if (this.now !== m) { this.now = m; clearInterval(this.fl); this.img.src = pic('miku', m); this.cam.dataset.bg = BG[m] || ''; if (!calm()) this.bod.animate([{ transform: 'translateX(-50%) scale(1.12,.84) translateY(8%)' }, { transform: 'translateX(-50%) scale(.94,1.08) translateY(-4%)' }, { transform: 'translateX(-50%) scale(1)' }], { duration: 330, easing: 'cubic-bezier(.3,1.6,.5,1)' }); }
+    this.cam.classList.toggle('big', !!big && fxOn()); clearTimeout(this.bt); if (big) this.bt = setTimeout(() => this.cam.classList.remove('big'), 1700);
+  }
+  /** Honse, wherever his face stands in this view */
+  hon(m, line) {
+    const S = this.root.closest('.stage'); if (!S) return; HON.mood = m; $$('.hav', S).forEach(i => { i.src = pic('honse', m); }); $$('.wh', S).forEach(i => { i.style.setProperty('--r', (LEAN[moodOf('honse', m)] || 0) + 'deg'); }); if (!line) return;
+    $$('.hbb', S).forEach(b => { b.textContent = line; b.classList.add('on'); }); clearTimeout(this.hT); const ms = 2300 + line.length * 55; this.hT = setTimeout(() => $$('.hbb', S).forEach(b => b.classList.remove('on')), ms); this.hx = [line, Date.now() + ms];
+  }
+  poke() { wake(); if (document.body.dataset.boss) return; this.pk = (this.pk || 0) + 1; clearTimeout(this.pkT); this.pkT = setTimeout(() => { this.pk = 0; }, 9000); play('miku'); if (!this.over) return this.skip(); const p = POKE[Math.min(this.pk, POKE.length) - 1]; this.mood(p[0]); this.pkS = this.pkS || [this.h.innerHTML, this.p.innerHTML, this.h.hidden, this.p.hidden]; this.h.hidden = false; this.h.textContent = p[1]; this.p.hidden = !p[2]; this.p.textContent = p[2] || ''; clearTimeout(this.pkB); const n = this.n; this.pkB = setTimeout(() => { if (n !== this.n || !this.pkS) return; [this.h.innerHTML, this.p.innerHTML, this.h.hidden, this.p.hidden] = this.pkS; this.pkS = null; this.mood('neutral'); }, 3200); }
+  /** her comment from before, for everybody who was not done reading. press again to come back */
+  before() { if (!this.old) return; const now = [this.h.innerHTML, this.p.innerHTML, this.h.hidden, this.p.hidden, this.jd.outerHTML]; [this.h.innerHTML, this.p.innerHTML, this.h.hidden, this.p.hidden] = this.old; const j = el(this.old[4]); this.jd.replaceWith(j); this.jd = j; this.old = now; this.isOld = !this.isOld; this.box.classList.toggle('was', this.isOld); $$('.w', this.p).forEach(w => w.classList.add('in')); this.box.scrollTop = 0; this.fit(); this.box.classList.toggle('more', this.long()); }
+  long() { return this.box.scrollHeight > this.box.clientHeight + 6; }
+  /** her whole text has to be visible. step by step more room: a smaller picture, smaller letters, the name line under the board, and only at the very end a smaller board */
+  fit() {
+    const S = this.root.closest('.stage'), B = this.box; if (!S || !S.isConnected) return; const F = ['fit1', 'fit2', 'fit3', 'fit4', 'fit5', 'fit6'], b = $('.fit', S), w = b ? b.offsetWidth : 0; S.classList.add('meas'); S.classList.remove(...F);
+    for (const c of F) { if (B.scrollHeight <= B.clientHeight + 1) break; S.classList.add(c); }
+    S.classList.remove('meas'); const n = b ? b.offsetWidth : 0; if (w && n && n !== w && !calm() && !document.hidden) b.animate([{ transform: `scale(${w / n})`, transformOrigin: '50% 0' }, { transform: 'none', transformOrigin: '50% 0' }], { duration: 280, easing: 'ease-out' });
+  }
+  /** everything that stands in her box, and putting it back later */
+  keep() { return [this.h.innerHTML, this.p.innerHTML, this.xt.innerHTML, this.h.hidden, this.p.hidden, this.jd.hidden, this.jd.innerHTML, this.jd.style.getPropertyValue('--j'), this.now, this.old]; }
+  put(k) { [this.h.innerHTML, this.p.innerHTML, this.xt.innerHTML, this.h.hidden, this.p.hidden, this.jd.hidden, this.jd.innerHTML] = k; this.jd.style.setProperty('--j', k[7]); this.mood(k[8] || 'neutral'); this.old = k[9]; $$('.w', this.p).forEach(w => w.classList.add('in')); this.xt.classList.remove('wt'); this.pv.hidden = !this.old; this.over = true; this.go = null; this.box.scrollTop = 0; this.fit(); this.box.classList.toggle('more', this.long()); }
+  /** light up the pieces she is talking about */
+  ping(sqs) { this.root.dispatchEvent(new CustomEvent('ping', { bubbles: true, detail: sqs })); }
+  /** the player taps: everything at once, and on we go */
+  skip() { if (this.go) this.go(); }
+  say(o) { return (this.cur = this.tell(o)); }
+  async tell(o) {
+    const id = ++this.n, same = () => id === this.n; hush(); clearTimeout(this.pkB); this.pkS = null; this.over = false; let skipped = false, wake2 = null; const nap = ms => (skipped ? null : new Promise(r => { const t = setTimeout(r, ms); wake2 = () => { clearTimeout(t); r(); }; })); this.go = () => { skipped = true; hush(); if (wake2) wake2(); };
+    if (this.isOld) this.before(); if (!o.demo && this.h.textContent && !(o.instant && !o.text)) this.old = [this.h.innerHTML, this.p.innerHTML, this.h.hidden, this.p.hidden, this.jd.outerHTML]; this.pv.hidden = true;
+    this.box.classList.remove('open', 'was'); this.box.scrollTop = 0; this.mood(o.mood || 'talk', o.big); if (o.hon !== false) this.hon(o.hon || o.mood || 'talk', o.line); const c = o.badge && CLASS[o.badge], head = o.head || '', text = o.text || '';
+    this.jd.hidden = !c; if (c) { this.jd.style.setProperty('--j', c.col); this.jd.innerHTML = `<i>${c.mark}</i>${c.name}`; if (!calm()) this.jd.animate([{ transform: 'translateY(120%)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,1.5,.4,1)' }); } this.h.innerHTML = `<span>${rich(head)}</span>`; this.h.hidden = !head; if (!o.demo) { this.xt.innerHTML = o.extra || ''; this.xt.classList.toggle('wt', !o.instant && !!o.extra); } this.p.hidden = !text;
+    const plain = o.aloud || words(`${head}${head && !/[.!?…]$/.test(head.trim()) ? '.' : ''} ${text}`); this.last = plain; const loud = o.loud ? state.set.vm !== 'tap' : state.set.vm === 'all' && !o.mute; const finish = v => { if (same()) { this.over = true; this.go = null; this.xt.classList.remove('wt'); this.pv.hidden = !this.old || !!o.demo; this.box.classList.toggle('more', this.long()); } return v; };
+    if (o.instant || document.hidden) { this.p.innerHTML = rich(text); this.fit(); const s = loud ? await speak(plain) : null; if (!same()) return false; if (s) await Promise.race([s.done, new Promise(r => { wake2 = r; })]); if (!same()) return false; return finish(true); }
+    // word by word, but the whole text is there for the layout from the start. a piece with its picture is one word
+    this.p.innerHTML = /<(button|div)/.test(text) ? rich(text) : rich(text).replace(/<span class="pw"[\s\S]*?<\/span>|(<[^>]+>)|([^\s<]+)/g, (all, tag, w) => (tag ? tag : w ? `<span class="w">${w}</span>` : all.replace('class="pw"', 'class="pw w"'))); this.fit(); this.box.classList.toggle('more', this.long());
+    const s = loud ? await speak(plain) : null; if (!same()) return false; const W = $$('.w', this.p), step = s && s.all && !o.aloud ? Math.max(40, (s.ms - words(head).split(' ').length * 260) / Math.max(1, W.length)) : pace() * (o.brief ? .72 : 1), scroll = this.long(); let i = 0;
+    if (s) await nap(Math.min(1600, words(head).split(' ').length * 240)); else if (head && W.length) await nap(Math.min(700, 200 + head.length * 14)); if (!same()) return false;
+    for (const w of W) { w.classList.add('in'); if (w.classList.contains('pw') && w.dataset.sq && !skipped) this.ping([w.dataset.sq]); if (scroll && !skipped && !(i % 3)) { const y = w.offsetTop + w.offsetHeight + 22 - this.box.clientHeight; if (y > this.box.scrollTop) this.box.scrollTop = y; } if (!skipped) { if (!s && i % 2 === 0) blip(i, 'miku'); await nap(step * (/[.!?:]$/.test(w.textContent) ? 2 : 1)); if (!same()) return false; } i++; }
+    this.xt.classList.remove('wt'); if (s && !skipped) await Promise.race([s.done, new Promise(r => { wake2 = r; })]); if (!same()) return false; // then a moment to read it in peace
+    if (!skipped) await nap(s ? 350 : o.brief ? Math.min(1500, 300 + plain.split(' ').length * 65) : Math.min(3400, 450 + plain.split(' ').length * 120)); return same() ? finish(true) : false;
+  }
+}
+
+// ---------- her short reactions. {p}: a piece. short enough to say out loud
+export const Q = {
+  brilliant: ['You gave that up on purpose! And it works!', 'I had to look twice! Brilliant!', 'That is a real sacrifice! Wow!'], great: ['The only good move! You found it!', 'Not easy to see! And you saw it!', 'Ooh! Great find!'],
+  best: ['Yesss! The best move!', 'That\'s the one!', 'Exactly!', 'Perfect!', 'Hehe! Clean!'], right: ['That\'s the one!', 'Exactly!', 'Perfect!', 'Hehe! Clean!'], excellent: ['Strong move!', 'Ooh, nice!', 'Really good!'], good: ['Nice!', 'That works!', 'Good!'], book: ['A classic opening move!', 'By the book!'], forced: ['The only move you had!'],
+  inaccuracy: ['Okay, but not the best one!', 'Hmm, a little loose!'], mistake: ['Uh oh!', 'Careful!', 'Oh no, not that one!'], miss: ['Wait! There was a gift!', 'You walked right past it!', 'Aww, so close!'], blunder: ['Oh no!', 'Nooo!', 'Eek!'],
+};
+const HUNG = { queen: ['Not the queen!', 'The queen! Nooo!'], rook: ['Your rook!', 'Nooo, the rook!'], bishop: ['Poor bishop!'], knight: ['The poor horse!'], pawn: ['There goes a pawn!'] };
+export const quip = (c, piece) => (piece && HUNG[piece] && (c === 'blunder' || c === 'mistake') ? pick(HUNG[piece]) : pick(Q[c] || Q.good));
+export const QUIPS = [...Object.values(Q).flat(), ...Object.values(HUNG).flat()];
+export const MOOD = { brilliant: 'mind', great: 'hype', best: 'happy', excellent: 'happy', good: 'neutral', book: 'neutral', forced: 'neutral', inaccuracy: 'think', mistake: 'oops', miss: 'shock', blunder: 'scream' };
+export const moodFor = (c, piece) => (c === 'blunder' && piece === 'queen' ? 'facepalm' : c === 'blunder' && piece === 'rook' ? 'cry' : MOOD[c] || 'neutral');
+
+/** a question that makes you find the problem yourself, without giving it away */
+const NUDGE = { hangMoved: 'Look at the square your piece lands on. Can anything take it there?', ignored: 'Something of yours is under attack right now. Does this move help it?', leftGuard: 'That piece had a job. What was it protecting?', openLine: 'What was standing behind that piece? You just opened the door!', hang: 'Check your pieces. Are they all still safe?', allowMate: 'Look at your king! What happens if they give check next?', allowMateN: 'Your king is in trouble after this. What checks do they have?', allow_mateN: 'Your king is in trouble after this. What checks do they have?', allow_fork: 'Where can their knight or queen jump next? Look for two targets!', missMate: 'Stop! You have something huge here. Look at every check you can give!', missed: 'You have something better here! Look at every check and every capture.', stalemate: 'Careful! Would they have any legal move left?' };
+export const nudge = w => NUDGE[w ? w.k : ''] || 'Take one more look. What can they do after this?'; export const NUDGES = [...Object.values(NUDGE), 'Take one more look. What can they do after this?'];
+export { honseLine, CAST };

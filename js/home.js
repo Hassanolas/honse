@@ -1,0 +1,37 @@
+// Home: Honse on his stage, in the land he has reached. One big button with what comes next, doors to everything else, and GothamChess.
+import { $, esc, icon, clicks, toast } from './ui.js';
+import { state, save, streak, getGame, coachNotes, live, fetchGame } from './store.js';
+import { botById } from './bots.js';
+import { stage, growth, known, STAGES } from './cast.js';
+import { fresh, live as net, busy } from './chesscom.js';
+import { netTap } from './net.js';
+import { profile, YOU } from './you.js';
+import { forYou, videoCard } from './gotham.js';
+import { nextStep, where, landNow } from './road.js';
+import { side } from './lands.js';
+import { musicOn, musicSwitch } from './music.js';
+import { FRIENDS, SITE } from './build.js';
+
+const DOORS = [['play', 'swords', 'Play', '#ffc94d'], ['learn', 'graduation-cap', 'Learn', '#5fb7e8'], ['puzzles', 'puzzle', 'Puzzles', '#8fca57'], ['mistakes', 'rotate-ccw', 'My mistakes', '#ff8ac0'], ['gotham', 'play', 'GothamChess', '#f0ead9'], ['openings', 'book-open', 'Openings', '#ff9d6b']];
+
+export function home(host, o, nav) {
+  let alive = true, line = ''; const site = () => (SITE && globalThis.honseSite ? globalThis.honseSite.can() : ''), lg = live.get(), lb = lg && botById(lg.cfg.bot), fr = fresh()[0], s = streak(), g = stage(), { nx, pc } = growth();
+  host.innerHTML = `<div class="page home h2o${FRIENDS ? ' fr' : ''}"><section class="hsc"><div class="hbk"></div><button class="hbig" data-do="me" aria-label="Honse, that is you"><img src="img/hero/${g ? `cool${g}` : 'cool'}.webp" alt=""></button>
+      <div class="hwho"><h1>${esc(STAGES[g].name)}</h1><p>${known() ? `Level ${state.elo}` : 'New here'}</p>${nx ? `<span class="gb"><i style="width:${pc}%"></i></span><small>${known() ? `Grows at level ${nx.at}` : 'Level: not known yet'}</small>` : '<small>Nobody laughs at his name any more</small>'}</div>
+      <div class="hop">${s ? `<span class="stk" title="Days in a row">${icon('flame')}${s === 1 ? 'Day one!' : `${s} days`}</span>` : ''}<button class="gear mus" data-do="mus" aria-label="${musicOn() ? 'Music off' : 'Music on'}">${icon(musicOn() ? 'music' : 'music-off')}</button><button class="gear" data-do="set" aria-label="Settings">${icon('settings')}</button></div><div class="cont"></div></section>
+    <div class="nline"></div><div class="six" role="navigation" aria-label="Where to?">${DOORS.map(([v, i, t, c]) => `<button style="--c:${c}" data-do="go" data-x="${v}">${icon(i)}<b>${t}</b></button>`).join('')}</div>
+    <button class="lstg" data-do="go" data-x="games">${icon('chart-no-axes-column-increasing')}<span><b>My games</b><small>Go through every match with Miku</small></span>${icon('chevron-right')}</button>
+    ${coachNotes && coachNotes.text ? `<section class="cnote"><img src="img/cast/miku_happy.webp" alt=""><div><h2>${esc(coachNotes.title || 'New from Miku')}</h2><p>${esc(coachNotes.text)}</p></div></section>` : ''}<section class="sec"><h2>GothamChess for you</h2><div class="yts gfy">${forYou(4).map(v => videoCard(v)).join('')}</div></section></div>`;
+  const was = {}, put = (k, h) => { if (was[k] !== h) { was[k] = h; $(k, host).innerHTML = h; } }; let now = null; const bar = () => {
+    const first = !state.check && !state.games.length, st = first ? null : nextStep();
+    now = lb ? { ic: 'swords', col: '#ffc94d', t: `Go on against ${lb.name}`, s: 'Your game is still waiting for you', f: () => nav('game', { ...lg.cfg, resume: lg }) } : fr ? { ic: 'rotate-ccw', col: '#ff8ac0', t: 'Your new chess.com game', s: 'See what you missed, and do it better', f: after } : first ? { ic: 'dumbbell', col: '#5fb7e8', t: 'Show Miku what you can do', s: 'Twelve puzzles, so she knows where to start', f: () => nav('puzzle', { mode: 'check' }) } : st ? { ic: st.ic, col: st.k === 'gate' ? '#ffc94d' : st.col, t: st.t, s: 'Next on your Path', f: () => nav('path') } : { ic: 'trophy', col: 'var(--gold)', t: 'You walked the whole Path!', s: 'Play a game just for fun?', f: () => nav('play') };
+    put('.hbk', side(first ? 0 : where().c)); put('.cont', `<button class="contb big" style="--c:${now.col}" data-do="now"><span class="sy">${icon(now.ic)}</span><span><b>${esc(now.t)}</b><small>${esc(now.s)}</small></span><i class="b big">${icon('play')}Go</i></button>`);
+    const due = $('[data-x="openings"]', host); if (due) due.classList.toggle('new', Object.values(state.book).some(b => b.due <= Date.now()));
+    const W = { noname: ['Do you play on chess.com?', 'Tell Miku your name there, and she looks at your matches.', 'Connect'], available: ['Get your chess.com games by themselves', 'Put Honse on this laptop, and Miku looks at every match right after it.', 'Set up'], ask: ['Get your chess.com games by themselves', 'Your laptop asks for permission once. Then it runs in the background.', 'Switch on'] , install: ['Put Honse on your home screen', 'Then he opens like any other app.', site() === 'ask' ? 'Install' : 'Show me how'] }[(line = FRIENDS && first ? '' : site() && !state.set.noinst ? 'install' : net.state)]; $('.nline', host).innerHTML = busy ? `<span class="spin"></span><span><b>Miku looks at your new chess.com game</b></span>` : W && (line === 'install' || !state.set.nonet) ? `${line === 'install' ? '<img class="icn" src="icon/icon-192.png" alt="">' : icon(FRIENDS ? 'radar' : 'monitor-down')}<span><b>${W[0]}</b><small>${W[1]}</small></span><button class="b s p" data-do="net">${W[2]}</button><button class="xx" data-do="nonet" aria-label="Not now">${icon('x')}</button>` : '';
+  }, after = async () => { const G = await fetchGame(fr.id); if (G) nav('puzzle', { mode: 'after', game: G }); else toast('That game is not on this device yet. Try again in a moment.'); };
+  clicks(host, { net: (_, b) => (line === 'install' ? globalThis.honseSite.install() : netTap(b, nav)), nonet: () => { state.set[line === 'install' ? 'noinst' : 'nonet'] = 1; save(); bar(); }, now: () => now.f(), go: x => nav(x), me: () => nav('me'), set: () => nav('settings'), mus: (_, b) => { musicSwitch(!musicOn()); b.innerHTML = icon(musicOn() ? 'music' : 'music-off'); b.setAttribute('aria-label', musicOn() ? 'Music off' : 'Music on'); } });
+  // the land and the next step are there at once when they are known. only the very first time she has to look at the games first
+  if ((!state.check && !state.games.length) || (state.road && state.road.ch && state.road.ch.length)) bar(); else { put('.hbk', side(landNow())); put('.cont', '<div class="contb big wtg"></div>'); }
+  profile(getGame).then(({ ins }) => { if (!alive) return; bar(); if (ins) { const g = $('.gfy', host); if (g) g.innerHTML = forYou(4).map(v => videoCard(v)).join(''); } });
+  const onNet = () => alive && now && bar(); addEventListener('cc', onNet); return { destroy() { alive = false; removeEventListener('cc', onNet); } };
+}

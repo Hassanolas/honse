@@ -1,0 +1,117 @@
+// The screen every board activity uses: a line on top that says what to do, the board, Miku, the buttons and the box to ask her.
+// Plus "Show me" (the pieces really move) and the free board where every idea can be tried.
+import { $, $$, el, esc, icon, clicks, wait } from './ui.js';
+import { Board, pieceImg } from './board.js';
+import { Miku, moodFor, quip, tempo, beat } from './miku.js';
+import { typeOf, colorOf, other, NAME } from './chess.js';
+import { win } from './engine.js';
+import { judge, caption, scoreText, CLASS, walk, headline } from './coach.js';
+import { explainMove, surely } from './review.js';
+import { engine } from './brain.js';
+import { ref } from './talk.js';
+import { AskBar } from './ask.js';
+
+export const badge = (c, x = '') => `<span class="mk ${x}" style="background:${CLASS[c].col}" title="${CLASS[c].name}">${CLASS[c].mark}</span>`;
+export const BAD = ['inaccuracy', 'mistake', 'miss', 'blunder'];
+/** a mistake of theirs: the red answer of the explanation is the player's own good move, so it is green */
+export const mineGreen = ar => ar.map(([a, b, c]) => [a, b, c === 'red' ? 'green' : c]);
+
+export class Stage {
+  /** ask: () => what the question box needs to know about the position. false: no box */
+  constructor(host, { onMove, strips = true, bar = true, cls = '', ask = null } = {}) {
+    host.innerHTML = ''; this.root = el(`<div class="stage ${cls}${strips ? '' : ' nostrip'}"><header class="hd"><button class="leave" aria-label="Leave">${icon('arrow-left')}</button><span class="sy"></span><div class="ht"><h1></h1><p></p></div><span class="dots"></span><button class="more" aria-label="More">${icon('ellipsis')}</button></header><div class="col"><div class="strip top"></div><div class="mid">${bar ? '<div class="ev" title="Who is winning" aria-hidden="true"><i></i></div>' : ''}<div class="fit"></div></div><div class="strip bot"></div></div><div class="rt"><div class="sc"></div><div class="ctl"></div><div class="xtra"></div><div class="mvs" role="list" aria-label="Your moves so far"></div><div class="ask"></div></div></div>`); host.append(this.root);
+    this.ro = new Miku($('.sc', this.root)); this.ro.box.addEventListener('click', () => { if (this.showing && this.hurry) this.hurry(); }); this.board = new Board($('.fit', this.root), { onMove, onTap: s => { if (this.held) { this.stopShow(); return true; } return this.onTap && this.onTap(s); } }); this.ctl = $('.ctl', this.root); this.extra = $('.xtra', this.root); this.mvs = $('.mvs', this.root); this.ev = $('.ev', this.root); this.map = {}; this.run = 0;
+    clicks(this.root, new Proxy({}, { get: (_, k) => this.map[k] })); $('.leave', this.root).addEventListener('click', () => this.root.dispatchEvent(new CustomEvent('leave', { bubbles: true })));
+    $('.more', this.root).addEventListener('click', e => { e.stopPropagation(); this.root.classList.toggle('mo2'); }); this.root.addEventListener('click', () => this.root.classList.remove('mo2')); this.root.addEventListener('ping', e => this.board.ping(e.detail)); if (ask) this.asker = new AskBar($('.ask', this.root), this, ask); else $('.ask', this.root).remove();
+  }
+  /** the line on top: where am I, what do I do. dots: [how many, which one now, [results]] */
+  head({ ic, title, sub, dots, col }) {
+    if (ic) $('.hd .sy', this.root).innerHTML = icon(ic); if (col) $('.hd .sy', this.root).style.background = col; if (title !== undefined) $('.hd h1', this.root).textContent = title; if (sub !== undefined) $('.hd p', this.root).innerHTML = sub; const d = $('.hd .dots', this.root);
+    if (dots !== undefined) d.innerHTML = !dots ? '' : dots[0] > 15 ? `<i class="bar"><b style="width:${Math.max(4, 100 * dots[1] / dots[0])}%"></b></i>` : Array.from({ length: dots[0] }, (_, i) => `<i class="${i === dots[1] ? 'nw' : ''} ${dots[2] && dots[2][i] ? dots[2][i] : i < dots[1] && !dots[2] ? 'ok' : ''}"></i>`).join('');
+  }
+  say(o) { return this.ro.say(o); }
+  /** wait until she is done and everybody could read it */
+  async done() { for (;;) { const c = this.ro.cur; await c; if (this.showing) { await this.showing; await wait(1500); } if (c === this.ro.cur && !this.showing) return; } }
+  controls(html, map = {}) { this.ctl.innerHTML = html; Object.assign(this.map, map); }
+  strip(where, html) { $('.strip.' + where, this.root).innerHTML = html; }
+  score(l, turn) { if (!this.ev) return; const w = l ? (turn === 'w' ? win(l) : 1 - win(l)) : .5; this.ev.style.setProperty('--v', (Math.max(.03, Math.min(.97, w)) * 100).toFixed(1) + '%'); this.ev.classList.toggle('flip', this.board.flip); }
+  /** the game as a row of small pictures: [{m, c, mine}]. tapping one goes there */
+  moves(list, cur, act = 'goto') {
+    this.mvs.innerHTML = list.map((x, i) => `<button data-do="${act}" data-x="${i}" class="${i === cur ? 'on' : ''}${x.mine === false ? ' th' : ''}" aria-label="${x.m ? esc(`${x.mine === false ? 'Their' : 'Your'} ${NAME[typeOf(x.m.piece)]}${x.c ? ', ' + CLASS[x.c].name : ''}`) : ''}">${x.m ? pieceImg(x.m.piece, 'mp') : ''}${x.m && x.m.cap ? pieceImg(x.m.cap, 'mc') : ''}${x.c ? badge(x.c, 's') : ''}</button>`).join('');
+    const o = $('.on', this.mvs); if (o) { const r = this.mvs; r.scrollTop = Math.max(0, o.offsetTop - r.clientHeight + 50); r.scrollLeft = o.offsetLeft - r.clientWidth / 2; }
+  }
+  /**
+   * Show me: the pieces really move, calmly, one after the other. The last position stays until the player has seen enough, nothing jumps away by itself.
+   * pos: where it starts, line: moves (uci), me, texts: own words for some steps, by: which button started it
+   * kind: 'after' (what was played and what comes next), 'better' (what would have been better) or nothing (just a line)
+   */
+  show({ pos, line, me, texts = {}, max = 7, kind = '', by = 'showit' }) {
+    const key = kind + line.join(); if (this.showing) { const same = this.shown === key; this.stopShow(); if (same) return null; } const W = walk(pos, line, max); if (!W.length) return null; this.shown = key;
+    const id = ++this.run, B = this.board, r = this.ro, ok = () => id === this.run && this.root.isConnected, was = { pos: B.pos, last: B.last, free: B.free, arrows: B.arrows, lit: B.lit, extra: B.extra, badge: B.badge }, said = r.keep(), all = () => $$(`[data-do="${by}"]`, this.root), face = all().map(b => b.innerHTML);
+    const label = (ic, t, c) => all().forEach((b, i) => { b.innerHTML = ic ? `${icon(ic)}<span>${t}</span>` : face[i] || face[0]; b.classList.toggle('stop', c === 'stop'); b.classList.toggle('okay', c === 'okay'); }), nap = ms => new Promise(res => { const t = setTimeout(res, ms * tempo()); this.hurry = () => { clearTimeout(t); res(); }; }); let end, mine = r.n;
+    const HEAD = (i, my) => (kind === 'after' ? (i === 0 ? (my ? 'You played this' : 'They played this') : i === 1 ? (my ? 'Now you can do this!' : 'Now they can do this!') : my ? 'Then you' : 'Then they') : kind === 'better' ? (i === 0 ? (my ? 'This was better' : 'Better for them was this') : my ? 'Then you' : 'Then they') : i === 0 ? (my ? 'You play this' : 'They play this') : i === 1 ? (my ? 'You answer' : 'They answer') : my ? 'Then you' : 'Then they');
+    const p = this.showing = new Promise(res => { end = res; }); this.root.classList.add('demo'); label('x', 'Stop', 'stop'); B.enable(null);
+    this.unshow = seen => { this.unshow = this.hurry = this.showing = null; this.held = false; this.root.classList.remove('demo', 'held'); B.set(was.pos, { last: was.last, quiet: true }); Object.assign(B, { arrows: was.arrows, lit: was.lit, extra: was.extra, badge: was.badge }); B.paint(); B.enable(was.free); if (r.n === mine) r.put(said); if (by === 'showit') label('rotate-ccw', 'Show me again'); else label(); end(seen); };
+    (async () => {
+      const back = was.pos !== pos; B.set(pos, { quiet: true, slow: true }); await nap(back ? 900 : 350);
+      for (let i = 0; i < W.length; i++) {
+        if (!ok()) return; const s = W[i], my = s.pos.turn === me; B.marks({ arrows: [[s.m.from, s.m.to, my ? 'green' : 'red']], lit: [] });
+        const t = this.say({ mood: my ? 'point' : 'shock', hon: my ? 'think' : 'shock', head: HEAD(i, my), text: esc(texts[i] || caption(s, me)), mute: true, demo: true }); mine = r.n; await nap(1500); if (!ok()) return;
+        B.set(s.next, { move: s.m, slow: true }); const n = nap(1700), h = this.hurry; await Promise.race([Promise.all([t, n]), new Promise(res => { this.hurry = () => { if (h) h(); res(); }; })]);
+      }
+      if (!ok()) return; this.held = true; this.root.classList.add('held'); if (r.n === mine) { if (r.go) r.go(); r.put(said); } label('check', 'Got it!', 'okay');
+    })(); return p;
+  }
+  /** the end of it, at once: everything stands where it stood before */
+  stopShow() { const p = this.showing; if (p) { this.run++; if (this.ro.go) this.ro.go(); this.unshow(!!this.held); } return Promise.resolve(p); }
+}
+
+/** taken pieces for a strip */
+export function taken(pos, c) { const n = { p: 8, n: 2, b: 2, r: 2, q: 1 }, foe = other(c), have = {}; for (const x of pos.b) if (x && colorOf(x) === foe) have[typeOf(x)] = (have[typeOf(x)] || 0) + 1; let h = ''; for (const t of 'qrbnp') for (let i = have[t] || 0; i < n[t]; i++) h += pieceImg(foe === 'w' ? t.toUpperCase() : t, 'tk'); return `<span class="tkn">${h}</span>`; }
+
+/** who has more, in words */
+export const lead = (pos, me) => { const b = pos.balance(me), a = Math.abs(b); return a < .5 ? 'You both have the same.' : `${b > 0 ? 'You have' : 'They have'} ${a < 2 ? 'a little more' : a < 5 ? 'clearly more' : 'much more'}.`; };
+
+/** The free board: go through moves and try your own, without touching the real game.
+ *  root: one position. or path: [{pos, m, c, say}] with everything that led here and what came after, at: where to start in it */
+export class Explorer {
+  constructor(st, { root, me, path = null, at = null, title = 'Try it out', exit = 'Back to my game', onExit, enemy = true }) {
+    this.st = st; this.me = me; this.enemy = enemy; this.onExit = onExit; this.nodes = path && path.length ? path.map(n => ({ ...n })) : [{ pos: root }]; this.i = this.base = at === null ? this.nodes.length - 1 : Math.max(0, Math.min(this.nodes.length - 1, at)); this.title = title; this.exitText = exit; this.run = 0; if (st.showing) st.stopShow();
+    const hd = $('.hd', st.root); this.keep = { ctl: st.ctl.innerHTML, mvs: st.mvs.innerHTML, map: { ...st.map }, onMove: st.board.o.onMove, onTap: st.onTap, free: st.board.free, extra: st.extra.innerHTML, hd: hd.innerHTML }; st.root.classList.add('exploring'); st.onTap = null; st.head({ ic: 'hand', title, sub: 'Move any piece. Nothing here counts.', dots: null, col: 'var(--gold)' });
+    st.board.o.onMove = (m, h) => this.user(m, h); this.ui();
+  }
+  ui() {
+    this.st.controls(`<div class="stp"><button class="b" data-do="xb">${icon('chevron-left')}Back</button><button class="b p" data-do="xp">${icon(this.playing ? 'pause' : 'play')}${this.playing ? 'Stop' : 'Play'}</button><button class="b" data-do="xf">Next${icon('chevron-right')}</button></div><button class="b wide exit" data-do="xx">${icon('undo-2')}${esc(this.exitText)}</button><p class="note xn"></p>`,
+      { xb: () => this.step(-1), xf: () => this.step(1), xp: () => (this.playing ? this.stop() : this.auto(true)), xx: () => this.close(), goto: x => { this.stop(); this.show(+x + 1); } }); this.list();
+  }
+  /** a button that can't do anything right now looks like it and says so */
+  buttons() {
+    const c = this.st.ctl, b = d => $(`[data-do="${d}"]`, c); if (!b('xb')) return; b('xb').disabled = !this.i; b('xf').disabled = this.i >= this.nodes.length - 1; b('xp').disabled = this.nodes.length < 2; $('.stp', c).hidden = this.nodes.length < 2;
+    $('.xn', c).textContent = !this.nodes[this.i].pos.moves().length ? 'The game is over here. Go back a move to try something.' : '';
+  }
+  list() { this.st.moves(this.nodes.slice(1).map((n, k) => ({ m: n.m, c: n.c, mine: this.nodes[k].pos.turn === this.me })), this.i - 1); this.buttons(); }
+  /** put the board on the starting point and say something */
+  open(o) { const n = this.nodes[this.i]; this.st.board.set(n.pos, { quiet: true, last: n.m ? [n.m.from, n.m.to] : null }); this.st.board.enable('both'); this.list(); this.rate(this.i); return this.st.say(o); }
+  /** play a line (uci) from the starting point with captions */
+  async line(uci, { say, first } = {}) { this.stop(); this.nodes = this.nodes.slice(0, this.base + 1); const R = this.nodes[this.base]; for (const s of walk(R.pos, uci, 10)) this.nodes.push({ pos: s.next, m: s.m, cap: caption(s, this.me) }); this.i = this.base; this.head = say; this.st.board.set(R.pos, { anim: false, quiet: true, arrows: first || [] }); this.st.board.enable('both'); this.list(); if (say) await this.st.say({ mood: 'point', head: esc(this.title), text: say }); else await wait(500); this.auto(); }
+  async auto(restart) { if (this.nodes.length < 2) return; const id = ++this.run; this.playing = true; this.ui(); if (restart && this.i >= this.nodes.length - 1) this.show(this.base < this.nodes.length - 1 ? this.base : 0); while (this.i < this.nodes.length - 1) { if (this.i > this.base) await beat(1500); if (id !== this.run) return; const n = this.nodes[this.i + 1]; if (n.m) this.st.board.marks({ arrows: [[n.m.from, n.m.to, this.nodes[this.i].pos.turn === this.me ? 'green' : 'red']] }); await beat(1300); if (id !== this.run) return; this.show(this.i + 1); await this.st.ro.cur; if (id !== this.run) return; } this.playing = false; if (id === this.run) this.ui(); }
+  stop() { this.run++; if (this.playing) { this.playing = false; this.ui(); } }
+  step(d) { this.stop(); const j = this.i + d; if (j >= 0 && j < this.nodes.length) this.show(j); }
+  rate(j) { const n = this.nodes[j]; if (!n.pos.moves().length) return this.st.score(n.pos.inCheck() ? { mate: -1 } : { cp: 0 }, n.pos.turn); engine().look(n.pos.fen(), { depth: 10, prio: 2, tag: 'xpl' }).then(r => { if (r && this.i === j && this.nodes[j] === n) this.st.score(r.lines[0], n.pos.turn); }); }
+  show(j) {
+    const prev = this.i, n = this.nodes[j], over = !n.pos.moves().length, P = j && this.nodes[j - 1].pos; this.i = j; if (n.m && !n.cap && !n.say) n.cap = caption({ pos: P, m: n.m, next: n.pos }, this.me); this.st.board.set(n.pos, { move: j === prev + 1 ? n.m : null, last: n.m ? [n.m.from, n.m.to] : null, quiet: j !== prev + 1, slow: true }); this.st.board.enable('both'); this.list();
+    const end = j === this.nodes.length - 1 && j > this.base; if (n.c && n.m) { this.st.board.badge = { sq: n.m.to, c: n.c }; this.st.board.paint(); }
+    this.st.say({ mood: end ? 'talk' : 'point', head: n.m ? esc(headline(P, n.m, this.me)) : 'The start', text: (n.say || (n.cap ? esc(n.cap) : '') || 'Go forward, or grab a piece and try something.') + (end && !n.say && !over ? ` <b>${lead(n.pos, this.me)}</b>` : ''), instant: !this.playing }); this.rate(j);
+  }
+  push(m) { const p = this.nodes[this.i].pos, n = { pos: p.play(m), m }; this.nodes = this.nodes.slice(0, this.i + 1); this.nodes.push(n); this.i++; return n; }
+  async user(m, how = {}) {
+    this.stop(); const id = ++this.run, st = this.st, P = this.nodes[this.i].pos, prev = this.nodes[this.i].m, n = this.push(m); st.board.set(n.pos, { move: m, dropped: how.dropped }); this.list(); st.board.enable('both');
+    if (!n.pos.moves().length) { this.rate(this.i); const k = n.pos.inCheck(); st.say({ mood: k ? 'hype' : 'shock', head: k ? 'Checkmate!' : 'Stalemate!', text: k ? 'That ends the game on the spot.' : 'No legal move and no check: that is a draw.', loud: true }); return; }
+    st.say({ mood: 'think', head: 'Hmm, let me see…', instant: true }); const e = engine(), a = await e.look(P.fen(), { depth: 12, multipv: 3, prio: 4, tag: 'xpl' }), b = await e.look(n.pos.fen(), { depth: 12, multipv: 3, prio: 4, tag: 'xpl' }); if (id !== this.run || !a || !b) return;
+    const v = await surely(P, m, a.lines, b.lines, { last: prev }, e, { prio: 4, tag: 'xpl' }), j = v.j, x = await explainMove(P, m, v.before, v.after, { me: this.me, last: prev, engine: e, judged: j, prio: 4, tag: 'xpl' }); if (id !== this.run) return;
+    n.c = j.c; n.say = (x.why ? esc(x.why.text) : '') + (this.nodes.length > 10 && !this.rab ? ((this.rab = 1), ref('rabbit', true)) : ''); this.list(); st.board.judge(m.to, j.c, { big: false }); st.score(v.after[0], n.pos.turn); if (x.why && x.why.ar) st.board.marks({ arrows: P.turn === this.me ? x.why.ar : mineGreen(x.why.ar) }); const bad = BAD.includes(j.c);
+    const said = st.say({ mood: moodFor(j.c), badge: j.c, head: bad ? esc(x.why ? x.why.head : quip(j.c)) : quip(j.c), text: n.say, loud: bad && j.c !== 'inaccuracy' });
+    if (this.enemy && P.turn === this.me && v.after[0]) { await said; if (id !== this.run) return; const r = n.pos.find(v.after[0].uci); if (!r) return; st.board.marks({ arrows: [[r.from, r.to, 'red']] }); await wait(800); if (id !== this.run) return; const s = { pos: n.pos, m: r, next: n.pos.play(r) }, k = this.push(r); k.cap = caption(s, this.me); st.board.set(k.pos, { move: r, arrows: [], slow: true }); st.board.enable('both'); this.list(); const c = await e.look(k.pos.fen(), { depth: 10, prio: 3, tag: 'xpl' }); if (id === this.run && c) { st.score(c.lines[0], k.pos.turn); st.say({ mood: 'point', head: 'And they answer', text: `${esc(k.cap)} <b>${scoreText(c.lines[0], k.pos.turn, this.me)}.</b> Your move again.` }); } }
+  }
+  close(quiet) { this.stop(); engine().drop('xpl'); const st = this.st, k = this.keep; st.root.classList.remove('exploring'); st.board.o.onMove = k.onMove; st.onTap = k.onTap; st.map = k.map; st.ctl.innerHTML = k.ctl; st.mvs.innerHTML = k.mvs; st.extra.innerHTML = k.extra; const h = $('.hd', st.root), t = document.createElement('div'); t.innerHTML = k.hd; for (const c of ['.sy', '.ht', '.dots']) $(c, h).replaceWith($(c, t)); if (!quiet && this.onExit) this.onExit(k.free); }
+}
