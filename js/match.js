@@ -57,10 +57,10 @@ export function hello(b) {
 let seen = { b: '', t: 0 };
 /** the poster before a game. a tap ends it. resolves when the board is free */
 export async function versus(st, bot, mission) {
-  const F = new Fight(st, bot.id), n = F.layer('vs mt'), sc = score(bot), t = hello(bot), again = seen.b === bot.id && Date.now() - seen.t < 9e5; seen = { b: bot.id, t: Date.now() };
+  const F = new Fight(st, bot.pic || bot.id), n = F.layer('vs mt'), sc = score(bot), t = hello(bot), again = seen.b === bot.id && Date.now() - seen.t < 9e5; seen = { b: bot.id, t: Date.now() };
   n.innerHTML = `<div class="vsl"><img src="${pic('honse', 'hype')}" alt=""><b>Honse</b>${known() ? `<small>Level ${state.elo}</small>` : ''}</div><div class="vsr" style="--c:${bot.col}"><img src="${F.face('neutral')}" alt=""><b>${esc(bot.name)}</b><small>${diff(bot)[0]}</small>${t ? '<p class="fsy"></p>' : ''}</div><strong>${sc ? `<i>${sc}</i>` : 'VS'}</strong>${mission ? `<div class="vms">${icon('target')}<span><small>Your mission</small><b>${esc(mission)}</b></span></div>` : ''}`;
   snd(bot.id === 'miku' ? 'boss' : 'start'); let tap; const off = new Promise(r => { tap = r; n.addEventListener('pointerdown', r); }); await Promise.race([wait(calm() ? 150 : 430), off]); if (fxOn()) shake(n, .7); snd('slam');
-  const b = $('.fsy', n), talk = async () => { if (!b) return wait(again ? 900 : 1500); b.classList.add('on'); const v = sayAs(bot.id, t); babble(b, t, bot.id, 26, v); const s = await Promise.race([v, wait(700).then(() => 0)]); await wait(Math.max(again ? 900 : 1500, Math.min(2500, (s || t.length * 42) + 300))); };
+  const b = $('.fsy', n), talk = async () => { if (!b) return wait(again ? 900 : 1500); b.classList.add('on'); const v = sayAs(bot.pic || bot.id, t); babble(b, t, bot.pic || bot.id, 26, v); const s = await Promise.race([v, wait(700).then(() => 0)]); await wait(Math.max(again ? 900 : 1500, Math.min(2500, (s || t.length * 42) + 300))); };
   await Promise.race([talk(), off]); tap(); n.classList.add('out'); await wait(280); n.remove(); return t;
 }
 /** little comic signs for the picture of the opponent */
@@ -77,4 +77,4 @@ export function before(b) {
   const w = g.steps.filter(s => s.turn === g.me && s.c === 'blunder' && s.why).sort((x, y) => (y.drop || 0) - (x.drop || 0))[0], v = w && (w.why.v || victim(w.why)); return ['queen', 'rook', 'bishop', 'knight'].includes(v) ? `Last time you lost your ${v}. Keep an eye on ${v === 'queen' ? 'her' : 'it'} today!` : '';
 }
 /** somebody just lost the queen: a big picture of it, once in a game */
-export async function cutIn(st, bot, won, word) { if (calm()) return; const F = new Fight(st, bot.id); F.hud = () => {}; await F.crash(won, word); }
+export async function cutIn(st, bot, won, word) { if (calm()) return; const F = new Fight(st, bot.pic || bot.id); F.hud = () => {}; await F.crash(won, word); }

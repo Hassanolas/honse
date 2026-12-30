@@ -470,6 +470,7 @@ js/looks.js
 js/maia-worker.js
 js/match.js
 js/miku.js
+js/mikubot.js
 js/moments.js
 js/moods.js
 js/move.js
@@ -480,6 +481,7 @@ js/online.js
 js/openings.js
 js/ophelp.js
 js/ownles.js
+js/partner.js
 js/pass.js
 js/path.js
 js/persona.js

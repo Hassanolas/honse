@@ -1,4 +1,5 @@
 // The opponents. Each one plays human-like moves from the Maia network, bent a little by their character.
+import { mikuBot, MINE } from './mikubot.js';
 import { FRIENDS } from './build.js';
 import { MORE, AGAIN } from './botsay.js';
 import { state } from './store.js';
@@ -50,9 +51,10 @@ export const BOTS = [
     say: { hi: ['Let me show you something.', 'Are you ready? I am always ready!'], take: ['Thank you! Hehe.', 'I saw that a long time ago.'], lost: ['You can have that one!', 'That was a present.'], check: ['Check! Is this not fun?', 'Miku miku ni shite ageru!'], win: ['Good game! You lasted long! Leek?'], lose: ['You... beat me? For real? ...39.'] } },
 ];
 for (const b of BOTS) Object.assign(b.say, MORE[b.id], AGAIN[b.id]);
-export const botById = id => BOTS.find(b => b.id === id);
+export const botById = id => BOTS.find(b => b.id === id) || (/^mk-/.test(id || '') ? mikuBot(id) : undefined);
 
 const bend = {
+  ...MINE,
   scholar(pos, m, w) { // queen and bishop at f7, again and again
     if (pos.full > 6) return w; const W = pos.turn === 'w', f = nameOf(m.from), t = nameOf(m.to), y = s => (W ? s : s[0] + (9 - +s[1])), k = y(f) + y(t), hit = y(t) === 'f7' && typeOf(m.piece) === 'q', n = pos.play(m);
     if (hit && n.inCheck() && !n.moves().length) return 1e6;
@@ -71,6 +73,8 @@ const bend = {
   trade: (pos, m, w) => (m.cap && Math.abs(VAL[typeOf(m.cap)] - VAL[typeOf(m.piece)]) < 1 ? w * 2 : w),
 };
 
+/** engines have a way of playing too: among moves that are nearly as good as the best one. L: engine lines */
+export const styled = (bot, pos, L, win) => { const P = L.filter(l => win(L[0]) - win(l) <= .03).map(l => pos.find(l.uci)).filter(Boolean); return P.length ? P.map(m => [bend[bot.style](pos, m, 1), m]).sort((a, b) => b[0] - a[0])[0][1] : null; };
 /** list: [{m, p}] from the network. Returns the move this character plays */
 export function pickMove(bot, pos, list, rnd = Math.random) {
   if (list.length === 1) return list[0].m;

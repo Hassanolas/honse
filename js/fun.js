@@ -1,4 +1,5 @@
 // All games in one place, each with what it is good for: the completely different ones, chess with a twist, things for two, and a board to try something on.
+import { mkCard } from './partner.js';
 import { $, esc, icon, clicks, sheet, toast } from './ui.js';
 import { state } from './store.js';
 import { BOTS } from './bots.js';
@@ -25,7 +26,7 @@ export function against(title, text, go, pickNear = true) {
 export function games(host, o, nav) {
   let alive = true; const draw = () => {
     const W = waits('base ride solo free pass room'), k0 = bestMode(), T = MODES[k0], row = (k, i, c, t, s) => `<button class="lstg" data-do="${k}"><span class="sy" style="background:${c}">${icon(i)}</span><span><b>${t}</b><small>${s}</small></span>${icon('chevron-right')}</button>`, card = (k, d, x, c, i, t, s, gd) => `<button data-do="${d}" data-x="${x}" style="--c:${c}"${k ? ' class="wd"' : ''}><span class="sy">${icon(i)}</span><b>${t}</b><small>${s}</small><em>${icon('target')}Good for ${gd}</em></button>`, m = (k, wide) => card(wide, 'mode', k, MODES[k].col, MODES[k].ic, MODES[k].t, MODES[k].s, MODES[k].gd);
-    host.innerHTML = `<div class="page funp"><header class="pt"><span class="sy" style="background:#b79cf2">${icon('gamepad-2')}</span><div><h1>Games</h1></div></header>${waitRow(W)}
+    host.innerHTML = `<div class="page funp"><header class="pt"><span class="sy" style="background:#b79cf2">${icon('gamepad-2')}</span><div><h1>Games</h1></div></header>${waitRow(W)}${mkCard()}
     ${big({ k: 'Good for you right now', ki: 'target', ic: T.ic, col: T.col, t: T.t, s: habit(worst(T.sk)) || `Good for ${T.gd}.`, min: T.min }, 'mode', k0)}
     <section class="sec"><h2>Something completely different</h2>${covers()}</section>
     <section class="sec"><h2>Chess, but different</h2><div class="knd">${['horses', 'pawns', 'checks', 'hill'].map(k => m(k)).join('')}${m('odds', 1)}</div></section>
@@ -35,6 +36,6 @@ export function games(host, o, nav) {
   };
   draw(); you().then(() => alive && draw());
   const odds = () => { const d = sheet(`<h2 class="h">What do they leave at home?</h2><div class="mnu">${Object.entries(LEAVE).map(([k, [t, i]]) => `<button data-l="${k}">${icon(i)}<span><b>${t}</b></span></button>`).join('')}</div>`); d.root.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) { d.close(); against(LEAVE[b.dataset.l][0], 'Against whom? Try somebody you could never beat.', w => nav('game', funGame('odds', w, null, b.dataset.l)), false); } }); }, kind = k => against(KINDS[k][0], KINDS[k][1], b => nav('game', funGame(k, b)));
-  clicks(host, { mode: k => (k === 'odds' ? odds() : KINDS[k] ? kind(k) : nav(...(k === 'solo' ? ['solo'] : MODES[k].go({})))), prac: k => nav('game', practice(k)), pass: () => nav('pass'), duel: () => nav('duel'), online: () => (user() ? nav('online') : (toast('Make your login first'), nav('settings', { tab: 'me' }))), free: () => nav('free'), aside: () => { const d = sheet(`<h2 class="h">Put aside</h2><p class="sub">Funny once, but you learn less from them.</p><div class="mnu">${ASIDE.map(k => `<button data-k="${k}">${icon(KINDS[k][2])}<span><b>${KINDS[k][0]}</b><small>${KINDS[k][1]}</small></span></button>`).join('')}</div>`); d.root.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { d.close(); kind(b.dataset.k); } }); } });
+  clicks(host, { mk: () => nav('partner'), mode: k => (k === 'odds' ? odds() : KINDS[k] ? kind(k) : nav(...(k === 'solo' ? ['solo'] : MODES[k].go({})))), prac: k => nav('game', practice(k)), pass: () => nav('pass'), duel: () => nav('duel'), online: () => (user() ? nav('online') : (toast('Make your login first'), nav('settings', { tab: 'me' }))), free: () => nav('free'), aside: () => { const d = sheet(`<h2 class="h">Put aside</h2><p class="sub">Funny once, but you learn less from them.</p><div class="mnu">${ASIDE.map(k => `<button data-k="${k}">${icon(KINDS[k][2])}<span><b>${KINDS[k][0]}</b><small>${KINDS[k][1]}</small></span></button>`).join('')}</div>`); d.root.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { d.close(); kind(b.dataset.k); } }); } });
   return { destroy() { alive = false; } };
 }
