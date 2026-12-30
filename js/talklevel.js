@@ -19,7 +19,7 @@ const WORD = {
 };
 /** the word that belongs to what just happened, as often as somebody wants it */
 export function word(kinds, how = talkOf().word) {
-  if (how === 'never') return ''; const k = (kinds || []).find(x => WORD[x]); if (!k) return ''; const n = state.words = state.words || {}; if (how === 'first' && (n[k] || 0) >= 2) return ''; n[k] = (n[k] || 0) + 1; save(); return ` <span class="gl"><b>${WORD[k][0][0].toUpperCase() + WORD[k][0].slice(1)}:</b> ${WORD[k][1]}</span>`;
+  if (how === 'never') return ''; const k = (kinds || []).find(x => WORD[x]); if (!k) return ''; const n = state.words = state.words || {}; if (how === 'first' && (n[k] || 0) >= 2) return ''; n[k] = (n[k] || 0) + 1; save(); return ` <span class="gloss"><b>${WORD[k][0][0].toUpperCase() + WORD[k][0].slice(1)}:</b> ${WORD[k][1]}</span>`;
 }
 const list = a => (a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0]);
 /** who has more, in one sentence */

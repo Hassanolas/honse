@@ -65,7 +65,7 @@ const B = {
   /** Honse storms across the board */
   async gallop(S, { s, t }) {
     S.dim(null, .55); const [x, y, w] = S.px(s), im = pic('honse', 'hype'); S.S.innerHTML = Array.from({ length: 13 }, (_, i) => `<i class="spd" style="top:${4 + i * 7.4}%;animation-delay:${(i * 83) % 420}ms;--c:${i % 4 ? '#eafffd' : TEAL}"></i>`).join(''); snd('gallop'); const run = [{ transform: 'translateX(-75%) rotate(-5deg)' }, { transform: 'translateX(12%) translateY(-5%) rotate(3deg)', offset: .3 }, { transform: 'translateX(48%) translateY(0) rotate(-3deg)', offset: .5 }, { transform: 'translateX(84%) translateY(-5%) rotate(3deg)', offset: .7 }, { transform: 'translateX(190%) rotate(-4deg)' }];
-    for (let i = 3; i >= 0; i--) { const h = el(`<img class="run" src="${im}" alt="" style="opacity:${i ? .30 - i * .07 : 1}">`); S.P.append(h); h.animate(run, { duration: 1250, delay: i * 55, fill: 'both', easing: 'cubic-bezier(.35,.1,.6,.95)' }); } await S.nap(640); snd('slam'); shake(S.b.root, 1.3); ring(x, y, TEAL, w * 3, 11, .8); burst(x, y, [TEAL, '#c8fff6', '#fff'], 50, { kind: 'star', v: w / 7, z: w / 6, g: .04, d: 1.3 }); S.text(t, '#0f9488', { y: 46 }); await S.nap(1500);
+    for (let i = 3; i >= 0; i--) { const h = el(`<img class="mrun" src="${im}" alt="" style="opacity:${i ? .30 - i * .07 : 1}">`); S.P.append(h); h.animate(run, { duration: 1250, delay: i * 55, fill: 'both', easing: 'cubic-bezier(.35,.1,.6,.95)' }); } await S.nap(640); snd('slam'); shake(S.b.root, 1.3); ring(x, y, TEAL, w * 3, 11, .8); burst(x, y, [TEAL, '#c8fff6', '#fff'], 50, { kind: 'star', v: w / 7, z: w / 6, g: .04, d: 1.3 }); S.text(t, '#0f9488', { y: 46 }); await S.nap(1500);
   },
 };
 
