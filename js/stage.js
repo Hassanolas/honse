@@ -40,7 +40,7 @@ export class Stage {
     await Promise.race([hit, tap ? new Promise(() => {}) : this.done()]); clearInterval(t); if (this.pz === id && $('.goon', this.ctl)) this.controls('');
   }
   /** something from outside slides in for a while: a video that fits. it covers nothing that is needed */
-  card(html, ms = 18000) { $$('.crd', this.root).forEach(c => c.remove()); if (!html) return; const c = el(`<div class="crd">${html}<button class="crx" aria-label="Close">${icon('x')}</button></div>`), bye = () => { c.classList.add('out'); setTimeout(() => c.remove(), 300); }; $('.crx', c).addEventListener('click', bye); this.root.append(c); setTimeout(bye, ms); }
+  card(html, ms = 18000) { $$('.vcd', this.root).forEach(c => c.remove()); if (!html) return; const c = el(`<div class="vcd">${html}<button class="crx" aria-label="Close">${icon('x')}</button></div>`), bye = () => { c.classList.add('out'); setTimeout(() => c.remove(), 300); }; $('.crx', c).addEventListener('click', bye); this.root.append(c); setTimeout(bye, ms); }
   controls(html, map = {}) { this.ctl.innerHTML = html; Object.assign(this.map, map); }
   /** the row that is always there: [[key, symbol, word, can it do something now, 'p' when it stands out]]. null: no row, then the other buttons take its place. else they stand in her box */
   tools(l, map = {}) {
