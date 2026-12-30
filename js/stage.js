@@ -55,7 +55,7 @@ export class Stage {
   score(l, turn) { if (!this.ev) return; const w = l ? (turn === 'w' ? win(l) : 1 - win(l)) : .5; this.ev.style.setProperty('--v', (Math.max(.03, Math.min(.97, w)) * 100).toFixed(1) + '%'); this.ev.classList.toggle('flip', this.board.flip); }
   /** the game as a row of small pictures: [{m, c, mine}]. tapping one goes there */
   moves(list, cur, act = 'goto') {
-    this.mvs.innerHTML = list.map((x, i) => `<button data-do="${act}" data-x="${i}" class="${i === cur ? 'on' : ''}${x.mine === false ? ' th' : ''}" aria-label="${x.m ? esc(`${x.mine === false ? 'Their' : 'Your'} ${NAME[typeOf(x.m.piece)]}${x.c ? ', ' + CLASS[x.c].name : ''}`) : ''}">${x.m ? pieceImg(x.m.piece, 'mp') : ''}${x.m && x.m.cap ? pieceImg(x.m.cap, 'mc') : ''}${x.c ? badge(x.c, 's') : ''}</button>`).join('');
+    this.mvs.innerHTML = list.map((x, i) => `<button data-do="${act}" data-x="${i}" class="${i === cur ? 'on' : ''}${x.mine === false ? ' tmv' : ''}" aria-label="${x.m ? esc(`${x.mine === false ? 'Their' : 'Your'} ${NAME[typeOf(x.m.piece)]}${x.c ? ', ' + CLASS[x.c].name : ''}`) : ''}">${x.m ? pieceImg(x.m.piece, 'mp') : ''}${x.m && x.m.cap ? pieceImg(x.m.cap, 'mc') : ''}${x.c ? badge(x.c, 's') : ''}</button>`).join('');
     const o = $('.on', this.mvs); if (o) { const r = this.mvs; r.scrollTop = Math.max(0, o.offsetTop - r.clientHeight + 50); r.scrollLeft = o.offsetLeft - r.clientWidth / 2; }
   }
   /**

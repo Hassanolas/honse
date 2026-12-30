@@ -55,8 +55,9 @@ export class Miku {
   long() { return this.box.scrollHeight > this.box.clientHeight + 6; }
   /** her whole text has to be visible. step by step more room: a smaller picture, smaller letters, the name line under the board, and only at the very end a smaller board */
   fit() {
-    const S = this.root.closest('.stage'), B = this.box; if (!S || !S.isConnected) return; const F = ['fit1', 'fit2', 'fit3', 'fit4', 'fit5', 'fit6'], b = $('.fit', S), w = b ? b.offsetWidth : 0; S.classList.add('meas'); S.classList.remove(...F);
-    for (const c of F) { if (B.scrollHeight <= B.clientHeight + 1) break; S.classList.add(c); }
+    const S = this.root.closest('.stage'), B = this.box; if (!S || !S.isConnected) return; const F = ['fit1', 'fit2', 'fit3', 'fit4', 'fit5', 'fit6'], b = $('.fit', S), w = b ? b.offsetWidth : 0; S.classList.add('meas'); S.classList.remove(...F); S.style.removeProperty('--xr'); const phone = innerWidth <= 860, over = () => B.scrollHeight - B.clientHeight - 1;
+    for (const c of F) { if (over() <= 0 || (phone && c === 'fit5')) break; S.classList.add(c); }
+    if (phone && over() > 0) for (let x = 0; x < 112 && over() > 0;) { x = Math.min(112, x + Math.max(16, Math.ceil(over() / 16) * 16)); S.style.setProperty('--xr', x + 'px'); } // the board only gives as much as she really needs
     S.classList.remove('meas'); const n = b ? b.offsetWidth : 0; if (w && n && n !== w && !calm() && !document.hidden) b.animate([{ transform: `scale(${w / n})`, transformOrigin: '50% 0' }, { transform: 'none', transformOrigin: '50% 0' }], { duration: 280, easing: 'ease-out' });
   }
   /** everything that stands in her box, and putting it back later */

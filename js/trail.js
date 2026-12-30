@@ -43,5 +43,5 @@ export function trail(view, sub, open) {
   };
   /** what the page before was opened with, if it is this one */
   const before = v => (L[at - 1] && L[at - 1].v === v ? L[at - 1].o : {});
-  return { leave, enter, before, get list() { return L.map(t => t.v).join(' ') + ' @' + at; } };
+  return { leave, enter, before, get prev() { return L[at - 1] ? L[at - 1].v : ''; }, get list() { return L.map(t => t.v).join(' ') + ' @' + at; } };
 }

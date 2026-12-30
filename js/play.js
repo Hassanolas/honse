@@ -18,7 +18,7 @@ import { ref } from './talk.js';
 import { you } from './you.js';
 import { pic, stage, peak, honseLine, mikuIdea, nextIdea, shout, kevinLine } from './cast.js';
 import { rich, words } from './say.js';
-import { warm, sayAs } from './voice.js';
+import { warm, sayAs, speak as shoutOut } from './voice.js';
 import { evolve } from './honse.js';
 import { videoFor, videoCard, funny, popUp } from './gotham.js';
 import { ruleEnd, countChecks, funGame } from './variants.js';
@@ -126,7 +126,7 @@ export class Game {
     }
     n.aided = !!this.aid; this.aid = false; if (n.c && this.coach && !m.cap && Math.random() < .55) this.tease = n.c === 'blunder' && (n.drop || 0) > 2 ? 'blun' : ['brilliant', 'great'].includes(n.c) ? 'wow' : ''; if (n.c) { this.combo = BAD.includes(n.c) ? 0 : this.combo + 1; this.bestCombo = Math.max(this.bestCombo, this.combo); this.list(); if (this.coach) {
       const top = n.c === 'brilliant', fx = top || end.over || BAD.includes(n.c) ? null : fits(P, n, this.nodes[this.nodes.length - 3]); this.b.judge(m.to, n.c, { big: top ? 'soft' : !fx }); if (state.secret && state.secret.shaw && typeOf(m.piece) === 'n') shaw(this.b, m.to);
-      if (top) { this.st.ro.mood('mind', true); await moment(this.b, 'brilliant', { s: m.to, piece: m.piece, t: sacrifice(P, m) === 'r' ? 'THE ROOOOK!!' : 'BRILLIANT!!' }); if (!this.on || this.cur !== n) return; } this.show = fx ? moment(this.b, ...fx) : null; if (!end.over) this.speak(prev, n, true); if (this.combo > 2) { this.strips(); snd('combo', this.combo); } } }
+      if (top) { this.st.ro.mood('mind', true); if (sacrifice(P, m) === 'r') shoutOut('THE ROOOOK!').catch(() => {}); await moment(this.b, 'brilliant', { s: m.to, piece: m.piece, t: sacrifice(P, m) === 'r' ? 'THE ROOOOK!!' : 'BRILLIANT!!' }); if (!this.on || this.cur !== n) return; } this.show = fx ? moment(this.b, ...fx) : null; if (!end.over) this.speak(prev, n, true); if (this.combo > 2) { this.strips(); snd('combo', this.combo); } } }
     this.busy = false; if (end.over) return this.finish(end); if (!n.bot) n.bot = this.think(n); if (this.coach) { const G = talkOf().go; if (G === 'fast') { await wait(420); await this.show; } else { this.head(`${this.bot.name} waits`, G === 'tap' ? 'Tap the words when you are ready.' : 'Tap the words to go on.'); await this.st.done(); await this.show; if (!this.on || this.cur !== n) return; if (G === 'tap') await this.st.tapped(() => this.on && this.cur === n); else if (BAD.includes(n.c) && n.c !== 'inaccuracy' && this.on && this.cur === n && !this.xpl) { await wait(1600); await this.st.done(); } } if (!this.on || this.cur !== n) return; } else await wait(400); while (this.xpl && this.on) await wait(300); if (this.on && this.cur === n) this.theirs();
   }
   async theirs() {
