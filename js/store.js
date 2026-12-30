@@ -67,7 +67,7 @@ export async function connect(onMerged) {
 /** now it is known how good somebody is. Honse grows from here */
 export function level(n) { state.elo = state.base = state.peak = Math.round(Math.max(100, Math.min(3000, n))); state.grown = 0; save(); }
 /** progress that comes from another Honse: both count, nothing gets lost */
-export function takeOver(s, G) { for (const g of G) write(GK + g.id, g); const b = state.base, m = merge(state, s); Object.assign(state, m); state.base = s.base || b; for (const g of [...state.games]) if (!getGame(g.id)) state.games.splice(state.games.indexOf(g), 1); state.hello = 3; state.grown = undefined; if (db) for (const g of G) db.doc('games/' + g.id).set(JSON.parse(JSON.stringify(g))).catch(() => {}); save(); }
+export function takeOver(s, G) { for (const g of G) write(GK + g.id, g); const b = state.base, m = merge(state, s); Object.assign(state, m); state.base = s.base || b; state.from0 = s.from0 || 0; for (const g of [...state.games]) if (!getGame(g.id)) state.games.splice(state.games.indexOf(g), 1); state.hello = 3; state.grown = undefined; if (db) for (const g of G) db.doc('games/' + g.id).set(JSON.parse(JSON.stringify(g))).catch(() => {}); save(); }
 export const synced = () => !!db;
 /** look again what the other device has saved */
 export async function refresh() { if (!db || Date.now() - (state.pulled || 0) < 20000) return false; state.pulled = Date.now(); try { const s = await db.doc('state/main').get(); if (!s.exists) return false; const d = JSON.parse(JSON.stringify(s.data())); if ((d.at || 0) <= (state.at || 0)) return false; Object.assign(state, merge(state, d)); write(KEY, state); return true; } catch (e) { return false; } }

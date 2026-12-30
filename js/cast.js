@@ -30,7 +30,7 @@ export const STAGES = [
 ];
 export const peak = () => Math.max(state.peak || 0, state.elo);
 /** how full the bar to the next Honse is, in percent, and the next one */
-export const growth = () => { const g = stage(), nx = STAGES[g + 1], from = g || !FRIENDS ? STAGES[g].at : state.base || state.elo; return { nx, pc: nx ? Math.round(Math.max(5, Math.min(100, 100 * (peak() - from) / (nx.at - from)))) : 100 }; };
+export const growth = () => { const g = stage(), nx = STAGES[g + 1], from = g || !FRIENDS ? STAGES[g].at : state.from0 ? 0 : state.base || state.elo; return { nx, pc: nx ? Math.round(Math.max(5, Math.min(100, 100 * (peak() - from) / (nx.at - from)))) : 100 }; };
 export const stage = () => { const p = peak(); let i = 0; STAGES.forEach((s, k) => { if (p >= s.at) i = k; }); return i; };
 
 /** path of a picture. who: one of CAST, m: a feeling, st: Honse's age */
