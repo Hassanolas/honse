@@ -220,10 +220,11 @@ export class Pos {
       const at = n.attackers(s, side).sort((a, b) => VAL[typeOf(n.b[a])] - VAL[typeOf(n.b[b])]); let best = 0;
       for (const a of at) {
         const pc = n.b[a], old = n.b[s];
-        n.b[s] = pc; n.b[a] = null;
+        const up = typeOf(pc) === 'p' && rank(s) === (side === 'w' ? 7 : 0); // a pawn that takes on the last row is a queen from now on
+        n.b[s] = up ? (side === 'w' ? 'Q' : 'q') : pc; n.b[a] = null;
         if (n.inCheck(side)) { n.b[a] = pc; n.b[s] = old; continue; } // pinned, or king walking into check
-        const g = VAL[victim] - rec(other(side), typeOf(pc));
-        n.b[a] = pc; n.b[s] = old; if (!all) return Math.max(0, g); if (g > best) best = g;
+        const g = VAL[victim] + (up ? VAL.q - 1 : 0) - rec(other(side), up ? 'q' : typeOf(pc));
+        n.b[a] = pc; n.b[s] = old; if (g > best) best = g; if (!all && best > 0) return best; // later the first one that works, the cheapest first
       }
       return best;
     };

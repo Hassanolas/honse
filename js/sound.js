@@ -56,6 +56,8 @@ const S = {
   step() { noise(0, .07, { g: .2, f: 520, q: 1.2 }); tone(150, 0, .05, { g: .16, to: 96 }); },
   hurt() { tone(190, 0, .3, { g: .3, type: 'sawtooth', to: 58 }); noise(0, .16, { g: .5, f: 640, type: 'lowpass' }); tone(74, 0, .34, { g: .7, to: 38 }); },
   table() { noise(0, .16, { g: 1, f: 260, type: 'lowpass' }); tone(62, 0, .34, { g: .9, to: 30 }); [.12, .17, .2, .25, .29, .36].forEach(t => { noise(t, .03, { g: .34, f: 1300 + Math.random() * 1600, q: 1.4 }); tone(200 + Math.random() * 120, t, .04, { g: .12, type: 'triangle' }); }); },
+  tuba() { [[98, 0], [98, .24], [73.4, .5], [82.4, .9], [77.8, 1.16], [73.4, 1.42], [49, 1.8]].forEach(([f, t], i) => { const d = i === 6 ? .7 : .19; tone(f, t, d, { g: .34, type: 'triangle', a: .02 }); tone(f * 2, t, d * .8, { g: .07, type: 'sawtooth', a: .03 }); }); },
+  ding() { tone(659, 0, .3, { g: .13, type: 'sine' }); tone(988, .09, .5, { g: .12, type: 'sine' }); },
   crowd() { noise(0, 1.5, { g: .34, f: 900, to: 1500, q: .5 }); noise(.1, 1.2, { g: .16, f: 2400, q: .8 }); for (let i = 0; i < 7; i++) tone(420 + Math.random() * 420, .05 + Math.random() * .4, .55, { g: .028, type: 'sawtooth', to: 620 + Math.random() * 500, a: .12 }); },
   switch() { noise(0, .02, { g: .6, f: 3200, q: 2 }); tone(140, .01, .03, { g: .3, type: 'square' }); },
   boom() { tone(58, 0, .42, { g: .95, to: 34 }); noise(0, .05, { g: .4, f: 900, type: 'lowpass' }); tone(116, 0, .12, { g: .22, type: 'square', to: 60 }); },

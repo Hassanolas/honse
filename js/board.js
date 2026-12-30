@@ -6,7 +6,7 @@ import { burst, ring, shake, mid, fxOn } from './fx.js';
 import { CLASS } from './coach.js';
 import { SETS, single, styleOf, cut } from './sets.js';
 import { state } from './store.js';
-import { walk, land, gone, gait, spin } from './setfx.js';
+import { walk, land, gone, gait, spin, arrive } from './setfx.js';
 
 let SET = 'p3', STY = '3d', INK = {}, job = 0;
 const fresh = () => { $$('.pc').forEach(p => { p.style.backgroundImage = pieceUrl(p.dataset.p); }); $$('img[data-pc]').forEach(i => { const u = src(i.dataset.pc); if (i.getAttribute('src') !== u) i.src = u; }); };
@@ -64,6 +64,9 @@ export class Board {
     if (over && chk && !this.noFall) setTimeout(() => this.fall(pos.king(pos.turn)), o.dropped ? 60 : 230);
   }
   fall(k) { const p = this.els.get(k); if (!p) return; const [x, y, w] = this.center(k); shake(this.root, 1.1); ring(x, y, '#f0453a', w * 3, 10, .7); burst(x, y, ['#f0453a', '#ffd35a', '#fff'], 34, { v: w / 9, z: w / 7 }); const t = p.style.transform, a = d => ({ transform: `${t} rotate(${d}deg)` }); p.classList.add('fallen'); if (calm()) p.style.transform = a(86).transform; else p.animate([a(0), { ...a(88), offset: .6 }, { ...a(77), offset: .78 }, a(86)], { duration: 750, easing: 'cubic-bezier(.5,0,.7,1)', fill: 'forwards' }); }
+
+  /** a new game begins */
+  enter() { if (!arrive(this.els, s => this.xy(s))) return; for (const t of [190, 290, 385, 480]) setTimeout(() => this.root.isConnected && snd('land'), t); }
 
   /** the king stays down, without a show */
   lay(k) { const p = this.els.get(k); if (!p) return; p.classList.add('fallen', 'still'); this.put(p, k); p.style.transform += ' rotate(86deg)'; }

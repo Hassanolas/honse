@@ -25,16 +25,18 @@ const list = a => (a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.leng
 /** who has more, in one sentence */
 const count = (pos, me) => { const b = pos.balance(me), a = Math.abs(b); return a < .5 ? 'You both have the same amount of pieces.' : `${b > 0 ? 'You have' : 'They have'} ${a < 2 ? 'a little' : a < 5 ? 'clearly' : 'much'} more.`; };
 /** what can be taken for free right now. c: whose pieces */
-const loose = (pos, c, me) => { const h = pos.hanging(c).filter(x => x.gain >= .9).slice(0, 2); return h.length ? `${capT(list(h.map(x => piece(pos, x.sq, c === me ? 'your' : 'their'))))} can be taken right now.` : ''; };
+const loose = (pos, c, me) => { const h = pos.hanging(c).filter(x => x.gain >= .9).slice(0, 2); return h.length ? `${capT(list(h.map(x => piece(pos, x.sq, c === me ? 'your' : 'their'))))} ${c !== pos.turn ? 'can be taken right now' : h.length > 1 ? 'are in danger' : 'is in danger'}.` : ''; }; // whoever moves now can still save theirs
 const P_ = (t, x) => (x ? `<span class="lp"><b>${t}</b> ${x}</span>` : '');
+/** every thought only once, also when it comes again under another name */
+const once = () => { let said = ''; return t => { const o = String(t).split(/(?<=[.!?])\s+/).filter(s => { const k = s.toLowerCase().replace(/[.!]$/, '').replace(/^[^.:]{2,30}: /, '').trim(); return k && !said.includes(k); }); said += ' ' + o.join(' ').toLowerCase(); return o.join(' '); }; };
 /**
  * the long version. P: before the move, m: the move, me: the player, why: what was said about it, c: the verdict, pv: the line that starts with m, line: the engine's own line for it (or nothing),
  * next: the engine's line for the side that moves now, best: {text} of the better move
  */
 export function long(P, m, { me, last = null, why = null, c = '', pv = [m.uci], line = null, next = null, best = null, plan = '' } = {}) {
-  const mine = P.turn === me, Q = P.play(m), bad = ['inaccuracy', 'mistake', 'miss', 'blunder'].includes(c), F = facts(P, m, { pv, me, last, line }), seen = new Set(), out = []; out.push(P_(mine ? 'You:' : 'They:', `${esc(did(P, m, me))}.`));
-  if (bad && why) out.push(P_(mine ? 'What went wrong:' : 'Their mistake:', esc(why.text))); else { const T = [why && why.text, ...F.filter(f => f.w >= 24).map(f => f.text)].filter(Boolean).filter(t => { const k = t.slice(0, 40); if (seen.has(k) || [...seen].some(s => t.includes(s) || s.includes(k))) return false; seen.add(k); return true; }).slice(0, 4); out.push(P_('What it does:', T.map(esc).join(' '))); }
-  if (bad && mine && best && best.text) out.push(P_('Better:', esc(best.text)));
+  const mine = P.turn === me, Q = P.play(m), bad = ['inaccuracy', 'mistake', 'miss', 'blunder'].includes(c), F = facts(P, m, { pv, me, last, line }), fresh = once(), out = []; out.push(P_(mine ? 'You:' : 'They:', `${esc(did(P, m, me))}.`));
+  if (bad && why) out.push(P_(mine ? 'What went wrong:' : 'Their mistake:', esc(fresh(why.text)))); else { const T = [why && why.text, ...F.filter(f => f.w >= 24).map(f => f.text)].filter(Boolean).map(fresh).filter(Boolean).slice(0, 4); out.push(P_('What it does:', T.map(esc).join(' '))); }
+  if (bad && mine && best && best.text) out.push(P_('Better:', esc(fresh(best.text))));
   if (Q.moves().length) {
     const r = next && Q.find(next.uci), a = [loose(Q, me, me), loose(Q, other(me), me)].filter(Boolean); out.push(P_('On the board:', `${count(Q, me)} ${esc(a.join(' ')) || 'Nobody can take anything for free.'}`));
     if (mine && r) out.push(P_('They will probably:', esc(caption({ pos: Q, m: r, next: Q.play(r) }, me)))); else if (!mine && plan) out.push(P_('For you now:', plan));

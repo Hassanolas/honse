@@ -25,6 +25,16 @@ export function walk(p, ms) {
   else if (g === 'jelly') spin(p, [{ scale: '1 1' }, { scale: '.9 1.12', offset: .25 }, { scale: '1.13 .85', offset: .55 }, { scale: '.95 1.06', offset: .76 }, { scale: '1.03 .98', offset: .9 }, { scale: '1 1' }], { ...o, duration: ms + 240 });
   else if (g === 'stutter') spin(p, [{ translate: '0 0', opacity: 1 }, { translate: '7% -3%', opacity: .35, offset: .3 }, { translate: '-6% 2%', opacity: 1, offset: .31 }, { translate: '4% 0', opacity: .6, offset: .62 }, { translate: '0 0', opacity: 1, offset: .63 }, { translate: '0 0', opacity: 1 }], { duration: ms, easing: 'steps(6)' });
 }
+/** a new game: the pieces come onto the board, every set in its own way. els: [square, element], xy: where a square lies */
+export function arrive(els, xy) {
+  if (calm() || !fxMany()) return 0; const g = gait(); if (g === 'none') return 0; let end = 0;
+  for (const [s, p] of els) {
+    const [x, y] = xy(s), own = y < 4 ? y : 7 - y, d = 40 + own * 95 + (g === 'steps' ? x * 30 : Math.abs(x - 3.5) * 26) + Math.random() * 26, up = y < 4 ? -1 : 1;
+    const [F, ms, ez] = g === 'float' ? [[{ translate: '0 -46%', opacity: 0, scale: '.9 1.12' }, { translate: '0 -14%', opacity: .7, offset: .6 }, { translate: '0 0', opacity: 1, scale: '1 1' }], 620, 'ease-in-out'] : g === 'swing' ? [[{ translate: '0 -260%', rotate: '-14deg', opacity: 0 }, { translate: '0 0', rotate: '9deg', opacity: 1, offset: .5 }, { translate: '0 0', rotate: '-6deg', offset: .72 }, { translate: '0 0', rotate: '3deg', offset: .88 }, { translate: '0 0', rotate: '0deg' }], 700, 'ease-out'] : g === 'steps' ? [[{ opacity: 0, scale: .2 }, { opacity: 1, scale: 1 }], 160, 'steps(3)'] : g === 'stutter' ? [[{ opacity: 0, translate: '14% 0' }, { opacity: 1, translate: '-8% 0', offset: .3 }, { opacity: .2, translate: '5% 0', offset: .5 }, { opacity: 1, translate: '0 0' }], 260, 'steps(5)'] : g === 'swim' ? [[{ translate: `-40% ${up * 30}%`, rotate: '-10deg', opacity: 0 }, { translate: '6% 0', rotate: '5deg', opacity: 1, offset: .65 }, { translate: '0 0', rotate: '0deg', opacity: 1 }], 520, 'ease-out'] : g === 'jelly' ? [[{ translate: '0 -90%', scale: '.85 1.2', opacity: 0 }, { translate: '0 0', scale: '1.22 .74', opacity: 1, offset: .45 }, { translate: '0 -8%', scale: '.93 1.1', offset: .68 }, { translate: '0 0', scale: '1.05 .95', offset: .86 }, { translate: '0 0', scale: '1 1' }], 560, 'ease-out'] : [[{ translate: '0 -90%', opacity: 0 }, { translate: '0 0', opacity: 1, offset: .55 }, { translate: '0 -9%', offset: .76 }, { translate: '0 0', opacity: 1 }], 430, 'ease-in'];
+    spin(p, F, { duration: ms, delay: d, fill: 'backwards', easing: ez }); end = Math.max(end, d + ms);
+  }
+  return end;
+}
 /** touching down */
 export function land(x, y, w, from) {
   if (!fxMany() || calm()) return; const k = kind();
