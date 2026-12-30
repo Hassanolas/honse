@@ -14,7 +14,7 @@ const fresh = () => { $$('.pc').forEach(p => { p.style.backgroundImage = pieceUr
 export function setPieces(s, st, col) { SET = SETS[s] ? s : 'p3'; STY = styleOf(SET, st); const id = ++job, own = col && !SETS[SET].secret ? col : null; if (!own && single(SET, STY)) { INK = {}; return fresh(); } Promise.all(['w', 'b'].map(c => cut(SET, STY, c, own && own[c]))).then(([w, b]) => { if (id !== job) return; INK = { w, b }; fresh(); }).catch(() => { if (id === job) { INK = {}; fresh(); } }); }
 export const src = (p, set = SET, st = STY) => { const c = colorOf(p) || 'w', k = p.toUpperCase(); return set === SET && INK[c] ? INK[c][k] : (single(set, st) || single('p3', '3d'))(c, k); };
 const pieceUrl = p => `url("${src(p)}")`;
-export const pieceImg = (p, c = '') => `<img class="${c}" data-pc="${p}" src="${src(p)}" alt="" draggable="false">`;
+export const pieceImg = (p, c = '') => `<img class="${c}" data-pc="${p}" src="${src(p)}" alt="" draggable="false" decoding="sync">`;
 const COL = { green: '#58c26b', red: '#f0453a', orange: '#ffb02e', blue: '#4aa3ff', teal: '#1fbfb0' };
 
 export class Board {
@@ -156,9 +156,23 @@ export class Board {
   }
 }
 
-/** a small still board, e.g. on cards */
+/** a small still board, e.g. on cards. it paints itself: one picture instead of up to 32, so long lists scroll smoothly */
 export function mini(fen, { flip = false, last = null, cls = '', set = null } = {}) {
-  const rows = fen.split(' ')[0].split('/').map(r => r.replace(/\d/g, d => ' '.repeat(+d)));
-  let h = ''; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const f = flip ? 7 - x : x, r = flip ? 7 - y : y, c = rows[r][f], s = (7 - r) * 8 + f; h += `<i class="${(x + y) % 2 ? 'd' : 'l'}${last && last.includes(s) ? ' last' : ''}">${c && c !== ' ' ? (set ? `<img src="${src(c, set, '2d')}" alt="" draggable="false">` : pieceImg(c)) : ''}</i>`; }
-  return `<div class="mini ${cls}" aria-hidden="true">${h}</div>`;
+  const rows = fen.split(' ')[0].split('/').map(r => r.replace(/\d/g, d => '.'.repeat(+d))); let h = '', l = ''; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const f = flip ? 7 - x : x, r = flip ? 7 - y : y; h += rows[r][f] || '.'; if (last && last.includes((7 - r) * 8 + f)) l += `${y * 8 + x} `; }
+  return `<mini-board class="mini ${cls}" aria-hidden="true" data-b="${h}"${l ? ` data-l="${l.trim()}"` : ''}${set ? ` data-set="${set}"` : ''}></mini-board>`;
+}
+if (typeof customElements !== 'undefined') {
+  const IM = new Map(), SP = new Map(), load = u => { let i = IM.get(u); if (!i) { i = new Image(); i.src = u; i.ok = i.decode().catch(() => 0); IM.set(u, i); } return i; };
+  /** a piece in exactly the size that is needed, made once */
+  const small = (u, px) => { const k = px + u; let c = SP.get(k); if (!c) { const i = load(u); if (!i.complete || !i.naturalWidth) return null; if (SP.size > 400) SP.clear(); c = document.createElement('canvas'); c.width = c.height = px; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, px, px); SP.set(k, c); } return c; };
+  const RO = new ResizeObserver(L => { for (const x of L) x.target.draw(x.contentRect.width); });
+  customElements.define('mini-board', class extends HTMLElement {
+    connectedCallback() { if (!this.cv) { this.textContent = ''; this.append(this.cv = document.createElement('canvas')); } RO.observe(this); }
+    disconnectedCallback() { RO.unobserve(this); }
+    draw(w) {
+      const n = Math.round(w * Math.min(3, devicePixelRatio || 1) / 8), B = this.dataset.b, S = this.dataset.set, id = n + B; if (!n || this.id1 === id) return; const U = [...B].map(c => (c === '.' ? null : S ? src(c, S, '2d') : src(c))), P = U.map(u => u && small(u, n));
+      if (P.some((p, i) => U[i] && !p)) return void Promise.all(U.filter(Boolean).map(u => load(u).ok)).then(() => { if (this.isConnected && !this.id1) this.draw(this.clientWidth); });
+      this.id1 = id; const c = this.cv; c.width = c.height = n * 8; const g = c.getContext('2d'); g.fillStyle = '#ffd34f77'; for (const i of (this.dataset.l || '').split(' ').filter(Boolean)) g.fillRect(i % 8 * n, (i >> 3) * n, n, n); P.forEach((p, i) => { if (p) g.drawImage(p, i % 8 * n, (i >> 3) * n); });
+    }
+  });
 }

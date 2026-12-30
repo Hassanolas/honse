@@ -87,10 +87,8 @@ const news = () => { apply(); if (['home', 'play', 'learn', 'puzzles', 'openings
 if (/nohello/.test(location.search)) unveil(); else Promise.race([con, new Promise(ok => setTimeout(ok, 5000))]).then(() => { if (name === 'home') greet(); else unveil(); }); setTimeout(unveil, 7000);
 // chess.com: a new finished game changes the home screen. never while something is being played in here
 addEventListener('cc', e => { const d = e.detail || {}; if (d.done && !document.querySelector('.scrim')) toast(d.done === 1 ? 'Miku looked at your new chess.com game' : 'Miku looked at your new chess.com games'); if (d.done && ['home', 'games'].includes(name) && !document.querySelector('.scrim,.scene,.evo')) { const y = view.scrollTop; nav(name, { keep: y }, true); view.scrollTop = y; } });
-// while something scrolls, the small endless animations hold their breath. that keeps it smooth on a phone
-let mv = 0; document.addEventListener('scroll', () => { if (!mv) document.body.classList.add('mv'); clearTimeout(mv); mv = setTimeout(() => { mv = 0; document.body.classList.remove('mv'); }, 180); }, { capture: true, passive: true });
 setup().then(() => badge(pic('honse', 'neutral')));
 // a friend can call at any time
 let unbell = null, who = ''; const ears = () => { const u = user(), n = u ? u.uid : ''; if (n === who) return; who = n; if (unbell) unbell(); unbell = n ? bell(nav) : null; if (n) show(); }; addEventListener('cloud', ears); setTimeout(ears, 2500);
 // nobody is looking: stop every animation, so the page costs nothing while you play somewhere else
-const rest = on => document.body.classList.toggle('rest', on); addEventListener('blur', () => rest(true)); addEventListener('focus', () => rest(false)); addEventListener('pointerdown', () => rest(false)); document.addEventListener('visibilitychange', () => { rest(document.hidden); if (!document.hidden) refresh().then(y => { if (y && ['home', 'games'].includes(name)) nav(name, {}, true); }); });
+const rest = on => document.body.classList.toggle('rest', on); document.addEventListener('visibilitychange', () => { rest(document.hidden); if (!document.hidden) refresh().then(y => { if (y && ['home', 'games'].includes(name)) nav(name, {}, true); }); });
