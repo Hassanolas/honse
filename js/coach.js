@@ -487,6 +487,8 @@ export function judge(P, m, before, after, { book = false, prevSwing = 0, last =
   // what the move costs in pawns: for learning, dropping a piece matters even in a lost position
   const cap = v => Math.max(-14, Math.min(14, v)), pb = cap(pawns(best)), pa = over ? 0 : after && after[0] ? cap(-pawns(after[0])) : pb, drop = pb - pa;
   out.drop = drop;
+  // a normal move that only walked past a pawn: nothing is lost and the game is still even, so it is "not the best one" and no miss
+  const small = A >= .45 && !hadMate && drop < 2.3 && loss < .2 && handed(P, m) < .9;
   if (drop >= 2.3 && loss > .02 && !(hadMate && keepsMate)) {
     if (prevSwing >= .06 && E - A < prevSwing + .12 && pa > -7) return set('miss');
     if (loss <= .20) return set(drop >= 5 && A < .8 ? 'blunder' : 'mistake');
@@ -494,7 +496,7 @@ export function judge(P, m, before, after, { book = false, prevSwing = 0, last =
   if (loss <= .02) return set('excellent');
   if (loss <= .05) return set('good');
   if (hadMate && best.mate <= 3 && !keepsMate) return set(A >= .45 ? 'miss' : 'blunder');
-  if (loss <= .10) return set('inaccuracy');
+  if (loss <= .10 || small) return set('inaccuracy');
   if (prevSwing >= .10 && E >= .62 && A >= .38) return set('miss');
   if (loss <= .20) return set('mistake');
   if (A >= .62) return set('mistake'); // still clearly better: not the end of the world
@@ -553,7 +555,7 @@ export function badWhy(P, m, reply, { me = P.turn, best = null, bestFacts = [], 
     return mk('allow_' + rf.k, h, rf.k === 'mateN' ? `Whatever ${w.U} do now, ${w.T} give checkmate.` : rf.k === 'removeDef' ? `${Rs} takes a guard: ${lower(rf.text)}` : `Next, ${lower(rf.text)}`, { sq: rf.sq, ar: arrow, skill: rf.k === 'mateN' ? 'defence' : 'tacticsD' });
   }
   if (reply.mate > 0) return mk('allowMateN', 'The king is in danger', `Now ${w.T} can force checkmate. It starts with ${rs}.`, { ar: arrow, sq: [Q.king(S)], skill: 'kingsafety' });
-  if (missed) return mk('missed', `${cap1(w.U)} missed something`, missed.k === 'mate' ? `There was checkmate${CODE ? '' : ', the green arrow'}! ${missed.text}` : `There was something much better${CODE ? '' : ', the green arrow'}: ${lower(missed.text)}`, { ar: [[best.uci.slice(0, 2), best.uci.slice(2, 4), 'green']], sq: missed.sq, skill: missed.skill || 'combos' });
+  if (missed) return mk('missed', `${cap1(w.U)} missed something`, missed.k === 'mate' ? `There was checkmate${CODE ? '' : ', the green arrow'}! ${missed.text}` : `${judged && judged.after >= .45 && judged.before >= .6 ? 'That move is not bad. ' : ''}There was something much better${CODE ? '' : ', the green arrow'}: ${lower(missed.text)}`, { ar: [[best.uci.slice(0, 2), best.uci.slice(2, 4), 'green']], sq: missed.sq, skill: missed.skill || 'combos' });
   if (sw.net >= 1) {
     const g = set.steps.findIndex((z, i) => i % 2 === 0 && swing(Q, z.next, T).net >= sw.net - .1);
     if (sw.net >= 2 || (g >= 0 && g <= 2)) return mk('loses', `This loses ${things(sw.won)}`, `Now ${newQueen(set.steps, sw) >= 0 ? `one of ${w.Tr} pawns can become a queen` : `${w.T} can win ${swingText(sw)}`}. It starts with ${rs}.`, { ar: arrow, skill: 'combos' });

@@ -23,6 +23,11 @@ export function mine(skill, n = 2, phase = null, tag = '') {
   G.forEach((g, gi) => { let p = new Pos(g.fen || undefined); g.steps.forEach((s, i) => { if (s.turn === g.me && ['blunder', 'miss', 'mistake'].includes(s.c) && s.bestUci && s.pv && s.pv.length && (s.loss > .1 || (s.drop || 0) > 2.3) && (tag ? about(s, tag) : !skill || (s.why && s.why.skill === skill)) && (!phase || s.phase === phase)) o.push({ id: `${g.date || g.at}-${i}`, fen: p.fen(), g, i, s, mine: true, prev: i ? g.steps[i - 1].uci : null, w: s.loss * (1 + gi / G.length) }); p = p.go(s.uci) || p; }); });
   const done = state.mineDone || {}; return o.sort((a, b) => (done[a.id] || 0) - (done[b.id] || 0) || dull(a.s, skill) - dull(b.s, skill) || b.w - a.w).slice(0, n * 3).sort(() => Math.random() - .5).slice(0, n);
 }
+/** all such moments of one game, the worst first. the ones nobody can explain well come last */
+export function moments(g) {
+  const o = []; let p = new Pos(g.fen || undefined); g.steps.forEach((s, i) => { if (s.turn === g.me && ['blunder', 'miss', 'mistake'].includes(s.c) && s.bestUci && s.pv && s.pv.length && (s.loss > .07 || (s.drop || 0) > 1.8)) o.push({ id: `${g.date || g.at}-${i}`, fen: p.fen(), g, i, s, mine: true, prev: i ? g.steps[i - 1].uci : null, w: s.loss }); p = p.go(s.uci) || p; });
+  return o.sort((a, b) => dull(a.s, a.s.why && a.s.why.skill) - dull(b.s, b.s.why && b.s.why.skill) || b.w - a.w);
+}
 /** which game was that? in words */
 export function whichGame(g) {
   const t = g.date ? g.date * 1000 : g.at, days = Math.round((new Date().setHours(12, 0, 0, 0) - new Date(t).setHours(12, 0, 0, 0)) / 864e5), when = days < 1 ? 'today' : days === 1 ? 'yesterday' : new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }), b = botById(g.bot), src = b ? `game against ${b.name}` : g.bot === 'import' ? 'game' : g.bot === 'friend' ? `game against ${g.oppName || 'your friend'}` : 'chess.com game', from = ` from ${when}`;

@@ -3,6 +3,7 @@ README.md
 css/app.css
 css/games.css
 css/path.css
+data/against.js
 data/course.js
 data/openings.json
 data/puzzles.json
@@ -423,6 +424,7 @@ js/album.js
 js/app.js
 js/ask.js
 js/awards.js
+js/banter.js
 js/base.js
 js/basement.js
 js/basepics.js
@@ -475,6 +477,8 @@ js/mygames.js
 js/net.js
 js/online.js
 js/openings.js
+js/ophelp.js
+js/ownles.js
 js/pass.js
 js/path.js
 js/persona.js
@@ -491,6 +495,7 @@ js/rooktalk.js
 js/rude.js
 js/say.js
 js/scene.js
+js/seek.js
 js/setfx.js
 js/sets.js
 js/settings.js
@@ -503,6 +508,7 @@ js/stats.js
 js/store.js
 js/talk.js
 js/talklevel.js
+js/think.js
 js/tower.js
 js/track.js
 js/trail.js
@@ -562,6 +568,10 @@ voice/139.mp3
 voice/14.mp3
 voice/141.mp3
 voice/143.mp3
+voice/145.mp3
+voice/146.mp3
+voice/147.mp3
+voice/148.mp3
 voice/15.mp3
 voice/16.mp3
 voice/17.mp3
@@ -738,6 +748,7 @@ voice/R74.mp3
 voice/R75.mp3
 voice/R76.mp3
 voice/R77.mp3
+voice/R78.mp3
 voice/R8.mp3
 voice/R9.mp3
 voice/bots.json
