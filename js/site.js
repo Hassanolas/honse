@@ -24,16 +24,18 @@ export async function install() {
 // ---------- without the internet, and always the newest version. sw.js loads a new one quietly in the background and swaps before the page starts.
 // here: a line says that it is there, one tap takes it. and when somebody comes back to the app while nothing is going on, it comes by itself
 try { sessionStorage.removeItem('turn'); if (/[?&]now\b/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* fine */ }
-let reg = null, away = 0; const W = navigator.serviceWorker, calm = () => !['game', 'lesson', 'puzzle', 'drill', 'opening', 'review', 'ride', 'basement', 'solo', 'pass', 'free', 'online', 'duel'].includes(document.body.dataset.view) && !document.querySelector('.scrim,.intro,.fsc,.scene,.evo');
-const take = () => { location.href = `${location.pathname}?now=${Date.now() % 1e6}${location.hash}`; };
+let reg = null, away = 0, asked = Promise.resolve(); const W = navigator.serviceWorker, check = () => (asked = reg.update().catch(() => {})), calm = () => !['game', 'lesson', 'puzzle', 'drill', 'opening', 'review', 'ride', 'basement', 'solo', 'pass', 'free', 'online', 'duel'].includes(document.body.dataset.view) && !document.querySelector('.scrim,.intro,.fsc,.scene,.evo');
+/** takes the new version. a question that is still on its way to the net is waited for: Safari never answers again when the page leaves in the middle of it */
+const take = async () => { await Promise.race([asked, new Promise(ok => setTimeout(ok, 2500))]); location.href = `${location.pathname}?now=${Date.now() % 1e6}${location.hash}`; };
 function offer() { if (!reg || !reg.waiting || !W.controller || document.querySelector('.upd')) return; const b = document.createElement('div'); b.className = 'upd'; b.setAttribute('role', 'status'); b.innerHTML = '<span>A new version is here!</span><button class="b s p">Get it</button>'; b.querySelector('button').onclick = take; document.body.append(b); }
 const wait = w => new Promise(ok => { if (!w || w.state !== 'installing') return ok(); const f = () => { if (w.state !== 'installing') { w.removeEventListener('statechange', f); ok(); } }; w.addEventListener('statechange', f); });
 /** looks for a new version. gives back 'new', 'same', 'off' (no internet) or 'busy' (the browser does not answer, that ends when the app is closed) */
 export async function look() { const late = ms => new Promise(ok => setTimeout(() => ok('busy'), ms)); if (!reg) return navigator.onLine === false ? 'off' : 'busy'; const a = await Promise.race([reg.update().then(() => '', () => 'off'), late(9000)]); if (a) return a; if (await Promise.race([wait(reg.installing), late(60000)])) return 'busy'; return reg.waiting ? 'new' : 'same'; }
-if (W) W.register('sw.js').then(r => {
-  if (!r) return; reg = r; offer(); setTimeout(() => r.update().catch(() => {}), 1200); // Safari only looks for a new version when it is told to
-  r.addEventListener('updatefound', () => wait(r.installing).then(() => setTimeout(offer, 300))); setTimeout(() => { const w = W.controller || r.active; if (w) w.postMessage('more'); }, 9000); setInterval(() => { if (!document.hidden) r.update().catch(() => {}); }, 9e5);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { away = Date.now(); return; } if (r.waiting && calm() && away && Date.now() - away > 15000) take(); else r.update().catch(() => {}); });
+// no answer after five seconds: the helper from the last time does it too
+if (W) Promise.race([W.register('sw.js'), new Promise(ok => setTimeout(() => W.getRegistration().then(r => r && ok(r), () => {}), 5000))]).then(r => {
+  if (!r) return; reg = r; offer(); setTimeout(check, 1200); // Safari only looks for a new version when it is told to
+  r.addEventListener('updatefound', () => wait(r.installing).then(() => setTimeout(offer, 300))); setTimeout(() => { const w = W.controller || r.active; if (w) w.postMessage('more'); }, 9000); setInterval(() => { if (!document.hidden) check(); }, 9e5);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { away = Date.now(); return; } if (r.waiting && calm() && away && Date.now() - away > 15000) take(); else check(); });
 }).catch(() => { /* it still works, only not offline */ });
 globalThis.honseSite = { can, install, alone, look, take };
 
