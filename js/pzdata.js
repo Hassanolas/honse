@@ -13,11 +13,15 @@ const seen = () => new Set(state.puz.seen);
 export function take(theme, rating, n = 1, spread = 110, not = null) { const I = (Array.isArray(theme) ? theme : theme ? [theme] : []).map(t => P.themes.indexOf(t)), s = seen(); let w = spread, l = []; while (l.length < Math.max(n, 6) && w < 900) { l = P.rows.filter(r => (!I.length || r[4].some(x => I.includes(x))) && Math.abs(r[3] - rating) <= w && !s.has(r[0]) && !(not && not.has(r[0]))); w += 90; } return l.sort(() => Math.random() - .5).slice(0, n); }
 export const row = id => P.rows.find(r => r[0] === id);
 
-/** positions from the player's own games where one move spoiled it */
-export function mine(skill, n = 2, phase = null) {
+/** what a position of the player is about: the trick that would have been there, or the one they ran into */
+const TAG = { fork: /fork/i, pin: /\bpin\b|_pin/i, skewer: /skewer/i, disc: /discovered|_disc/i, guard: /removes the guard|removeDef/i, trap: /trap/i, road: /road for the rook|rook deep/i, pawns: /centre|passed pawn|catch this pawn/i }, about = (s, t) => TAG[t].test(`${s.bestSay ? s.bestSay.head : ''} ${s.why ? `${s.why.k} ${s.why.skill}` : ''}`);
+/** a good answer that nobody can explain well teaches little: those come last */
+const dull = (s, k) => (!s.bestSay || /^(Calm move|Useful square|Check$|Better square)/.test(s.bestSay.head) ? 2 : !['opening', 'plans'].includes(k) && /^(Brings out|A free road|Takes the centre)/.test(s.bestSay.head) ? 1 : 0);
+/** positions from the player's own games where one move spoiled it. tag: only those about one trick */
+export function mine(skill, n = 2, phase = null, tag = '') {
   const G = [...((YOU && YOU.games) || []), ...state.games.slice(-25).map(g => getGame(g.id)).filter(Boolean)], o = [];
-  G.forEach((g, gi) => { let p = new Pos(g.fen || undefined); g.steps.forEach((s, i) => { if (s.turn === g.me && ['blunder', 'miss', 'mistake'].includes(s.c) && s.bestUci && s.pv && s.pv.length && (s.loss > .1 || (s.drop || 0) > 2.3) && (!skill || (s.why && s.why.skill === skill)) && (!phase || s.phase === phase)) o.push({ id: `${g.date || g.at}-${i}`, fen: p.fen(), g, i, s, mine: true, prev: i ? g.steps[i - 1].uci : null, w: s.loss * (1 + gi / G.length) }); p = p.go(s.uci) || p; }); });
-  const done = state.mineDone || {}; return o.sort((a, b) => (done[a.id] || 0) - (done[b.id] || 0) || b.w - a.w).slice(0, n * 3).sort(() => Math.random() - .5).slice(0, n);
+  G.forEach((g, gi) => { let p = new Pos(g.fen || undefined); g.steps.forEach((s, i) => { if (s.turn === g.me && ['blunder', 'miss', 'mistake'].includes(s.c) && s.bestUci && s.pv && s.pv.length && (s.loss > .1 || (s.drop || 0) > 2.3) && (tag ? about(s, tag) : !skill || (s.why && s.why.skill === skill)) && (!phase || s.phase === phase)) o.push({ id: `${g.date || g.at}-${i}`, fen: p.fen(), g, i, s, mine: true, prev: i ? g.steps[i - 1].uci : null, w: s.loss * (1 + gi / G.length) }); p = p.go(s.uci) || p; }); });
+  const done = state.mineDone || {}; return o.sort((a, b) => (done[a.id] || 0) - (done[b.id] || 0) || dull(a.s, skill) - dull(b.s, skill) || b.w - a.w).slice(0, n * 3).sort(() => Math.random() - .5).slice(0, n);
 }
 /** which game was that? in words */
 export function whichGame(g) {

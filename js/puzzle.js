@@ -26,6 +26,7 @@ import { words } from './say.js';
 import { videoFor, videoCard } from './gotham.js';
 import { talkOf, long, word } from './talklevel.js';
 import { P, puzzleData, take, asPz, mine, whichGame, TH, packZ, openZ, levelSet, worldOf, LEVELS, stars, daily } from './pzdata.js';
+import { lookFor } from './looks.js';
 
 const LOOK = { rated: ['puzzle', 'var(--grn)'], theme: ['puzzle', 'var(--grn)'], check: ['dumbbell', '#5fb7e8'], daily: ['calendar', '#5fb7e8'], rush: ['timer', 'var(--gold)'], surv: ['heart', '#ff6b7d'], mine: ['rotate-ccw', '#ff8ac0'], after: ['rotate-ccw', '#ff8ac0'], mix: ['sliders-horizontal', '#b79cf2'], set: ['repeat', '#ff8ac0'], lvl: ['layers', 'var(--gold)'], race: ['swords', '#ff8ac0'] };
 const CHECK = ['hangingPiece', 'mateIn1', 'fork', 'defensiveMove', 'pin', 'hangingPiece', 'backRankMate', 'pawnEndgame', 'fork', 'mateIn2', 'trappedPiece', 'discoveredAttack'], RUSH = 18e4;
@@ -152,8 +153,8 @@ class Puzzle {
       s.task = 'Watch what happened'; this.ui(); this.controls(`<button class="b p" data-do="skip">${icon('skip-forward')}Skip the replay</button>`); await this.replay(s, p, same); if (!same()) return;
       s.task = 'What would you play now?'; this.ui(); this.b.set(p, { quiet: true, last: ls }); rewind(this.b); snd('rewind'); this.st.say({ mood: 'point', head: 'Your turn!', text: 'You get a second chance. Find a better move.', loud: true });
     } else {
-      s.task = 'Find the best move'; this.ui(); this.b.set(s.path[0].pos, { anim: false, quiet: true }); this.normal(); await wait(this.rush ? 260 : 750); if (!same()) return; this.b.set(p, { move: last, slow: !this.rush }); const k = this.k, th = o.theme || (o.mode === 'lvl' && worldOf(o.lvl).th.length === 1 && worldOf(o.lvl).th[0]);
-      if (!this.rush) this.st.say({ mood: 'think', head: `You have the ${s.me === 'w' ? 'white' : 'black'} pieces`, text: th && TH[th] && o.lvl % 10 ? `The trick here: <b>${TH[th][0].toLowerCase()}</b>. Look at every check first, then at every capture.` : th && !o.lvl ? `The trick here: <b>${(TH[th] || ['tactics'])[0].toLowerCase()}</b>. Look at every check first, then at every capture.` : o.mode === 'check' && k < 1 ? 'No hints this time, so I can see what you already know. Find the best move!' : k < 2 ? 'Find the best move! Look at every check, then every capture, then every threat.' : 'Find the best move!' }); else if (k < 1) this.st.say({ mood: 'happy', head: 'Go go go!', text: 'Find the best move, as fast as you can!', instant: true });
+      s.task = 'Find the best move'; this.ui(); this.b.set(s.path[0].pos, { anim: false, quiet: true }); this.normal(); await wait(this.rush ? 260 : 750); if (!same()) return; this.b.set(p, { move: last, slow: !this.rush }); const k = this.k, th = o.theme || (o.mode === 'lvl' && worldOf(o.lvl).th.length === 1 && worldOf(o.lvl).th[0]), kinds = o.theme ? [o.theme] : th && o.lvl % 10 ? [th] : null;
+      if (!this.rush) this.st.say({ mood: 'think', head: `You have the ${s.me === 'w' ? 'white' : 'black'} pieces`, text: kinds ? `${k ? '' : `The trick here: <b>${TH[th] ? TH[th][0].toLowerCase() : 'tactics'}</b>. `}${lookFor(kinds, z.themes, k)}` : o.mode === 'check' && k < 1 ? 'No hints this time, so I can see what you already know. Find the best move!' : k < 2 ? 'Find the best move! Look at every check, then every capture, then every threat.' : 'Find the best move!' }); else if (k < 1) this.st.say({ mood: 'happy', head: 'Go go go!', text: 'Find the best move, as fast as you can!', instant: true });
     }
     this.b.enable(s.me); this.normal();
   }
@@ -167,7 +168,8 @@ class Puzzle {
     const rg = af ? rage({ why: W, c: z.s.c, drop: z.s.drop }, this.k) : null, r = rep && !miss ? q.find(rep) : null; if (r) b.marks({ arrows: [[r.from, r.to, 'red']] });
     const t = this.st.say({ mood: rg ? 'snap' : miss ? 'shock' : moodFor(z.s.c), hon: rg ? 'scream' : 'shock', big: !!rg, line: rg ? honseLine('snap') : '', loud: true, badge: z.s.c, head: rg ? esc(rg.head) : miss ? 'You missed something!' : quip(z.s.c === 'miss' ? 'mistake' : z.s.c), text: miss ? 'There was a much better move here.' : esc(W.text || 'That cost you a lot.') }); if (r) { await nap(1900); if (!ok()) return; const over = q.play(r); b.set(over, { move: r, slow: true }); } await Promise.race([t, go]); if (ok()) await nap(r ? 1300 : 700);
   }
-  why(p, m, rest) { const s = this.s, mate = (s.z.themes || []).find(t => /^mateIn/.test(t)) || (s.z.s && s.z.s.line && s.z.s.line.mate > 0), n = Math.ceil(rest.length / 2); return sayFacts(facts(p, m, { pv: rest, me: s.me, last: s.path[s.at].m, line: mate ? { mate: n } : { cp: 600 } }), 2); }
+  why(p, m, rest) { const s = this.s, B = s.z.mine && p === s.path[s.from].pos && m.uci === s.z.s.bestUci && s.z.s.bestSay; if (B) { const y = this.why0(p, m, rest); return y && y.text === B.text ? y : { head: B.head, text: B.text, kinds: [], ar: y && y.ar }; } return this.why0(p, m, rest); }
+  why0(p, m, rest) { const s = this.s, mate = (s.z.themes || []).find(t => /^mateIn/.test(t)) || (s.z.s && s.z.s.line && s.z.s.line.mate > 0), n = Math.ceil(rest.length / 2); return sayFacts(facts(p, m, { pv: rest, me: s.me, last: s.path[s.at].m, line: mate ? { mate: n } : { cp: 600 } }), 2); }
   /** what "Show me" plays: the whole idea from the start */
   prove(s) { const own = s.z.mine, i = s.path[s.from].i; return { pos: s.path[s.from].pos, line: s.line.slice(i, i + (own ? 5 : 7)), me: s.me }; }
   async move(m, how) {

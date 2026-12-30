@@ -60,15 +60,20 @@ export class Miku {
   long() { return this.sc.scrollHeight > this.sc.clientHeight + 2; }
   /** her whole text, without moving anything around it: a little smaller when it is long, and in pages when it is very long. the box itself always stays the same */
   fit() {
-    const B = this.box, s = this.sc; if (!B.isConnected || !s.clientHeight) return; const at = this.pg; this.p.style.paddingBottom = ''; this.pb.hidden = true; B.classList.remove('s1', 's2');
+    const B = this.box, s = this.sc; if (!B.isConnected || !s.clientHeight) return; const at = this.pg; this.p.style.paddingBottom = ''; this.pb.hidden = true; $$('.pbr', this.p).forEach(x => x.remove()); B.classList.remove('s1', 's2');
     if (this.long()) { B.classList.add('s1'); if (this.long()) { B.classList.add('s2'); if (this.long()) { B.classList.remove('s2'); this.pb.hidden = false; } } }
-    const T = [0], H = s.clientHeight, W = $$('.w', s); if (this.long()) { for (let y = 0; T.length < 14;) { const w = W.find(w => w.offsetTop + w.offsetHeight > y + H + 1); if (!w || w.offsetTop - 1 <= y) break; y = w.offsetTop - 1; T.push(y); } const need = T[T.length - 1] + H - s.scrollHeight; if (need > 0) this.p.style.paddingBottom = Math.ceil(need) + 'px'; }
+    // a page shows whole lines only, and ends with a whole sentence whenever one ends late enough on it
+    const T = [0], H = s.clientHeight, W = $$('.w', s), top = i => Math.min(...W.slice(i, i + 14).filter(w => Math.abs(w.offsetTop - W[i].offsetTop) < 10).map(w => w.offsetTop)) - 1, end = w => /[.!?…]["”')]*$/.test(w.textContent.trim());
+    if (this.long()) {
+      for (let y = 0; T.length < 14;) { let i = W.findIndex(w => w.offsetTop + w.offsetHeight > y + H), k = i; if (i < 0) break; while (k > 0 && !end(W[k - 1])) k--; if (k && k < i && W[k].offsetTop > y + H * .4) { i = k; if (Math.abs(W[k].offsetTop - W[k - 1].offsetTop) < 10) W[k].before(el('<br class="pbr">')); } const t = top(i); if (t <= y) break; T.push(y = t); }
+      const need = T[T.length - 1] + H - s.scrollHeight; if (need > 0) this.p.style.paddingBottom = Math.ceil(need) + 'px';
+    }
     this.tops = T; this.pb.hidden = T.length < 2; this.turn(Math.min(at, T.length - 1), true); this.tight();
   }
   /** the buttons in her box never push into each other: small words go first */
   tight() { const F = this.pb.parentElement; if (!F || !F.clientWidth) return; F.classList.remove('t1', 't2', 't3'); for (const c of ['t1', 't2', 't3']) { if (F.scrollWidth <= F.clientWidth + 1) return; F.classList.add(c); } }
   /** page i of her text */
-  turn(i, now) { const n = this.tops.length, l = i >= n - 1; this.pg = i; this.sc.scrollTo({ top: this.tops[i], behavior: now || calm() ? 'auto' : 'smooth' }); if (n > 1) { this.pb.innerHTML = `<span>${i + 1}/${n}</span>${icon(l ? 'chevron-up' : 'chevron-down')}`; this.pb.setAttribute('aria-label', l ? 'Back to the first page' : 'Next page'); this.pb.classList.toggle('lst', l); } }
+  turn(i, now) { const n = this.tops.length, l = i >= n - 1; this.pg = i; this.sc.style.clipPath = l ? '' : `inset(0 0 ${Math.max(0, this.sc.clientHeight - this.tops[i + 1] + this.tops[i])}px 0)`; this.sc.scrollTo({ top: this.tops[i], behavior: now || calm() ? 'auto' : 'smooth' }); if (n > 1) { this.pb.innerHTML = `<span>${i + 1}/${n}</span>${icon(l ? 'chevron-up' : 'chevron-down')}`; this.pb.setAttribute('aria-label', l ? 'Back to the first page' : 'Next page'); this.pb.classList.toggle('lst', l); } this.box.classList.toggle('far', i > 0); }
   /** somebody reads on by hand: then all words are there, and nothing turns the page any more */
   flip() { const n = this.tops.length; if (n < 2) return; this.hand = true; $$('.w', this.p).forEach(w => w.classList.add('in')); this.turn((this.pg + 1) % n); }
   /** everything that stands in her box, and putting it back later */

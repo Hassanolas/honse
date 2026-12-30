@@ -74,10 +74,10 @@ export class Stage {
   show({ pos, line, me, texts = {}, max = 7, kind = '', by = 'showit' }) {
     const key = kind + line.join(); if (this.showing) { const same = this.shown === key; this.stopShow(); if (same) return null; } const W = walk(pos, line, max); if (!W.length) return null; this.shown = key;
     const id = ++this.run, B = this.board, r = this.ro, ok = () => id === this.run && this.root.isConnected, was = { pos: B.pos, last: B.last, free: B.free, arrows: B.arrows, lit: B.lit, extra: B.extra, badge: B.badge }, said = r.keep(), all = () => $$(`[data-do="${by}"]`, this.root), face = all().map(b => b.innerHTML);
-    const label = (ic, t, c) => all().forEach((b, i) => { b.innerHTML = ic ? `${icon(ic)}<span>${t}</span>` : face[i] || face[0]; b.classList.toggle('stop', c === 'stop'); b.classList.toggle('okay', c === 'okay'); }), nap = ms => new Promise(res => { const t = setTimeout(res, ms * tempo()); this.hurry = () => { clearTimeout(t); res(); }; }); let end, mine = r.n;
+    const label = (ic, t, c) => all().forEach((b, i) => { b.innerHTML = ic ? `${icon(ic)}<span class="sma">${t}</span>` : face[i] || face[0]; b.classList.toggle('stop', c === 'stop'); b.classList.toggle('okay', c === 'okay'); }), nap = ms => new Promise(res => { const t = setTimeout(res, ms * tempo()); this.hurry = () => { clearTimeout(t); res(); }; }); let end, mine = r.n;
     const HEAD = (i, my) => (kind === 'after' ? (i === 0 ? (my ? 'You played this' : 'They played this') : i === 1 ? (my ? 'Now you can do this!' : 'Now they can do this!') : my ? 'Then you' : 'Then they') : kind === 'better' ? (i === 0 ? (my ? 'This was better' : 'Better for them was this') : my ? 'Then you' : 'Then they') : i === 0 ? (my ? 'You play this' : 'They play this') : i === 1 ? (my ? 'You answer' : 'They answer') : my ? 'Then you' : 'Then they');
     const p = this.showing = new Promise(res => { end = res; }); this.root.classList.add('demo'); label('x', 'Stop', 'stop'); B.enable(null);
-    this.unshow = seen => { this.unshow = this.hurry = this.showing = null; this.held = false; this.root.classList.remove('demo', 'held'); B.set(was.pos, { last: was.last, quiet: true }); Object.assign(B, { arrows: was.arrows, lit: was.lit, extra: was.extra, badge: was.badge }); B.paint(); B.enable(was.free); if (r.n === mine) r.put(said); if (by === 'showit') label('rotate-ccw', 'Show me again'); else label(); end(seen); };
+    this.unshow = seen => { this.unshow = this.hurry = this.showing = null; this.held = false; this.root.classList.remove('demo', 'held'); B.set(was.pos, { last: was.last, quiet: true }); Object.assign(B, { arrows: was.arrows, lit: was.lit, extra: was.extra, badge: was.badge }); B.paint(); B.enable(was.free); if (r.n === mine) r.put(said); if (by === 'showit') label('rotate-ccw', '<u>Show me </u>again'); else label(); end(seen); };
     (async () => {
       const back = was.pos !== pos; B.set(pos, { quiet: true, slow: true }); await nap(back ? 900 : 350);
       for (let i = 0; i < W.length; i++) {
@@ -85,7 +85,7 @@ export class Stage {
         const t = this.say({ mood: my ? 'point' : 'shock', hon: my ? 'think' : 'shock', head: HEAD(i, my), text: esc(texts[i] || caption(s, me)), mute: true, demo: true }); mine = r.n; await nap(1500); if (!ok()) return;
         B.set(s.next, { move: s.m, slow: true }); const n = nap(1700), h = this.hurry; await Promise.race([Promise.all([t, n]), new Promise(res => { this.hurry = () => { if (h) h(); res(); }; })]);
       }
-      if (!ok()) return; this.held = true; this.root.classList.add('held'); if (r.n === mine) { if (r.go) r.go(); r.put(said); } label('check', 'Got it!', 'okay');
+      if (!ok()) return; this.held = true; this.root.classList.add('held'); if (r.n === mine) { if (r.go) r.go(); if (kind === 'better') { const my = W[0].pos.turn === me; this.say({ mood: 'point', hon: 'think', head: HEAD(0, my), text: esc(texts[0] || caption(W[0], me)), mute: true, demo: true, instant: true }); mine = r.n; } else r.put(said); } label('check', 'Got it!', 'okay');
     })(); return p;
   }
   /** the end of it, at once: everything stands where it stood before */

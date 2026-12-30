@@ -266,6 +266,7 @@ body[data-pat=hall] #view{background-image:var(--pt);background-size:max(900px,1
 .ftr .b .ic{width:18px;height:18px;flex:none}
 .ftr .b.p{margin-left:auto;order:5}
 .ftr .xt.wt .b{opacity:.45}
+.sma u{text-decoration:none}.say.far .prv{display:none}.txs h2[hidden]+p::before{content:'';float:right;width:28px;height:1.2em}
 .ftr .b.g2:not(.stop):not(.okay){background:rgb(var(--ov)/.11);color:var(--ink);box-shadow:0 3px 0 #0003}.ftr .b.g2 .ic{color:var(--teal)}
 .pgb{display:flex;align-items:center;gap:4px;padding:0 9px 0 12px;background:rgb(var(--ov)/.11);color:var(--ink);font-weight:780}.pgb[hidden]{display:none}
 .pgb .ic{width:20px;height:20px}.pgb:not(.lst) .ic{color:var(--gold);animation:pgdn 1.3s ease-in-out infinite}@keyframes pgdn{50%{transform:translateY(3px)}}
@@ -311,7 +312,7 @@ body[data-pat=hall] #view{background-image:var(--pt);background-size:max(900px,1
 .tb{gap:6px}.tb button{min-height:var(--tl);height:var(--tl);font-size:11.6px;font-weight:740;letter-spacing:-.01em;gap:3px;border-radius:14px;padding:3px 1px}.tb button .ic{width:20px;height:20px}
 .stage.tls .xtra:not(:has(.big3)){display:none}
 .stage .hd h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stage .hd h1[data-l='1']{font-size:15.6px;letter-spacing:-.02em;font-stretch:108%}.stage .hd h1[data-l='2']{font-size:13.8px;letter-spacing:-.025em;font-stretch:104%}.stage .hd .ht{min-width:0;flex:1}.stage:not(.game) .hd .ht p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.ftr.t1 .b[data-do=more]{font-size:0;gap:0;padding:0 11px}.ftr.t2 .b,.ftr.t2 .pgb{padding:0 9px}.ftr.t2 .b.p:not([data-do=gb]) .ic{display:none}.ftr.t3 .b[data-do=more]{display:none}
+.ftr.t1 .sma u{display:none}.ftr.t1 .sma:has(u){display:inline-block;text-transform:capitalize}.ftr.t1 .b[data-do=more]{font-size:0;gap:0;padding:0 11px}.ftr.t2 .b,.ftr.t2 .pgb{padding:0 9px}.ftr.t2 .b.p:not([data-do=gb]) .ic{display:none}.ftr.t3 .b[data-do=more]{display:none}
 .stage .cam .bod{height:auto!important;width:176%!important;bottom:-13%!important}.stage .cam:has(.jd:not([hidden])) .bod{bottom:0!important}
 .stage .opts{gap:6px}.stage .opts button{min-height:41px;padding:5px 13px;font-size:15.5px}
 .rt>.ctl:not(:has(.opts,.lab)){gap:6px}.rt>.ctl:not(:has(.opts,.lab)) .b{min-height:var(--tl);font-size:12.4px;border-radius:14px;padding:3px}.rt>.ctl:not(:has(.opts,.lab)) .b .ic{width:20px;height:20px}

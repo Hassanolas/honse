@@ -463,6 +463,7 @@ js/insights.js
 js/intro.js
 js/lands.js
 js/learn.js
+js/looks.js
 js/maia-worker.js
 js/match.js
 js/miku.js
@@ -554,6 +555,10 @@ voice/129.mp3
 voice/13.mp3
 voice/130.mp3
 voice/132.mp3
+voice/134.mp3
+voice/135.mp3
+voice/137.mp3
+voice/139.mp3
 voice/14.mp3
 voice/15.mp3
 voice/16.mp3
@@ -729,6 +734,8 @@ voice/R72.mp3
 voice/R73.mp3
 voice/R74.mp3
 voice/R75.mp3
+voice/R76.mp3
+voice/R77.mp3
 voice/R8.mp3
 voice/R9.mp3
 voice/bots.json
