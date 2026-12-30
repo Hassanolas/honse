@@ -27,7 +27,7 @@ export class Stage {
   }
   /** the line on top: where am I, what do I do. dots: [how many, which one now, [results]] */
   head({ ic, title, sub, dots, col }) {
-    if (ic) $('.hd .sy', this.root).innerHTML = icon(ic); if (col) $('.hd .sy', this.root).style.background = col; if (title !== undefined) $('.hd h1', this.root).textContent = title; if (sub !== undefined) $('.hd p', this.root).innerHTML = sub; const d = $('.hd .dots', this.root);
+    if (ic) $('.hd .sy', this.root).innerHTML = icon(ic); if (col) $('.hd .sy', this.root).style.background = col; if (title !== undefined) { const h = $('.hd h1', this.root); h.textContent = title; h.dataset.l = title.length > 21 ? 2 : title.length > 14 ? 1 : 0; } if (sub !== undefined) $('.hd p', this.root).innerHTML = sub; const d = $('.hd .dots', this.root);
     if (dots !== undefined) d.innerHTML = !dots ? '' : dots[0] > 15 ? `<i class="bar"><b style="width:${Math.max(4, 100 * dots[1] / dots[0])}%"></b></i>` : Array.from({ length: dots[0] }, (_, i) => `<i class="${i === dots[1] ? 'nw' : ''} ${dots[2] && dots[2][i] ? dots[2][i] : i < dots[1] && !dots[2] ? 'ok' : ''}"></i>`).join('');
   }
   say(o) { return this.ro.say(o); }

@@ -14,6 +14,7 @@ import { ref } from './talk.js';
 import { rewind } from './flavor.js';
 import { quip, beat } from './miku.js';
 import { roadDone } from './road.js';
+import { habit, big } from './guide.js';
 import { pieces, words } from './say.js';
 import { SKILLS } from './insights.js';
 import { pic } from './cast.js';
@@ -62,7 +63,7 @@ export function learn(host, o, nav) {
   if (o.at && chap(o.at)) return part(host, o, nav); let on = true; const W0 = waits('les op');
   const draw = () => {
     const f = YOU && YOU.ins ? YOU.ins.focus : [], nx = nextLesson(f), w = weakPart(), mine_ = nx && f.some(k => SKILLS[k].lesson === nx.id);
-    host.innerHTML = `<div class="page"><header class="pt"><span class="sy" style="background:#5fb7e8">${icon('graduation-cap')}</span><div><h1>Learn</h1><p class="sub">Short lessons with Miku, a few minutes each.</p></div></header>${nx ? `<button class="contb" data-do="les" data-x="${nx.id}" style="--c:${nx.ch.col}"><span class="sy">${icon(CHI[nx.ch.id])}</span><span><b>Next: ${nx.t}</b><small>${mine_ ? 'Your own games say you need this one the most' : nx.s}</small></span><i class="b">${icon('play')}Go</i></button>` : ''}
+    host.innerHTML = `<div class="page"><header class="pt"><span class="sy" style="background:#5fb7e8">${icon('graduation-cap')}</span><div><h1>Learn</h1><p class="sub">Short lessons with Miku, a few minutes each.</p></div></header>${nx ? big({ k: 'Your next lesson', ki: 'graduation-cap', ic: CHI[nx.ch.id], col: nx.ch.col, t: nx.t, s: (mine_ && habit(f.find(k => SKILLS[k].lesson === nx.id))) || nx.s, min: 4 }, 'les', nx.id) : ''}
       ${waitRow(W0)}<section class="sec"><h2>The three parts of a game</h2><nav class="doors parts" aria-label="Parts of a game">${Object.entries(PART).map(([id, [t, s, i, c, who, ph]], k) => `<button class="door" style="--c:${c}" data-do="at" data-x="${id}">${icon(i)}<h2>${t}</h2><p>${s}</p>${w.top === ph ? `<span class="wk">${icon('triangle-alert')}Most of your mistakes</span>` : ''}<img src="img/bots/${who}.webp" alt=""></button>`).join('')}</nav></section>
       <section class="sec"><h2>Good for the whole game</h2><nav class="doors five" aria-label="More lessons">${['safety', 'tactics', 'mates', 'basics', 'practical'].map(id => { const c = chap(id); return `<button class="door" style="--c:${c.col}" data-do="at" data-x="${id}">${icon(CHI[id])}<h2>${c.name}</h2>${bar(c)}<img src="img/bots/${FACE[id]}.webp" alt=""></button>`; }).join('')}</nav></section></div>`;
   };
