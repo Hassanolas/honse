@@ -331,3 +331,11 @@ body[data-pat=hall] #view{background-image:var(--pt);background-size:max(900px,1
 /* how she helps: both questions on one screen */
 .hlp .tlv{gap:7px}.hlp .tlv button{padding:9px 13px;border-radius:15px}.hlp .tlv b{font-size:16px}.hlp .tlv small{font-size:13.4px;line-height:1.25}.hlp .h{font-size:24px;margin-bottom:2px}.hlp .h3{margin:12px 0 7px;font-size:15.5px;opacity:.85}.hlp [data-ok]{margin-top:14px;position:sticky;bottom:calc(10px + var(--sb));z-index:2}.hlp .note{margin-top:9px;font-size:13px}
 @media(max-width:860px){.hlp .in{padding-top:17px;padding-bottom:calc(14px + var(--sb))}.hlp .tlv button{padding:7px 12px;gap:12px}.hlp .tlv .ic{width:22px;height:22px}.hlp .h3{margin:9px 0 6px}}
+
+/* looking back at earlier turns */
+.lbk{display:inline-flex;gap:6px;margin-left:auto;flex:none}.strip .clk{margin-left:8px}.lbk+.clk{margin-left:8px}.lbk button{width:40px;height:30px;border-radius:10px;background:rgb(var(--ov)/.1);display:grid;place-items:center;color:var(--ink);position:relative}.lbk button::after{content:"";position:absolute;inset:-5px -3px}.lbk button:disabled{opacity:.35}.lbk .ic{width:20px;height:20px}
+.stage.past .bd{outline:3px solid var(--teal);outline-offset:0;border-radius:6px}
+@media(max-width:860px){.lbk button{width:38px;height:25px;border-radius:9px}.lbk .ic{width:18px;height:18px}}
+
+.ask .lbk{display:none}
+@media(max-width:860px) and (max-height:789px){.game:not(:has(.strip.bot .clk)) .ask .lbk{display:inline-flex;gap:4px;margin:0}.game:not(:has(.strip.bot .clk)) .ask:has(.lbk){grid-template-columns:auto minmax(0,1fr) auto}.ask .lbk button{width:34px;height:42px;border-radius:12px}}

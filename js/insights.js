@@ -39,7 +39,7 @@ export function insights(games, extra = null) {
     o[won ? 'win' : lost ? 'loss' : 'draw']++;
     if (lost) o.how[g.res] = (o.how[g.res] || 0) + 1;
     if (g.acc && g.acc[g.me] != null) o.acc.push(g.acc[g.me]);
-    const mine = g.steps.map((s, i) => ({ ...s, i })).filter(s => s.turn === g.me);
+    const mine = [...g.steps.map((s, i) => ({ ...s, i })).filter(s => s.turn === g.me), ...(g.und || []).map(s => ({ ...s, und: 1 }))];
     let castle = null;
     for (const s of mine) {
       o.counts[s.c] = (o.counts[s.c] || 0) + 1; o.phaseMoves[s.phase]++;
@@ -49,7 +49,7 @@ export function insights(games, extra = null) {
       o.phase[s.phase] += s.loss;
       const k = s.why.skill && SKILLS[s.why.skill] ? s.why.skill : 'plans', e = o.skills[k] = o.skills[k] || { n: 0, w: 0, ex: [] };
       e.n++; e.w += W[s.c] * (s.phase === 'endgame' && s.wb < .08 ? .3 : 1) * fresh;
-      e.ex.push({ g: gi, i: s.i, san: s.san, c: s.c, head: s.why.head, text: s.why.text, best: s.bestSan, loss: s.loss, drop: s.drop });
+      if (!s.und) e.ex.push({ g: gi, i: s.i, san: s.san, c: s.c, head: s.why.head, text: s.why.text, best: s.bestSan, loss: s.loss, drop: s.drop });
       if (['hangMoved', 'leftGuard', 'openLine', 'hang', 'ignored'].includes(s.why.k)) { const m = s.why.head.match(/\b(queen|rook|bishop|knight|pawn)\b/); if (m) o.hung[m[1]] = (o.hung[m[1]] || 0) + 1; }
     }
     if (castle) { o.castled++; o.castleAt.push(castle); }

@@ -21,11 +21,13 @@ const dull = (s, k) => (!s.bestSay || /^(Calm move|Useful square|Check$|Better s
 export function mine(skill, n = 2, phase = null, tag = '') {
   const G = [...((YOU && YOU.games) || []), ...state.games.slice(-25).map(g => getGame(g.id)).filter(Boolean)], o = [];
   G.forEach((g, gi) => { let p = new Pos(g.fen || undefined); g.steps.forEach((s, i) => { if (s.turn === g.me && ['blunder', 'miss', 'mistake'].includes(s.c) && s.bestUci && s.pv && s.pv.length && (s.loss > .1 || (s.drop || 0) > 2.3) && (tag ? about(s, tag) : !skill || (s.why && s.why.skill === skill)) && (!phase || s.phase === phase)) o.push({ id: `${g.date || g.at}-${i}`, fen: p.fen(), g, i, s, mine: true, prev: i ? g.steps[i - 1].uci : null, w: s.loss * (1 + gi / G.length) }); p = p.go(s.uci) || p; }); });
+  (state.oops || []).forEach(x => { const s = x.s; if ((tag ? about(s, tag) : !skill || (s.why && s.why.skill === skill)) && (!phase || s.phase === phase)) o.push({ id: `u${x.at}`, fen: s.fen, g: { at: x.at, bot: x.bot, me: x.me, fen: s.fen, steps: [], res: '' }, i: 0, s, mine: true, prev: s.prev, w: (s.loss || .1) * 1.6 }); });
   const done = state.mineDone || {}; return o.sort((a, b) => (done[a.id] || 0) - (done[b.id] || 0) || dull(a.s, skill) - dull(b.s, skill) || b.w - a.w).slice(0, n * 3).sort(() => Math.random() - .5).slice(0, n);
 }
 /** all such moments of one game, the worst first. the ones nobody can explain well come last */
 export function moments(g) {
   const o = []; let p = new Pos(g.fen || undefined); g.steps.forEach((s, i) => { if (s.turn === g.me && ['blunder', 'miss', 'mistake'].includes(s.c) && s.bestUci && s.pv && s.pv.length && (s.loss > .07 || (s.drop || 0) > 1.8)) o.push({ id: `${g.date || g.at}-${i}`, fen: p.fen(), g, i, s, mine: true, prev: i ? g.steps[i - 1].uci : null, w: s.loss }); p = p.go(s.uci) || p; });
+  (g.und || []).forEach((s, k) => o.push({ id: `${g.date || g.at}-u${k}`, fen: s.fen, g, i: s.i, s, mine: true, prev: s.prev, w: s.loss || .1 }));
   return o.sort((a, b) => dull(a.s, a.s.why && a.s.why.skill) - dull(b.s, b.s.why && b.s.why.skill) || b.w - a.w);
 }
 /** which game was that? in words */
