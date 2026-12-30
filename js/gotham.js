@@ -26,7 +26,7 @@ const shot = id => `src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" referrerpol
 /** a small one that pops up next to an explanation: his real video about exactly this. seldom, and never the same twice in a game */
 export function popUp(G, n) {
   if (state.set.gvid === 0 || !n.why || !['mistake', 'miss', 'blunder'].includes(n.c)) return ''; const id = videoFor(n.why.skill), S = (G.gv = G.gv || []); if (!id || S.includes(id) || S.length >= 3 || (G.gvAt && G.nodes.length - G.gvAt < 8)) return ''; S.push(id); G.gvAt = G.nodes.length; const v = VID[id];
-  return `<a class="gvp" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><img ${shot(id)} alt=""><span><b>GothamChess has a video on this</b><small>${esc(v[0])}, ${v[1]} min</small></span>${icon('external-link')}</a>`;
+  return `<a class="gvp" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><img ${shot(id)} alt=""><span><b>GothamChess has a video on this</b><small>${esc(v[0])}, ${v[1]} min</small><em>GothamChess</em></span>${icon('external-link')}</a>`;
 }
 export const videoCard = (id, cls = '') => { const v = VID[id]; return v ? `<a class="yt ${cls}" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="th1"><img ${shot(id)} alt="" loading="lazy"><i>${icon('play')}</i><em>${v[1]} min</em></span><b>${esc(v[2])}</b><small>${esc(v[0])}</small></a>` : ''; };
 /** his reaction videos, another one every day */

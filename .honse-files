@@ -368,6 +368,13 @@ img/set/bug-gold.webp
 img/set/bug-ink.webp
 img/set/bug-mask.webp
 img/set/bug-pix.png
+img/set/gho-2d.webp
+img/set/gho-3d.webp
+img/set/gho-glass.webp
+img/set/gho-gold.webp
+img/set/gho-ink.webp
+img/set/gho-mask.webp
+img/set/gho-pix.png
 img/set/gry-2d.webp
 img/set/gry-3d.webp
 img/set/gry-glass.webp
@@ -389,6 +396,13 @@ img/set/pir-gold.webp
 img/set/pir-ink.webp
 img/set/pir-mask.webp
 img/set/pir-pix.png
+img/set/swe-2d.webp
+img/set/swe-3d.webp
+img/set/swe-glass.webp
+img/set/swe-gold.webp
+img/set/swe-ink.webp
+img/set/swe-mask.webp
+img/set/swe-pix.png
 img/set/toy-2d.webp
 img/set/toy-3d.webp
 img/set/toy-glass.webp
@@ -414,6 +428,7 @@ js/after.js
 js/album.js
 js/app.js
 js/ask.js
+js/awards.js
 js/base.js
 js/basement.js
 js/basepics.js
@@ -460,6 +475,7 @@ js/openings.js
 js/pass.js
 js/path.js
 js/play.js
+js/poster.js
 js/puzzle.js
 js/puzzles.js
 js/pzdata.js
@@ -478,11 +494,13 @@ js/solo.js
 js/sound.js
 js/stage.js
 js/starts.js
+js/stats.js
 js/store.js
 js/talk.js
 js/talklevel.js
 js/tower.js
 js/track.js
+js/trail.js
 js/ui.js
 js/variants.js
 js/voice.js

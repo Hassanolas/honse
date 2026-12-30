@@ -18,6 +18,7 @@ import { SITE } from './build.js';
 import { music, duck } from './music.js';
 import { landOf } from './lands.js';
 import { landNow } from './road.js';
+import { trail } from './trail.js';
 import { tower, rooms } from './tower.js';
 import { learn, lesson } from './learn.js';
 import { opening, openings } from './openings.js';
@@ -35,6 +36,7 @@ import { pass } from './pass.js';
 import { free } from './free.js';
 import { duel } from './duel.js';
 import { online, bell, show } from './online.js';
+import { awardsOn } from './awards.js';
 import { you } from './you.js';
 import { intro } from './intro.js';
 import { stage } from './cast.js';
@@ -49,24 +51,24 @@ const PAR = { online: 'fun', duel: 'fun', fun: 'home', levels: 'puzzles', album:
 /** scrolled away from the top: then the clock of the phone gets a ground of its own */
 view.addEventListener('scroll', () => document.body.classList.toggle('sc', view.scrollTop > 210), { passive: true });
 const V = { home, path, album, play: tower, game: (h, o, n) => new Game(h, o, n), learn, lesson, openings, opening, puzzles, puzzle, levels, drill, gotham, games, mistakes, me, review, settings, basement, solo, ride, fun: funPage, pass, free, duel, online }, TAB = { ride: 'fun', basement: 'fun', solo: 'fun', pass: 'fun', free: 'fun', game: 'play', lesson: 'learn', opening: 'openings', puzzle: 'puzzles', drill: 'puzzles', review: 'games' }, UP = { online: 'fun', duel: 'fun', levels: 'puzzles', openings: 'learn', mistakes: 'games', me: 'home', album: 'games' }, BACK = { opening: 'openings' }, FULL = ['pass', 'free', 'ride', 'basement', 'solo', 'game', 'lesson', 'opening', 'puzzle', 'drill', 'review'];
-let cur = null, name = '', from = '';
+let cur = null, name = '', from = ''; const way = trail(view, TAB, (v, o) => nav(v, o, true));
 export function nav(v, o = {}, quiet = false) {
-  if (!V[v]) v = 'home'; if (cur && cur.destroy) cur.destroy(); $$('.scrim,.fin').forEach(s => s.remove()); name = v; forget(view); view.innerHTML = ''; view.scrollTop = 0; document.body.classList.remove('sc'); view.className = FULL.includes(v) ? 'lock' : ''; voice.hush(); const t0 = TAB[v] || v, t = UP[t0] || t0; from = o.road ? 'path' : o.mode === 'lvl' ? 'levels' : o.mode === 'mine' ? 'mistakes' : o.mode === 'after' ? 'games' : ''; setBoard(boardFor(v, o)); document.body.dataset.par = (v === 'learn' && o.at) || (v === 'openings' && o.rep) ? v : PAR[v] || ''; document.body.dataset.view = v; music(landOf(o.road ? o.road.c : landNow()).id, FULL.includes(v) ? 'quiet' : v === 'home' || v === 'path' ? 'full' : 'menu'); $('nav .hcn img').src = pic('honse', 'cool'); $$('nav [data-go]').forEach(b => { const on = b.dataset.go === t; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); b.classList.toggle('up1', !on && PAR[t] === b.dataset.go); });
+  if (!V[v]) v = 'home'; way.leave(); if (cur && cur.destroy) cur.destroy(); $$('.scrim,.fin').forEach(s => s.remove()); name = v; forget(view); view.innerHTML = ''; view.scrollTop = 0; document.body.classList.remove('sc'); view.className = FULL.includes(v) ? 'lock' : ''; voice.hush(); const t0 = TAB[v] || v, t = UP[t0] || t0; from = o.road ? 'path' : o.mode === 'lvl' ? 'levels' : o.mode === 'mine' ? 'mistakes' : o.mode === 'after' ? 'games' : ''; setBoard(boardFor(v, o)); document.body.dataset.par = (v === 'learn' && o.at) || (v === 'openings' && o.rep) ? v : PAR[v] || ''; document.body.dataset.view = v; music(landOf(o.road ? o.road.c : landNow()).id, FULL.includes(v) ? 'quiet' : v === 'home' || v === 'path' ? 'full' : 'menu'); $('nav .hcn img').src = pic('honse', 'cool'); $$('nav [data-go]').forEach(b => { const on = b.dataset.go === t; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); b.classList.toggle('up1', !on && PAR[t] === b.dataset.go); });
   try { cur = V[v](view, o, nav) || null; } catch (e) { console.error(e); view.innerHTML = `<div class="page"><h1>Something broke</h1><p class="sub">${esc(e.message)}</p><button class="b p" onclick="location.reload()">Reload</button></div>`; }
-  if (!quiet && !TAB[v] && location.hash.slice(1) !== v) try { history.replaceState(null, '', '#' + v); } catch (e) { /* framed */ }
+  way.enter(v, o, quiet);
 }
-Stage.extra = () => quick(nav);
-view.addEventListener('leave', () => nav(from || BACK[name] || TAB[name] || 'home'));
+Stage.extra = () => quick(nav); awardsOn();
+view.addEventListener('leave', () => { const v = from || BACK[name] || TAB[name] || 'home'; nav(v, way.before(v)); });
 export function apply() {
   migrate(); dress(); const s = state.set; setPieces(s.pieces, s.psty, s.pcol); setSound(s.sound, s.blips, s.vsnd ?? 1, !s.pack || s.pack === 'auto' ? packOf() : s.pack); setFx(s.fx);
 }
 // somebody else may be the coach: her name goes away with her
 new MutationObserver(l => { if (!state.set.co) return; for (const m of l) for (const n of m.addedNodes) if (n.nodeType === 1) rename(n); else if (n.nodeType === 3 && n.parentElement && n.nodeValue.includes('Miku')) rename(n.parentElement); }).observe(document.body, { childList: true, subtree: true });
-voice.onTalk(duck); apply(); you(); preload(); if (SITE) import('./site.js'); window.rookie = { nav, state, get view() { return cur; } }; // handy for testing
+voice.onTalk(duck); apply(); you(); preload(); if (SITE) import('./site.js'); window.rookie = { nav, state, get view() { return cur; }, get way() { return way.list; } }; // handy for testing
 // phones only count a finished tap
 const up = () => { wake(); voice.wake(); }; for (const e of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(e, up, { capture: true, passive: true });
 voice.load();
-addEventListener('hashchange', () => { const h = location.hash.slice(1); if (/^duel=/.test(h)) return nav('duel', { code: h.slice(5) }); if (/^room=/.test(h) && user()) return nav('online', { room: h.slice(5) }); if (V[h] && !TAB[h] && h !== name) nav(h, {}, true); });
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (history.state && history.state.i !== undefined) return; if (/^duel=/.test(h)) return nav('duel', { code: h.slice(5) }); if (/^room=/.test(h) && user()) return nav('online', { room: h.slice(5) }); if (V[h] && !TAB[h] && h !== name) nav(h, {}, true); });
 
 // keep the place when a new version of the page arrives
 /** a link from a friend: the duel in it opens by itself */

@@ -6,7 +6,7 @@ import { burst, ring, shake, mid, fxOn } from './fx.js';
 import { CLASS } from './coach.js';
 import { SETS, single, styleOf, cut } from './sets.js';
 import { state } from './store.js';
-import { walk, land, gone, gait } from './setfx.js';
+import { walk, land, gone, gait, spin } from './setfx.js';
 
 let SET = 'p3', STY = '3d', INK = {}, job = 0;
 const fresh = () => { $$('.pc').forEach(p => { p.style.backgroundImage = pieceUrl(p.dataset.p); }); $$('img[data-pc]').forEach(i => { const u = src(i.dataset.pc); if (i.getAttribute('src') !== u) i.src = u; }); };
@@ -37,7 +37,7 @@ export class Board {
 
   /** show a position. o.move: the move that led here (animated), o.quiet: no sound */
   set(pos, o = {}) {
-    const m = o.move, old = this.pos; this.root.classList.toggle('slow', !!o.slow); this.pos = pos; this.sel = -1; this.last = m ? [m.from, m.to] : o.last || null; this.badge = null; this.arrows = o.arrows || []; this.lit = o.lit || []; this.extra = {}; this.user = []; this.promoOff();
+    const m = o.move, old = this.pos; this.root.classList.toggle('slow', !!o.slow); this.pos = pos; if (!(this.early && m && this.sel >= 0 && m.to !== this.sel)) this.sel = -1; this.last = m ? [m.from, m.to] : o.last || null; this.badge = null; this.arrows = o.arrows || []; this.lit = o.lit || []; this.extra = {}; this.user = []; this.promoOff();
     const anim = o.anim !== false && !calm(), next = new Map();
     if (m && old && this.els.has(m.from)) {
       const p = this.els.get(m.from), foe = m.enp ? m.to + (m.piece === 'P' ? -8 : 8) : m.to;
@@ -49,7 +49,7 @@ export class Board {
     // match what is there with what should be there
     const want = new Map(); pos.b.forEach((c, s) => c && want.set(s, c)); const spare = [];
     for (const [s, p] of this.els) if (want.get(s) === p.dataset.p) { next.set(s, p); want.delete(s); } else spare.push([s, p]);
-    for (const [s, c] of want) { let bi = -1, bd = 99; spare.forEach(([a, p], i) => { if (p && p.dataset.p === c && dist(a, s) < bd) { bd = dist(a, s); bi = i; } }); if (bi >= 0) { next.set(s, spare[bi][1]); spare[bi][1] = null; } else { const p = this.make(c, s); if (anim && old) p.classList.add('pop'); next.set(s, p); } }
+    for (const [s, c] of want) { let bi = -1, bd = 99; spare.forEach(([a, p], i) => { if (p && p.dataset.p === c && dist(a, s) < bd) { bd = dist(a, s); bi = i; } }); if (bi >= 0) { next.set(s, spare[bi][1]); spare[bi][1] = null; } else { const p = this.make(c, s); if (anim && old) spin(p, [{ opacity: 0, scale: .5 }, { opacity: 1, scale: 1 }], { duration: 220 }); next.set(s, p); } }
     for (const [, p] of spare) if (p) { p.classList.add('gone'); setTimeout(() => p.remove(), 160); }
     this.els = next;
     for (const p of next.values()) if (p.classList.contains('fallen')) { p.classList.remove('fallen'); p.getAnimations().forEach(x => x.cancel()); }
@@ -76,7 +76,8 @@ export class Board {
     for (const l of this.lit) { const [s, c] = Array.isArray(l) ? l : [l, 'orange']; put(s, 'lit', `--c:${COL[c] || c}`); }
     if (this.badge) { const c = CLASS[this.badge.c]; put(this.badge.sq, 'tint', `--c:${c.col}`); }
     if (this.pos && this.pos.inCheck() && !this.quietCheck) put(this.pos.king(this.pos.turn), 'chk');
-    if (this.sel >= 0) { put(this.sel, 'sel'); if (this.o.dots !== false && state.set.dots !== 0) for (const m of this.pos.moves(this.sel)) if (!m.promo || m.promo === 'q') put(m.to, m.cap ? 'cap' : 'dot'); }
+    if (this.plan) for (const s of this.plan) put(s, 'plan');
+    if (this.sel >= 0) { put(this.sel, 'sel'); if (this.early) { for (const t of this.pos.dream(this.sel)) if (state.set.dots !== 0) put(t, 'dot'); } else if (this.o.dots !== false && state.set.dots !== 0) for (const m of this.pos.moves(this.sel)) if (!m.promo || m.promo === 'q') put(m.to, m.cap ? 'cap' : 'dot'); }
     this.user.forEach(u => { if (u.length === 1) put(u[0], 'lit', '--c:#f0453a'); }); if (this.cur >= 0) put(this.cur, 'cur');
     this.mk.innerHTML = h; this.draw();
     const b = this.badge; this.tops.innerHTML = b ? (() => { const [a, c] = this.xy(b.sq), k = CLASS[b.c]; return `<span class="bdg${a === 7 ? ' in' : ''}${c === 0 ? ' dn' : ''}" style="left:${(a + 1) * 12.5}%;top:${c * 12.5}%;background:${k.col}">${k.mark}</span>`; })() : '';
@@ -94,7 +95,7 @@ export class Board {
   /** little stars to collect */
   stars(l) { $$('.str', this.tops).forEach(x => x.remove()); for (const s of l) { const [a, b] = this.xy(s); this.tops.append(el(`<i class="str" style="left:${a * 12.5}%;top:${b * 12.5}%">${icon('star')}</i>`)); } }
   /** light up pieces for a moment: somebody is talking about them */
-  ping(sqs) { for (const x of sqs) { const s = typeof x === 'string' ? sq(x) : x, p = this.els.get(s); if (!p) continue; const [a, b] = this.xy(s), i = el(`<i class="png" style="left:${a * 12.5}%;top:${b * 12.5}%"></i>`); this.tops.append(i); setTimeout(() => i.remove(), 1500); if (!calm()) p.animate([{ scale: 1 }, { scale: 1.2 }, { scale: 1 }, { scale: 1.1 }, { scale: 1 }], { duration: 700, easing: 'ease-out' }); } }
+  ping(sqs) { for (const x of sqs) { const s = typeof x === 'string' ? sq(x) : x, p = this.els.get(s); if (!p) continue; const [a, b] = this.xy(s), i = el(`<i class="png" style="left:${a * 12.5}%;top:${b * 12.5}%"></i>`); this.tops.append(i); setTimeout(() => i.remove(), 1500); if (!calm()) spin(p, [{ scale: 1 }, { scale: 1.2 }, { scale: 1 }, { scale: 1.1 }, { scale: 1 }], { duration: 700, easing: 'ease-out' }); } }
   clear() { this.arrows = []; this.lit = []; this.extra = {}; this.user = []; this.badge = null; this.paint(); }
   /** pop a judgement badge on a square, with the right amount of drama */
   judge(s, c, { big = true } = {}) {
@@ -106,22 +107,29 @@ export class Board {
   stamp(t, c) { if (!fxOn()) return; const s = el(`<div class="stamp ${c}">${t}</div>`); this.root.append(s); setTimeout(() => s.remove(), 1300); }
 
   // ---- input
-  can(s) { const p = this.pos && this.pos.b[s]; return p && this.free && (this.free === 'both' || this.free === colorOf(p)) && colorOf(p) === this.pos.turn && this.pos.moves(s).length > 0; }
-  enable(c) { this.free = c; this.root.classList.toggle('on', !!c); if (!c) { this.sel = -1; this.paint(); } }
+  /** while the other side thinks: c may already say what they play next. it happens the moment it is legal */
+  ahead(c) { this.pre = c; if (!c && this.plan) { this.plan = null; this.paint(); } }
+  get early() { return !this.free && !!this.pre; }
+  /** the planned move, if it can be played now. forgets it either way */
+  planned() { const p = this.plan; this.plan = null; this.pre = null; if (!p) return null; const m = this.pos.moves(p[0]).find(z => z.to === p[1] && (!z.promo || z.promo === 'q')); this.paint(); if (!m) snd('select'); return m || null; }
+  goes(a, b) { return this.early ? (this.pos.dream(a).includes(b) ? [{ from: a, to: b, early: true }] : []) : this.pos.moves(a).filter(m => m.to === b); }
+  can(s) { const p = this.pos && this.pos.b[s]; if (this.early) return !!p && colorOf(p) === this.pre; return p && this.free && (this.free === 'both' || this.free === colorOf(p)) && colorOf(p) === this.pos.turn && this.pos.moves(s).length > 0; }
+  enable(c) { this.free = c; this.root.classList.toggle('on', !!c); if (!c) { this.sel = -1; this.paint(); } else if (this.sel >= 0) this.paint(); }
   down(e) {
     this.root.classList.remove('kb');
     if (e.button === 2) return this.sketch(e); if (e.button) return; const s = this.at(e); if (s < 0) return; if (this.user.length) { this.user = []; this.paint(); }
-    if (this.o.onTap && this.o.onTap(s) === true) return;
+    if (this.o.onTap && this.o.onTap(s) === true) return; if (this.early && this.plan) { this.plan = null; this.paint(); }
     if (this.want) { const w = this.want; $$('.sure', this.root).forEach(x => x.remove()); this.lit = []; if (s === w.to) return this.choose([w], true); this.want = null; const p = this.els.get(w.from); if (p) this.put(p, w.from); this.paint(); }
-    if (this.sel >= 0 && s !== this.sel) { const m = this.pos.moves(this.sel).filter(m => m.to === s); if (m.length) { e.preventDefault(); return this.choose(m, false); } }
+    if (this.sel >= 0 && s !== this.sel) { const m = this.goes(this.sel, s); if (m.length) { e.preventDefault(); return this.choose(m, false); } }
     if (!this.can(s)) { if (this.sel >= 0) { this.sel = -1; this.paint(); } return; }
     e.preventDefault(); this.root.focus({ preventScroll: true }); const again = this.sel === s; this.sel = s; this.cur = -1; this.paint(); snd('select');
     const p = this.els.get(s), id = e.pointerId, r = this.root.getBoundingClientRect(), w = r.width / 8, touch = e.pointerType === 'touch', x0 = e.clientX, y0 = e.clientY; let moved = false;
     const mv = ev => { if (ev.pointerId !== id || state.set.grab === 'tap') return; if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return; moved = true; p.classList.add('drag'); const k = touch ? 1.7 : 1.12; p.style.transform = `translate(${ev.clientX - r.left - w / 2}px,${ev.clientY - r.top - w / 2 - (touch ? w * .75 : 0)}px) scale(${k})`; const o = this.at(ev); if (o !== this.over) { this.over = o; $('.over', this.mk)?.remove(); if (o >= 0) { const [a, b] = this.xy(o); this.mk.insertAdjacentHTML('beforeend', `<i class="over" style="transform:translate(${a * 100}%,${b * 100}%)"></i>`); } } };
-    const up = ev => { if (ev.pointerId !== id) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); p.classList.remove('drag'); this.over = -1; $('.over', this.mk)?.remove(); if (this.sel !== s) return; if (moved) { const o = ev.type === 'pointerup' ? this.at(ev) : -1, m = this.pos.moves(s).filter(z => z.to === o); if (m.length) return this.choose(m, true); this.put(p, s); if (o !== s) { this.sel = -1; this.paint(); } } else if (again) { this.sel = -1; this.paint(); } };
+    const up = ev => { if (ev.pointerId !== id) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); p.classList.remove('drag'); this.over = -1; $('.over', this.mk)?.remove(); if (this.sel !== s) return; if (moved) { const o = ev.type === 'pointerup' ? this.at(ev) : -1, m = o < 0 ? [] : this.goes(s, o); if (m.length) { if (m[0].early) this.put(p, s); return this.choose(m, true); } this.put(p, s); if (o !== s) { this.sel = -1; this.paint(); } } else if (again) { this.sel = -1; this.paint(); } };
     addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   }
   choose(list, dropped) {
+    if (list[0].early) { this.sel = -1; this.plan = [list[0].from, list[0].to]; snd('select'); this.paint(); return; }
     if (list.length > 1) { if (state.set.autoq) { const q = list.find(m => m.promo === 'q'); if (q) list = [q]; } if (list.length > 1) return this.promo(list, dropped); }
     // ask once more, for everybody who drops pieces on the wrong square
     if (state.set.sure && !this.o.nosure) { const m = list[0]; if (this.want && this.want.uci === m.uci) { this.want = null; } else { this.want = m; const p = this.els.get(m.from); if (p) this.put(p, m.to); this.sel = -1; this.lit = [[m.from, 'teal'], [m.to, 'teal']]; this.paint(); this.sure(m, dropped); return; } }

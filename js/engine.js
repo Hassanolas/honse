@@ -47,13 +47,14 @@ export class Engine {
     const r = { fen, depth: o.depth ?? 12, time: o.time, multipv: o.multipv ?? 1, only: o.only, prio: o.prio ?? 0, tag: o.tag, skill: o.skill, onInfo: o.onInfo, lines: [], n: this.n = (this.n || 0) + 1 };
     r.key = [fen, r.depth, r.time || '', r.multipv, r.only || '', r.skill ?? ''].join('|');
     const hit = this.cache.get(r.key); if (hit) return Promise.resolve(hit);
-    return new Promise(done => {
-      r.done = done; this.queue.push(r);
-      if (this.run && r.prio > this.run.prio && this.run.tag !== 'game') { // let the urgent one through, put the other back
-        const old = this.run; if (!old.dropped) { this.queue.push({ ...old, lines: [], dropped: false }); old.dropped = true; old.done = () => {}; this.send('stop'); }
-      }
-      this._next();
-    });
+    // somebody already asked exactly this: wait for the same answer, and let it hurry when this one is more urgent
+    const same = [this.run, ...this.queue].find(x => x && !x.dropped && x.key === r.key && !r.onInfo); if (same) return new Promise(ok => { const d = same.done; same.done = x => { d(x); ok(x); }; if (r.prio > same.prio) { same.prio = r.prio; same.tag = r.tag; if (same !== this.run) this._push(same); } });
+    return new Promise(done => { r.done = done; this.queue.push(r); this._push(r); this._next(); });
+  }
+  /** let an urgent one through, put the one that is running back */
+  _push(r) {
+    const old = this.run; if (!old || old.dropped || r.prio <= old.prio || old.tag === 'game') return;
+    this.queue.push({ ...old, lines: [], dropped: false }); old.dropped = true; old.done = () => {}; this.send('stop');
   }
   drop(tag) {
     this.queue = this.queue.filter(r => { if (r.tag === tag) { r.done(null); return false; } return true; });

@@ -10,6 +10,7 @@ import { confetti, shake, fxOn } from './fx.js';
 import { victim } from './flavor.js';
 import { videoCard, funny } from './gotham.js';
 import { state } from './store.js';
+import { sharePic } from './poster.js';
 
 const n1 = (n, w) => (n === 1 ? `one ${w}` : `${n} ${w}s`), hero = m => (stage() ? `img/hero/${m === 'hype' ? 'hype' : 'cool'}${stage()}.webp` : `img/hero/${m === 'hype' ? 'hype' : 'cool'}.webp`);
 /** "3 blunders and 2 mistakes" */
@@ -21,8 +22,14 @@ export function ending(d) {
   const list = [...(d.top ? [{ ...d.top, t: 'Your best moment' }] : []), ...d.worst.map((x, i) => ({ ...x, t: i ? 'And this one' : d.won ? 'What hurt the most' : 'What hurt the most' }))], video = d.vid ? ['GothamChess explains exactly this', videoCard(d.vid)] : (d.cnt.blunder || 0) > 1 ? ['You are not alone. GothamChess watches games like this all the time', videoCard(funny())] : null;
   const foot = `<footer class="fbt">${d.btn.slice(0, 2).map(([k, i, t], n) => `<button class="b${n ? '' : ' p'} big" data-do="${k}">${icon(i)}${esc(t)}</button>`).join('')}${d.btn.length > 2 ? `<div class="fmo">${d.btn.slice(2).map(([k, i, t]) => `<button data-do="${k}">${icon(i)}${esc(t)}</button>`).join('')}</div>` : ''}</footer>`;
   const R = el(d.won ? win(d, list, video, order, more, foot) : paper(d, list, video, foot)), back = document.activeElement; document.body.append(R); R.focus({ preventScroll: true }); requestAnimationFrame(() => R.classList.add('on'));
-  const close = () => { document.removeEventListener('keydown', key, true); R.classList.remove('on'); setTimeout(() => R.remove(), 260); if (back && back.focus) back.focus({ preventScroll: true }); }, key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }; document.addEventListener('keydown', key, true);
-  R.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return; if (b.dataset.do === 'x') return close(); if (d.go[b.dataset.do]) { close(); d.go[b.dataset.do](); } }); if (d.won) party(R, d); else land(R); return { root: R, close };
+  const close = () => { document.removeEventListener('keydown', key, true); R.classList.remove('on'); setTimeout(() => R.remove(), 260); if (back && back.focus) back.focus({ preventScroll: true }); }, key = e => { if (e.key === 'Escape' && !$('.scrim')) { e.stopPropagation(); close(); } }; document.addEventListener('keydown', key, true);
+  R.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return; if (b.dataset.do === 'x') return close(); if (b.dataset.do === 'pic') return void sharePic(asPicture(d, R)); if (d.go[b.dataset.do]) { close(); d.go[b.dataset.do](); } }); if (d.won) party(R, d); else land(R); return { root: R, close };
+}
+
+/** what the picture to send needs: the best moment of a win, or what the newspaper says */
+function asPicture(d, R) {
+  const x = d.won ? d.top || d.last : d.worst[0] || d.last, q = d.lost ? [`"Good game!" said ${d.bot.name}, and smiled for a long time.`, `"I would do it again," said ${d.bot.name}.`, `${d.bot.name} has already asked for a poster.`] : [`"We are both very tired," said ${d.bot.name}.`];
+  return { won: d.won, lost: d.lost, bot: d.bot, col: d.bot.col, me: d.me, pos: x.P.play(x.m), m: x.m, c: x.s.c, acc: d.acc, moves: d.moves, level: d.prac ? null : state.elo, day: new Date().toLocaleDateString('en-GB', { weekday: 'long' }), quote: pick(q), ...(d.won ? {} : { head: $('.np h1', R).textContent, sub: $('.np .sb', R).textContent, why: d.worst[0] && d.worst[0].s.why ? words(noArrow(d.worst[0].s.why.text)) : d.lost ? 'It was close until the end. Then it was not.' : 'Both sides shook hands and went home.', cap: ($('.np .cl small', R) || {}).textContent || '' }) };
 }
 
 // ---------- the win

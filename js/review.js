@@ -44,7 +44,7 @@ export async function explainMove(P, m, before, after, { me, last = null, engine
   return out;
 }
 
-const STRONG = ['inaccuracy', 'mistake', 'miss', 'blunder', 'brilliant', 'great'];
+export const STRONG = ['inaccuracy', 'mistake', 'miss', 'blunder', 'brilliant', 'great'];
 /**
  * a verdict. anything strong gets a second and much deeper look first, and only that one counts. {j, before, after}
  * measured on 1,032 moves against a depth 17 analysis: false alarms went from 22 to 2. praise needs no second look, it was only wrong in positions that were won or lost anyway

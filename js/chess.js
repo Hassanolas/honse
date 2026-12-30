@@ -132,6 +132,15 @@ export class Pos {
     return out;
   }
 
+  /** where a piece could go if nothing stood in its way: for planning a move while the other side still thinks */
+  dream(i) {
+    const p = this.b[i]; if (!p) return []; const t = typeOf(p), w = colorOf(p) === 'w', f = file(i), r = rank(i), o = [], put = (x, y) => { if (x >= 0 && x < 8 && y >= 0 && y < 8 && (x !== f || y !== r)) o.push(y * 8 + x); };
+    if (t === 'p') { const u = w ? 1 : -1; put(f, r + u); if (r === (w ? 1 : 6)) put(f, r + 2 * u); put(f - 1, r + u); put(f + 1, r + u); return o; }
+    if (t === 'n') { for (const [a, b] of [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]]) put(f + a, r + b); return o; }
+    if (t === 'k') { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) put(f + a, r + b); if (this.castle.includes(w ? 'K' : 'k')) put(6, r); if (this.castle.includes(w ? 'Q' : 'q')) put(2, r); return o; }
+    for (let k = 1; k < 8; k++) { if (t !== 'b') { put(f + k, r); put(f - k, r); put(f, r + k); put(f, r - k); } if (t !== 'r') { put(f + k, r + k); put(f - k, r + k); put(f + k, r - k); put(f - k, r - k); } } return o;
+  }
+
   /** position after a move object from moves() */
   play(m) {
     const n = this.clone(), B = n.b, us = this.turn, w = us === 'w';
