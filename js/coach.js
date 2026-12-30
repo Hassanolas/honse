@@ -418,7 +418,14 @@ export const CLASS = {
   brilliant: { name: 'Brilliant', mark: '!!', col: '#1fbfb0' }, great: { name: 'Great', mark: '!', col: '#4f8fd6' }, best: { name: 'Best', mark: '★', col: '#7fb74b' },
   excellent: { name: 'Excellent', mark: '✓', col: '#7fb74b' }, good: { name: 'Good', mark: '✓', col: '#77a37c' }, book: { name: 'Book', mark: 'B', col: '#b08a63' }, forced: { name: 'Forced', mark: '→', col: '#8fa5a7' },
   inaccuracy: { name: 'Inaccuracy', mark: '?!', col: '#f2b632' }, mistake: { name: 'Mistake', mark: '?', col: '#f28c38' }, miss: { name: 'Miss', mark: '×', col: '#ee6b55' }, blunder: { name: 'Blunder', mark: '??', col: '#e5342b' },
+  /* only where one certain move is wanted: puzzles, lessons, openings */ decent: { name: 'Decent', mark: '~', col: '#5f9fb4' }, other: { name: 'Another move', mark: '~', col: '#7d97a3' },
 };
+/** the label of a move in a puzzle that is not the one she is looking for. it counts what the move itself does, not the big chance it leaves out: a decent move
+ *  is called decent, and only a move that really gives something away is a mistake or a blunder. real: the coach can prove what is wrong with it. A: winning chance after it */
+export function fair(p, m, after, me, { real = false, A = .5 } = {}) {
+  if (!real) return A >= .4 ? 'decent' : 'inaccuracy'; const l = after && after[0], q = p.play(m); if (l && l.mate > 0) return 'blunder';
+  return swing(p, l ? settle(q, l.pv).end : q, me).net <= -2.5 ? 'blunder' : 'mistake';
+}
 
 /** Did this move give up material on purpose? returns the piece type offered, or null */
 export function sacrifice(P, m) {

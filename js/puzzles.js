@@ -2,7 +2,7 @@
 import { $, $$, esc, icon, clicks, wait, pick, toast, clamp } from './ui.js';
 import { Pos, other, typeOf, NAME } from './chess.js';
 import { Stage, Explorer, BAD } from './stage.js';
-import { facts, sayFacts, caption, walk, piece, judge, did, sacrifice } from './coach.js';
+import { facts, sayFacts, caption, walk, piece, judge, did, sacrifice, fair } from './coach.js';
 import { explainMove, surely } from './review.js';
 import { engine } from './brain.js';
 import { win } from './engine.js';
@@ -121,9 +121,9 @@ class Puzzle {
   /** a wrong move: she explains it, shows it when you want, and you try again */
   async miss(m, how, p, q, A, same) {
     this.wrong++; this.streak = 0; if (this.dots[this.k - 1] === undefined) this.dots[this.k - 1] = 'no'; if (this.wrong === 1) this.score(false);
-    if (this.rush) { this.b.set(q, { move: m, dropped: how && how.dropped }); this.b.judge(m.to, 'mistake', { big: true }); this.lives--; this.ui(); if (this.lives <= 0) { await wait(700); return this.finish(); } await wait(800); if (same()) this.next(); return; }
+    if (this.rush) { this.b.set(q, { move: m, dropped: how && how.dropped }); this.b.judge(m.to, 'miss', { big: true }); this.lives--; this.ui(); if (this.lives <= 0) { await wait(700); return this.finish(); } await wait(800); if (same()) this.next(); return; }
     const over = !q.moves().length, B = over ? { lines: [] } : await engine().look(q.fen(), { depth: 12, multipv: 2, prio: 6, tag: 'pz' }); if (!same()) return; const v = A && B ? await surely(p, m, A.lines, B.lines, { last: this.last }, engine(), { prio: 6, tag: 'pz' }) : null; if (!same()) return; if (v) { A = { ...A, lines: v.before }; B.lines = v.after; } const j = v ? v.j : { c: 'mistake' }, x = v ? await explainMove(p, m, A.lines, B.lines, { me: this.me, last: this.last, engine: engine(), judged: { ...j, c: BAD.includes(j.c) ? j.c : 'inaccuracy' }, prio: 6, tag: 'pz' }) : null; if (!same()) return;
-    const w = x && x.why, real = w && !/^(miss|better|worse|early|king|weak)/.test(w.k), c = BAD.includes(j.c) && j.c !== 'inaccuracy' ? j.c : 'mistake', pr = real ? proof(p, m, w, { best: A.lines[0].pv, reply: B.lines[0] ? B.lines[0].pv : [] }) : null; this.b.judge(m.to, c, { big: true }); if (real && w.ar) this.b.marks({ arrows: w.ar });
+    const w = x && x.why, real = w && !/^(miss|better|worse|early|king|weak)/.test(w.k), c = v ? fair(p, m, B.lines, this.me, { real, A: j.after }) : 'other', pr = real ? proof(p, m, w, { best: A.lines[0].pv, reply: B.lines[0] ? B.lines[0].pv : [] }) : null; this.b.judge(m.to, c, { big: true }); if (real && w.ar) this.b.marks({ arrows: w.ar });
     if (this.o.mode === 'check') { this.done = true; (this.res = this.res || {})[this.z.want] = 0; this.task = 'Not this time'; this.ui(); const s = p.find(this.line[this.i]); this.b.marks({ arrows: [...(real && w.ar ? w.ar : []), [s.from, s.to, 'green']] }); this.proof = { pos: p, line: this.line.slice(this.i, this.i + 5), me: this.me }; this.st.say({ mood: 'neutral', head: 'Okay, noted!', text: 'The green arrow is the move I was looking for. No problem, now I know what to teach you.', loud: true }); return this.doneBtns(true); }
     this.bad = { m, q }; this.task = 'Not that one'; this.ui(); if (pr) this.st.map.showit = () => this.st.show({ ...pr, me: this.me });
     this.st.say({ mood: real ? 'shock' : 'think', hon: 'shock', loud: true, head: real ? 'Wait, not there!' : 'Good try! There is something better.', text: real ? esc(w.text) : `${this.wrong > 1 ? 'Press Hint, and I show you which piece it is.' : 'Look at every check, and then at every capture.'}${ref('retry')}` });

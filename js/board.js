@@ -96,9 +96,9 @@ export class Board {
   /** pop a judgement badge on a square, with the right amount of drama */
   judge(s, c, { big = true } = {}) {
     this.badge = { sq: s, c }; this.paint(); const [x, y, w] = this.center(s), k = CLASS[c].col;
-    snd({ brilliant: 'brilliant', great: 'great', best: 'best', excellent: 'good', good: '', book: '', forced: '', inaccuracy: 'bad', mistake: 'mistake', miss: 'mistake', blunder: 'blunder' }[c]); if (!big) return;
+    snd({ brilliant: 'brilliant', great: 'great', best: 'best', excellent: 'good', good: '', book: '', forced: '', inaccuracy: 'bad', mistake: 'mistake', miss: 'mistake', blunder: 'blunder', decent: 'select', other: 'select' }[c]); if (!big) return;
     if (c === 'brilliant') { ring(x, y, k, w * 2.6, 9, .8); setTimeout(() => ring(x, y, '#fff', w * 1.7, 5, .6), 120); burst(x, y, [k, '#c8fff6', '#fff'], 40, { kind: 'star', v: w / 9, z: w / 6, g: .02, d: 1.2 }); if (big !== 'soft') this.stamp('Brilliant!!', c); } else if (c === 'great') { ring(x, y, k, w * 1.8, 7, .6); burst(x, y, [k, '#fff'], 18, { kind: 'star', z: w / 7, g: .02 }); } else if (c === 'best') ring(x, y, k, w * 1.2, 5, .45);
-    else if (c === 'blunder') { shake(this.root, 1); ring(x, y, k, w * 2.2, 8, .55); burst(x, y, [k, '#7d1713', '#ffb3a8'], 24, { v: w / 11, z: w / 8 }); this.stamp('Blunder', c); } else if (c === 'mistake' || c === 'miss') shake(this.root, .4);
+    else if (c === 'blunder') { shake(this.root, 1); ring(x, y, k, w * 2.2, 8, .55); burst(x, y, [k, '#7d1713', '#ffb3a8'], 24, { v: w / 11, z: w / 8 }); this.stamp('Blunder', c); } else if (c === 'decent') { ring(x, y, k, w * 1.2, 5, .45); this.stamp('Decent!', c); } else if (c === 'mistake' || c === 'miss') shake(this.root, .4);
   }
   stamp(t, c) { if (!fxOn()) return; const s = el(`<div class="stamp ${c}">${t}</div>`); this.root.append(s); setTimeout(() => s.remove(), 1300); }
 

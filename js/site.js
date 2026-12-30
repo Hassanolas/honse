@@ -20,15 +20,22 @@ export async function install() {
             : ['This browser can\'t install apps. Chrome and Edge can.', ['Open <b>Chrome</b> or <b>Edge</b>.', `Go to <b>${location.host}${location.pathname.replace(/\/$/, '')}</b>`, 'Press <b>Install</b> on the Home page there.']];
   sheet(`<h2 class="h">${apple || droid ? 'Honse on your home screen' : 'Honse on this computer'}</h2><p class="sub">${line}</p><div class="steps">${L.map(x => `<div><span>${x}</span></div>`).join('')}</div>${apple || dock ? `<p class="note">${icon('info')} His own icon keeps its own progress. Already played here? Take it with you: Settings, Move my progress.</p>` : ''}`);
 }
-globalThis.honseSite = { can, install, alone };
 
-// ---------- without the internet. a new version waits until the page opens the next time
-// (sw.js does the swap itself, before the page starts.) an app that stays open for days gets it when somebody comes back after a break and nothing is going on
-try { sessionStorage.removeItem('turn'); } catch (e) { /* fine */ }
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(reg => {
-  if (!reg) return;
-  setTimeout(() => { const w = navigator.serviceWorker.controller || reg.active; if (w) w.postMessage('more'); }, 9000); let away = 0; const calm = () => !['game', 'lesson', 'puzzle', 'drill', 'opening', 'review'].includes(document.body.dataset.view) && !document.querySelector('.scrim,.intro,.fsc');
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { away = Date.now(); return; } if (away && Date.now() - away > 18e5 && reg.waiting && calm()) location.reload(); else reg.update().catch(() => {}); });
+// ---------- without the internet, and always the newest version. sw.js loads a new one quietly in the background and swaps before the page starts.
+// here: a line says that it is there, one tap takes it. and when somebody comes back to the app while nothing is going on, it comes by itself
+try { sessionStorage.removeItem('turn'); if (/[?&]now\b/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* fine */ }
+let reg = null, away = 0; const W = navigator.serviceWorker, calm = () => !['game', 'lesson', 'puzzle', 'drill', 'opening', 'review'].includes(document.body.dataset.view) && !document.querySelector('.scrim,.intro,.fsc,.scene,.evo');
+const take = () => { location.href = `${location.pathname}?now=${Date.now() % 1e6}${location.hash}`; };
+function offer() { if (!reg || !reg.waiting || !W.controller || document.querySelector('.upd')) return; const b = document.createElement('div'); b.className = 'upd'; b.setAttribute('role', 'status'); b.innerHTML = '<span>A new version is here!</span><button class="b s p">Get it</button>'; b.querySelector('button').onclick = take; document.body.append(b); }
+const wait = w => new Promise(ok => { if (!w || w.state !== 'installing') return ok(); const f = () => { if (w.state !== 'installing') { w.removeEventListener('statechange', f); ok(); } }; w.addEventListener('statechange', f); });
+/** looks for a new version. gives back 'new', 'same', 'off' (no internet) or 'busy' (the browser does not answer, that ends when the app is closed) */
+export async function look() { const late = ms => new Promise(ok => setTimeout(() => ok('busy'), ms)); if (!reg) return navigator.onLine === false ? 'off' : 'busy'; const a = await Promise.race([reg.update().then(() => '', () => 'off'), late(9000)]); if (a) return a; if (await Promise.race([wait(reg.installing), late(60000)])) return 'busy'; return reg.waiting ? 'new' : 'same'; }
+if (W) W.register('sw.js').then(r => {
+  if (!r) return; reg = r; offer(); setTimeout(() => r.update().catch(() => {}), 1200); // Safari only looks for a new version when it is told to
+  r.addEventListener('updatefound', () => wait(r.installing).then(() => setTimeout(offer, 300))); setTimeout(() => { const w = W.controller || r.active; if (w) w.postMessage('more'); }, 9000); setInterval(() => { if (!document.hidden) r.update().catch(() => {}); }, 9e5);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { away = Date.now(); return; } if (r.waiting && calm() && away && Date.now() - away > 15000) take(); else r.update().catch(() => {}); });
 }).catch(() => { /* it still works, only not offline */ });
+globalThis.honseSite = { can, install, alone, look, take };
+
 if (alone() && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 tell();
