@@ -14,7 +14,7 @@ Learn chess with Miku and Honse. You are Honse, a young white stallion, and he g
 
 - **iPhone, iPad:** open the page in Safari, tap Share, then "Add to Home Screen".
 - **Android:** open the page in Chrome and tap "Install".
-- **Windows, Mac:** open the page in Chrome or Edge and press the install button in the address bar.
+- **Windows, Mac:** open the page in Chrome or Edge and press "Install" on the Home page.
 
 It works without the internet after the first visit. Your progress stays on your device, there is no account and no tracking.
 
