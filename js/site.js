@@ -24,7 +24,7 @@ export async function install() {
 // ---------- without the internet, and always the newest version. sw.js loads a new one quietly in the background and swaps before the page starts.
 // here: a line says that it is there, one tap takes it. and when somebody comes back to the app while nothing is going on, it comes by itself
 try { sessionStorage.removeItem('turn'); if (/[?&]now\b/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* fine */ }
-let reg = null, away = 0; const W = navigator.serviceWorker, calm = () => !['game', 'lesson', 'puzzle', 'drill', 'opening', 'review'].includes(document.body.dataset.view) && !document.querySelector('.scrim,.intro,.fsc,.scene,.evo');
+let reg = null, away = 0; const W = navigator.serviceWorker, calm = () => !['game', 'lesson', 'puzzle', 'drill', 'opening', 'review', 'ride', 'basement', 'solo', 'pass', 'free', 'online', 'duel'].includes(document.body.dataset.view) && !document.querySelector('.scrim,.intro,.fsc,.scene,.evo');
 const take = () => { location.href = `${location.pathname}?now=${Date.now() % 1e6}${location.hash}`; };
 function offer() { if (!reg || !reg.waiting || !W.controller || document.querySelector('.upd')) return; const b = document.createElement('div'); b.className = 'upd'; b.setAttribute('role', 'status'); b.innerHTML = '<span>A new version is here!</span><button class="b s p">Get it</button>'; b.querySelector('button').onclick = take; document.body.append(b); }
 const wait = w => new Promise(ok => { if (!w || w.state !== 'installing') return ok(); const f = () => { if (w.state !== 'installing') { w.removeEventListener('statechange', f); ok(); } }; w.addEventListener('statechange', f); });

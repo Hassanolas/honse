@@ -1,0 +1,59 @@
+// The puzzles themselves: where they come from, the 120 levels, and the moments from the player's own games.
+import { Pos } from './chess.js';
+import { state, getGame } from './store.js';
+import { YOU } from './you.js';
+import { botById } from './bots.js';
+
+export const TH = { mateIn1: ['Checkmate in one move', 'crown'], mateIn2: ['Checkmate in two moves', 'crown'], backRankMate: ['Checkmate on the back row', 'castle'], smotheredMate: ['Smothered checkmate', 'lock'], hangingPiece: ['Free pieces', 'gem'], fork: ['Forks', 'split'], pin: ['Pins', 'target'], skewer: ['Skewers', 'arrow-right'], discoveredAttack: ['Discovered attacks', 'eye'], capturingDefender: ['Remove the guard', 'shield'], deflection: ['Lure away', 'mouse-pointer-2'], trappedPiece: ['Trap a piece', 'lock'], promotion: ['Make a queen', 'crown'], opening: ['Early tricks', 'zap'], endgame: ['Endgames', 'flag'], pawnEndgame: ['Pawn endings', 'flag'], rookEndgame: ['Rook endings', 'castle'], kingsideAttack: ['Attack the king', 'swords'], attackingF2F7: ['Weak spot next to the king', 'target'], defensiveMove: ['Defend', 'shield-check'], quietMove: ['Quiet moves', 'eye'], sacrifice: ['Sacrifices', 'flame'], enPassant: ['En passant', 'sparkles'], doubleCheck: ['Double check', 'zap'] };
+export let P = null; let load = null;
+export const puzzleData = () => load || (load = fetch('data/puzzles.json').then(r => r.json()).then(d => { P = d; return d; }));
+export const asPz = r => ({ id: r[0], fen: r[1], moves: r[2].split(' '), rating: r[3], themes: r[4].map(i => P.themes[i]) });
+const seen = () => new Set(state.puz.seen);
+/** some rows near a rating. theme: one, a list of them, or nothing */
+export function take(theme, rating, n = 1, spread = 110, not = null) { const I = (Array.isArray(theme) ? theme : theme ? [theme] : []).map(t => P.themes.indexOf(t)), s = seen(); let w = spread, l = []; while (l.length < Math.max(n, 6) && w < 900) { l = P.rows.filter(r => (!I.length || r[4].some(x => I.includes(x))) && Math.abs(r[3] - rating) <= w && !s.has(r[0]) && !(not && not.has(r[0]))); w += 90; } return l.sort(() => Math.random() - .5).slice(0, n); }
+export const row = id => P.rows.find(r => r[0] === id);
+
+/** positions from the player's own games where one move spoiled it */
+export function mine(skill, n = 2, phase = null) {
+  const G = [...((YOU && YOU.games) || []), ...state.games.slice(-25).map(g => getGame(g.id)).filter(Boolean)], o = [];
+  G.forEach((g, gi) => { let p = new Pos(g.fen || undefined); g.steps.forEach((s, i) => { if (s.turn === g.me && ['blunder', 'miss', 'mistake'].includes(s.c) && s.bestUci && s.pv && s.pv.length && (s.loss > .1 || (s.drop || 0) > 2.3) && (!skill || (s.why && s.why.skill === skill)) && (!phase || s.phase === phase)) o.push({ id: `${g.date || g.at}-${i}`, fen: p.fen(), g, i, s, mine: true, prev: i ? g.steps[i - 1].uci : null, w: s.loss * (1 + gi / G.length) }); p = p.go(s.uci) || p; }); });
+  const done = state.mineDone || {}; return o.sort((a, b) => (done[a.id] || 0) - (done[b.id] || 0) || b.w - a.w).slice(0, n * 3).sort(() => Math.random() - .5).slice(0, n);
+}
+/** which game was that? in words */
+export function whichGame(g) {
+  const t = g.date ? g.date * 1000 : g.at, days = Math.round((new Date().setHours(12, 0, 0, 0) - new Date(t).setHours(12, 0, 0, 0)) / 864e5), when = days < 1 ? 'today' : days === 1 ? 'yesterday' : new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }), b = botById(g.bot), src = b ? `game against ${b.name}` : g.bot === 'import' ? 'game' : g.bot === 'friend' ? `game against ${g.oppName || 'your friend'}` : 'chess.com game', from = ` from ${when}`;
+  return { src, when, text: `your ${src}${from}`, side: g.me === 'w' ? 'white' : 'black' };
+}
+
+// ---------- a puzzle in the smallest form, so a round can be put away and opened again, here or on another device
+export const packZ = z => (z.mine ? { m: { id: z.id, i: z.i, prev: z.prev, fen: z.fen, s: z.s, g: { id: z.g.id, date: z.g.date, at: z.g.at, bot: z.g.bot, oppName: z.g.oppName, me: z.g.me, fen: z.g.fen, steps: z.g.steps.slice(0, z.i + 1).map(s => ({ uci: s.uci, c: s.c, turn: s.turn, why: s.why ? { text: s.why.text } : undefined })) } } } : { r: z.id, want: z.want });
+export const openZ = x => { if (x.m) return { ...x.m, mine: true }; const r = row(x.r); return r ? { ...asPz(r), want: x.want } : null; };
+
+// ---------- 120 levels in twelve worlds. always the same puzzles, for everybody
+export const WORLDS = [
+  { t: 'One move and it is over', s: 'Checkmate in one move', ic: 'crown', col: '#ffc94d', th: ['mateIn1'], lo: 380, hi: 720 },
+  { t: 'Free stuff', s: 'Pieces nobody protects', ic: 'gem', col: '#8fca57', th: ['hangingPiece'], lo: 380, hi: 900 },
+  { t: 'Two at once', s: 'Forks', ic: 'split', col: '#5fb7e8', th: ['fork'], lo: 500, hi: 1050 },
+  { t: 'The back row', s: 'Checkmate where nobody looks', ic: 'castle', col: '#ff9d6b', th: ['backRankMate'], lo: 380, hi: 1050 },
+  { t: 'Stuck', s: 'Pins and skewers', ic: 'target', col: '#c08cff', th: ['pin', 'skewer'], lo: 600, hi: 1300 },
+  { t: 'The little one becomes big', s: 'Pawns that run', ic: 'sprout', col: '#7fd3a0', th: ['promotion', 'pawnEndgame', 'advancedPawn'], lo: 500, hi: 1300 },
+  { t: 'Two steps ahead', s: 'Checkmate in two moves', ic: 'footprints', col: '#ff8ac0', th: ['mateIn2'], lo: 500, hi: 1300 },
+  { t: 'Out of the way', s: 'Hidden attacks', ic: 'eye', col: '#4fd0c6', th: ['discoveredAttack', 'doubleCheck'], lo: 600, hi: 1400 },
+  { t: 'No bodyguard', s: 'Take the guard, lure it away, close the trap', ic: 'shield', col: '#e8b04a', th: ['capturingDefender', 'deflection', 'trappedPiece'], lo: 600, hi: 1500 },
+  { t: 'Calm down', s: 'Defend and stay cool', ic: 'shield-check', col: '#8fb0d8', th: ['defensiveMove', 'quietMove'], lo: 600, hi: 1600 },
+  { t: 'Hunt the king', s: 'Everybody attacks', ic: 'swords', col: '#ff6b5c', th: ['kingsideAttack', 'attackingF2F7', 'exposedKing', 'smotheredMate'], lo: 800, hi: 1600 },
+  { t: 'Give it away', s: 'Sacrifices', ic: 'flame', col: '#ff5aa5', th: ['sacrifice'], lo: 800, hi: 1600 },
+];
+export const LEVELS = WORLDS.length * 10; const PER = 5, BOSS = 6; let sets = null;
+function build() {
+  const used = new Set(); sets = WORLDS.map(w => { const I = w.th.map(t => P.themes.indexOf(t)), need = PER * 9 + BOSS, L = P.rows.filter(r => !used.has(r[0]) && r[3] >= w.lo && r[3] <= w.hi && r[4].some(x => I.includes(x))).sort((a, b) => a[3] - b[3] || (a[0] < b[0] ? -1 : 1)), o = []; for (let j = 0; j < need && L.length; j++) { const r = L[Math.floor(j * L.length / need)]; if (!o.includes(r)) o.push(r); } for (const r of L) { if (o.length >= need) break; if (!o.includes(r)) o.push(r); } o.sort((a, b) => a[3] - b[3]); o.forEach(r => used.add(r[0])); return o; });
+}
+/** the puzzles of level n (1 to 120). the tenth of every world is the big one */
+export function levelSet(n) { if (!sets) build(); const w = Math.floor((n - 1) / 10), k = (n - 1) % 10; return sets[w].slice(k * PER, k === 9 ? k * PER + BOSS : k * PER + PER).map(asPz); }
+export const worldOf = n => WORLDS[Math.floor((n - 1) / 10)];
+export const stars = n => (state.puz.lv || {})[n] || 0;
+/** the first level without any stars: that one is next */
+export const nextLevel = () => { for (let n = 1; n <= LEVELS; n++) if (!stars(n)) return n; return LEVELS; };
+
+/** the puzzle of a day, the same for everybody. d: a date */
+export function daily(d = new Date()) { const n = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5), l = P.rows.filter(r => r[3] > 650 && r[3] < 1050); return asPz(l[(n * 7919) % l.length]); }

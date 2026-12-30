@@ -20,6 +20,12 @@ export const SONGS = {
     lead: ['box', .16, tune('G5 0 6,Bb5 8 6|F5 0 8,D5 8 6|Eb5 0 6,G5 8 6|C6 0 12|Bb5 0 6,G5 8 6|F5 0 6,Bb4 8 6|Ab5 0 6,G5 8 6|F5 0 14')] },
   castle: { bpm: 102, ch: chords('D3 F#4 A4 D5|C#3 E4 A4 C#5|B2 F#4 B4 D5|F#2 F#4 A4 C#5|G2 G4 B4 D5|F#2 F#4 A4 D5|E2 E4 G4 B4|A2 E4 A4 C#5'), arp: ['pluck', [0, 2, 4, 6, 8, 10, 12, 14], [0, 1, 2, 1, 2, 1, 0, 1], .095], pad: .04, bass: ['round', [0, 8], .2], drums: { tom: [0, 8], snare: [4, 12] },
     lead: ['brass', .058, tune('D5 0 6,F#5 6 2,A5 8 8|E5 0 7,A5 8 7|D5 0 6,F#5 6 2,B5 8 8|A5 0 7,F#5 8 7|G5 0 6,A5 6 2,B5 8 8|A5 0 7,F#5 8 7|E5 0 6,F#5 6 2,G5 8 8|E5 0 14')] },
+  cellar: { bpm: 70, ch: chords('E2 G3 B3 F#4|E2 G3 B3 F#4|C3 G3 B3 E4|B2 F#3 A3 D#4|E2 G3 B3 F#4|A2 G3 C4 E4|F2 A3 C4 E4|B2 F#3 A3 D#4'), arp: ['box', [0, 3, 7, 10], [2, 1, 0, 1], .075], pad: .05, bass: ['round', [0, 11], .2], drums: { tick: [6, 14], tom: [0], shake: [3, 11] },
+    lead: ['keys', .07, tune('B4 0 5,F#5 6 4,E5 12 4|D#5 2 10|E5 0 5,G5 6 4,F#5 12 4|D#5 4 8|B4 0 5,C5 6 3,B4 10 6|G4 2 9|A4 0 5,C5 6 4,E5 12 4|F#5 0 3,D#5 6 9')] },
+  cellarboss: { bpm: 156, ch: chords('E2 B3 E4 G4|E2 B3 E4 G4|F2 C4 F4 A4|D#2 A3 C4 F#4|E2 B3 E4 G4|G2 B3 D4 G4|C3 G3 C4 E4|B2 F#3 A3 D#4'), comp: ['stab', [0, 3, 6, 10, 12, 13], .036], arp: ['saw', [1, 2, 5, 7, 9, 11, 14, 15], [0, 2, 1, 2, 0, 1, 2, 0], .04], pad: .018, bass: ['deep', [0, 2, 3, 5, 6, 8, 10, 11, 13, 14], .17], drums: { kick: [0, 3, 6, 8, 11, 14], snare: [4, 12, 15], hat: [2, 5, 7, 10, 13], tick: [1, 9] },
+    lead: ['pulse', .045, tune('E5 0 2,G5 3 2,F#5 6 2,E5 8 3,B4 12 3|E5 0 2,B5 3 3,A5 7 2,G5 10 5|F5 0 2,A5 3 2,G5 6 2,F5 8 3,C5 12 3|D#5 0 3,F#5 4 3,A5 8 3,C6 12 4|B5 0 2,G5 3 2,E5 6 2,G5 8 3,E5 12 3|D5 0 3,G5 4 3,B5 8 6|C6 0 2,B5 3 2,G5 6 2,E5 8 3,C5 12 3|D#5 0 2,F#5 3 2,A5 6 2,B5 8 8')] },
+  ride: { bpm: 104, ch: chords('F#2 A4 C#5 E5|F#2 A4 C#5 E5|D2 A4 D5 F#5|E2 G#4 B4 E5|F#2 A4 C#5 E5|A2 A4 C#5 E5|D2 A4 D5 F#5|C#2 G#4 B4 F5'), comp: ['stab', [2, 6, 10, 14], .034], arp: ['pluck', [0, 3, 6, 8, 11, 14], [0, 1, 2, 1, 2, 0], .085], pad: .03, bass: ['deep', [0, 3, 6, 8, 10, 13], .17], drums: { kick: [0, 4, 8, 12], clap: [4, 12], hat: [2, 6, 10, 14], shake: [1, 3, 5, 7, 9, 11, 13, 15] },
+    lead: ['pulse', .042, tune('C#6 0 3,B5 3 3,A5 6 2,C#6 8 6|E6 0 3,C#6 3 3,B5 6 2,A5 8 6|F#5 0 3,A5 3 3,D6 6 2,C#6 8 6|B5 0 3,G#5 3 3,B5 6 2,E6 8 7|C#6 0 3,B5 3 3,A5 6 2,C#6 8 6|E6 0 3,F#6 3 3,E6 6 2,C#6 8 6|D6 0 3,C#6 3 3,A5 6 2,F#5 8 6|G#5 0 3,B5 3 3,C#6 6 2,F6 8 7')] },
 };
 const LEVEL = { full: 1, menu: .6, quiet: .3, tense: .62 };
 
@@ -64,18 +70,27 @@ export class Band {
 // ---------- in the app
 let ctx = null, band = null, song = '', mode = 'full', timer = 0, talk = false, want = ['', 'full'], touched = false; // never a sound before the first tap
 export const musicOn = () => state.set.music !== 0;
-const level = () => (musicOn() ? .42 * (LEVEL[mode] || 0) * (talk ? .38 : 1) : 0);
+let loud = state.set.vmus ?? 1;
+export function musicVol(v) { loud = v; if (band && ctx) glide(band, level(), .1); }
+const level = () => (musicOn() ? .42 * loud * (LEVEL[mode] || 0) * (talk ? .38 : 1) : 0);
 const glide = (b, v, s = .5) => { const p = b.out.gain, t = ctx.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(Math.max(.0001, p.value), t); p.linearRampToValueAtTime(Math.max(.0001, v), t + s); };
 function tick() { if (!band || !ctx || ctx.state !== 'running') return; if (band.next < ctx.currentTime - .2) band.next = ctx.currentTime + .06; band.fill(SONGS[song], ctx.currentTime + .22, mode); }
 function start() {
   if (!touched || !musicOn() || !want[0] || document.hidden) return; try { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } if (ctx.state !== 'running') { ctx.resume().catch(() => {}); }
   const [l, m] = want; if (song === l && band) { const same = mode === m; mode = m; if (!same) glide(band, level(), .8); } else { if (band) { const b = band; glide(b, 0, .9); setTimeout(() => { try { b.out.disconnect(); b.lp.disconnect(); } catch (e) { /* gone */ } }, 1600); } song = l; mode = m; band = new Band(ctx, ctx.destination); band.next = ctx.currentTime + .35; glide(band, level(), 1.4); } if (!timer) timer = setInterval(tick, 60); tick();
 }
-/** which land, and how much of the music */
-export function music(land, m = 'full') { want = [land, m]; start(); }
+/** names for the settings */
+export const SONG_N = { meadow: ['Meadow', 'sprout'], city: ['City', 'building-2'], storm: ['Storm', 'zap'], concert: ['Concert', 'mic'], snow: ['Snow', 'snowflake'], castle: ['Castle', 'castle'], cellar: ['Basement', 'door-open'], cellarboss: ['Something is coming', 'skull'], ride: ['Night Ride', 'music-4'] };
+let place = ['', 'full'];
+/** which land, and how much of the music. somebody can always want the same song */
+export function music(land, m = 'full') { place = [land, m]; const s = state.set.song; want = [land && s && SONGS[s] && !/^cellar/.test(land) ? s : land, m]; start(); }
+export const resong = () => music(...place);
 /** only how much of it: the clock runs out, or there is time again */
-export function mood(m) { if (want[1] !== m) { want[1] = m; start(); } }
+export function mood(m) { place[1] = m; if (want[1] !== m) { want[1] = m; start(); } }
 /** she talks: the music steps back */
 export function duck(t) { talk = t; if (band && ctx) glide(band, level(), t ? .15 : .6); }
 export function musicSwitch(on) { state.set.music = on ? 1 : 0; save(); if (on) start(); else if (band) { glide(band, 0, .3); const b = band; band = null; song = ''; clearInterval(timer); timer = 0; setTimeout(() => { try { b.out.disconnect(); b.lp.disconnect(); } catch (e) { /* gone */ } }, 600); } }
 if (typeof document !== 'undefined') { document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend().catch(() => {}); else { ctx.resume().catch(() => {}); start(); } }); for (const e of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(e, () => { touched = true; if (!band || (ctx && ctx.state !== 'running')) start(); }, { capture: true, passive: true }); }
+
+/** a game that plays its own music: everything else goes quiet, and it gets the sound. null: no sound here */
+export function stagePlot() { want = ['', 'full']; if (band && ctx) { const b = band; glide(b, 0, .4); setTimeout(() => { try { b.out.disconnect(); b.lp.disconnect(); } catch (e) { /* gone */ } }, 700); } band = null; song = ''; clearInterval(timer); timer = 0; if (!musicOn()) return null; try { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume().catch(() => {}); return { ctx, vol: .5 * loud }; } catch (e) { return null; } }

@@ -35,6 +35,16 @@ const seg = (a, b, k = 0) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Mat
 
 // ---------- brilliant
 const B = {
+  /** a rook gives himself away, and somebody loses his voice over it */
+  async shout(S, { s }) {
+    S.dim(s, .8, 13); const a = S.actor(s), r = S.b.root; if (a) { a.classList.add('glow'); a.animate([{ transform: 'none' }, { transform: 'scale(1.5) rotate(-4deg)', offset: .3 }, { transform: 'scale(1.7) rotate(4deg)', offset: .6 }, { transform: 'scale(1.45)' }], { duration: 1500, fill: 'forwards' }); } snd('rise'); const y = S.xy(s)[1] > 4 ? 24 : 74, d = el(`<div class="mo-t rk" style="top:${y}%;--s:#c8362c"><b><i>THE</i>&nbsp;<i>R</i><i>O</i></b></div>`); S.L.append(d); const b = $('b', d), W = S.L.offsetWidth, fit = () => { d.style.setProperty('--k', '1'); d.style.setProperty('--k', Math.min(1.25, .93 * W / Math.max(1, b.offsetWidth)).toFixed(3)); }; fit();
+    for (let i = 0; i < 11 && !S.off; i++) { b.append(el(`<i>O</i>`)); fit(); snd('combo', 3 + Math.min(8, i)); shake(r, .15 + i * .07); await S.nap(92 - i * 3); } b.append(el('<i>K</i>'), el('<i>!</i>')); fit(); snd('slam'); shake(r, 2); const [x, py, w] = S.px(s); ring(x, py, GOLD, w * 5, 14, .9); burst(x, py, [GOLD, '#fff', '#ff7a45'], 50, { v: w / 6, z: w / 7, kind: 'star', d: 1.2 }); if (a) a.animate([{ transform: 'scale(1.45)' }, { transform: 'none' }], { duration: 160, fill: 'forwards' }); await S.nap(1300);
+  },
+  /** cut on the beat, no colours, and then everything at once */
+  async edit(S, { s, t }) {
+    const f = S.b.root.closest('.fit'), r = S.b.root, [cx, cy] = S.xy(s), [x, y, w] = S.px(s); r.classList.add('frozen'); S.undo.push(() => r.classList.remove('frozen')); if (f) S.undo.push(() => { f.style.transform = ''; f.style.transition = ''; }); for (let i = 0; i < 3 && !S.off; i++) { snd('boom'); S.flash('#fff', 150, .7); if (f) { f.style.transition = 'none'; f.style.transformOrigin = `${cx * 12.5}% ${cy * 12.5}%`; f.style.transform = `scale(${[1.35, 1.8, 2.5][i]}) rotate(${[-2, 2, 0][i]}deg)`; } await S.nap(i === 2 ? 640 : 380); }
+    if (f) { f.style.transition = 'transform .22s cubic-bezier(.2,.9,.3,1)'; f.style.transform = ''; } r.classList.remove('frozen'); snd('brilliant'); ring(x, y, TEAL, w * 4, 12, .9); burst(x, y, [TEAL, '#fff', GOLD], 46, { kind: 'star', v: w / 7, z: w / 6, g: .03, d: 1.2 }); S.text(t, '#0f9488', { y: cy > 4 ? 24 : 76 }); await S.nap(1300);
+  },
   /** up into the air, and down like a meteor */
   async slam(S, { s, t }) {
     S.dim(s, .78, 12); const a = S.actor(s), [x, y, w] = S.px(s); if (!a) return; a.classList.add('glow'); snd('rise'); a.animate([{ transform: 'none' }, { transform: 'translateY(-55%) scale(2.1) rotate(-5deg)', offset: .72, easing: 'ease-in-out' }, { transform: 'translateY(-62%) scale(2.15) rotate(4deg)' }], { duration: 820, fill: 'forwards', easing: 'cubic-bezier(.2,.8,.3,1)' }); await S.nap(820); a.animate([{ transform: 'translateY(-62%) scale(2.15) rotate(4deg)' }, { transform: 'none' }], { duration: 110, fill: 'forwards', easing: 'ease-in' }); await S.nap(105);
@@ -57,8 +67,32 @@ const B = {
   },
 };
 
+/** somebody hits the table: every piece hops, some of them turn. ring: where it hit */
+function hop(S, k = 1, but = -1) { for (const [s, p] of S.b.els) { if (s === but || Math.random() < .08) continue; const h = (18 + Math.random() * 46) * k, r = (Math.random() - .5) * 38 * k, d = 330 + Math.random() * 170; p.animate([{ translate: '0 0', rotate: '0deg' }, { translate: `${(Math.random() - .5) * 14 * k}% ${-h}%`, rotate: r + 'deg', offset: .38, easing: 'cubic-bezier(.5,0,.9,.6)' }, { translate: '0 0', rotate: r * .3 + 'deg', offset: .74 }, { translate: `0 ${-h * .16}%`, rotate: '0deg', offset: .86 }, { translate: '0 0', rotate: '0deg' }], { duration: d, delay: Math.random() * 40 }); } }
 // ---------- checkmate by the player. k: their king, by: who gives check
 const M = {
+  /** they hit the table so hard that everything hops, and their own king falls over */
+  async table(S, { k }) {
+    S.dim(null, .22, 0, 160); await S.nap(420); const r = S.b.root, [x, y, w] = S.px(k); snd('table'); hop(S, 1.25, k); shake(r, 2); S.flash('#fff', 120, .4); const c = [4, 8.1]; for (let i = 0; i < 9; i++) S.line(jag(c[0], c[1], -1.57 + (i - 4) * .33 + (Math.random() - .5) * .1, 1.6 + Math.random() * 1.5, 4), '#1b1410', .05, 160, 0, false);
+    const a = S.actor(k); if (a) { a.style.transformOrigin = '50% 88%'; a.animate([{ transform: 'none' }, { transform: 'translateY(-70%) rotate(-14deg)', offset: .3 }, { transform: 'translateY(0) rotate(30deg)', offset: .55 }, { transform: 'rotate(94deg)', offset: .78 }, { transform: 'rotate(80deg)', offset: .9 }, { transform: 'rotate(86deg)' }], { duration: 1050, fill: 'forwards' }); } setTimeout(() => !S.off && snd('capture'), 620); await S.nap(560); burst(x, y, ['#e8d9bd', '#8a6f52', '#fff'], 22, { v: w / 10, z: w / 9, g: .2 }); S.text('CHECKMATE', '#7a3b12', { step: 44, y: 46, sub: 'Easy on the furniture.' }); await S.nap(1900);
+  },
+  /** a hand takes the king and throws him out of the room */
+  async toss(S, { k }) {
+    // from above, or from below when he stands on the top row
+    const [kx, ky] = S.b.xy(k), low = ky < 4, R0 = low ? 0 : 180, d = kx > 3 ? -1 : 1, q = low ? 1 : -1; S.dim(k, .62, 11, 300); const h = el('<svg class="glv" viewBox="0 0 64 64"><g fill="#fffaf4" stroke="#2a2030" stroke-width="2.4" stroke-linejoin="round"><path d="M18 40c-5-6-6-16-2-22 2-3 6-2 6 2v9M22 28V12c0-5 7-5 7 0v14M29 26V9c0-5 7-5 7 0v17M36 26V12c0-5 7-5 7 0v18c4-5 9-6 11-3 2 4-6 12-10 18-3 5-8 8-14 8-7 0-10-4-12-11z"/></g><path d="M18 50h26v9H18z" fill="#ff7a45" stroke="#2a2030" stroke-width="2.4"/></svg>'); h.style.cssText = `left:${(kx + .5) * 12.5}%;top:${(ky + .5) * 12.5}%`; S.L.append(h); const at = (y, a, x = 0) => ({ transform: `translate(${-50 + x}%,${-50 + y}%) rotate(${R0 + a}deg)` }); h.animate([at(q * 900, 10), at(q * 34, 0)], { duration: 460, fill: 'forwards', easing: 'cubic-bezier(.2,.9,.3,1)' }); await S.nap(520); const a = S.actor(k); snd('select');
+    if (a) a.animate([{ transform: 'none' }, { transform: `translateY(${q * 120}%) rotate(${d * 12}deg)` }], { duration: 440, fill: 'forwards', easing: 'ease-out' }); h.animate([at(q * 34, 0), at(q * 122, d * 12)], { duration: 440, fill: 'forwards', easing: 'ease-out' }); await S.nap(600); const F = S.b.root.closest('.fit'); if (F) { F.classList.add('open2'); S.undo.push(() => F.classList.remove('open2')); } S.L.classList.add('open2'); snd('whoosh');
+    if (a) a.animate([{ transform: `translateY(${q * 120}%) rotate(${d * 12}deg)`, opacity: 1 }, { transform: `translate(${d * 230}%,${low ? -190 : -420}%) rotate(${d * 400}deg) scale(1.7)`, offset: .45, opacity: 1 }, { transform: `translate(${d * 640}%,${low ? 60 : -60}%) rotate(${d * 860}deg) scale(2.6)`, opacity: 1, offset: .96 }, { transform: `translate(${d * 680}%,${low ? 110 : -10}%) rotate(${d * 900}deg) scale(2.7)`, opacity: 0 }], { duration: 1150, fill: 'forwards', easing: 'linear' }); h.animate([at(q * 122, d * 12), at(-q * 40, d * 60, d * 90), at(q * 980, 0)], { duration: 820, fill: 'forwards', easing: 'ease-in' });
+    await S.nap(780); snd('crowd'); confetti(90); S.text('CHECKMATE', '#c8362c', { step: 44, y: 46, sub: 'He can walk home.' }); last.toss = k; await S.nap(1900);
+  },
+  /** the light goes out. only the ones who did it can still be seen */
+  async lights(S, { k, by }) {
+    snd('switch'); S.dim(null, .965, 0, 60); await S.nap(560); const A = [...S.b.els].filter(([s]) => s === by || dist(s, k) < 3); for (const [s] of A) { const a = S.actor(s, false); if (a) { a.classList.add(s === k ? 'inkr' : 'inkw'); a.animate([{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: .1, offset: .35 }, { opacity: 1 }], { duration: 420, delay: s === k ? 700 : Math.random() * 260, fill: 'both' }); } } snd('boom'); await S.nap(1150); const [x, y, w] = S.px(k); S.line(seg(S.xy(by), S.xy(k)), RED, .12, 160); snd('slash'); await S.nap(260); ring(x, y, RED, w * 2.6, 8, .7); S.text('GOOD NIGHT', '#c3122d', { step: 70, y: 48 }); await S.nap(1800); snd('switch'); S.light(120); await S.nap(160);
+  },
+  /** cut on the beat, closer every time, no colours */
+  async edit(S, { k, by }) {
+    const f = S.b.root.closest('.fit'), r = S.b.root; r.classList.add('frozen'); S.undo.push(() => r.classList.remove('frozen')); if (f) S.undo.push(() => { f.style.transform = ''; f.style.transition = ''; }); const Z = [[by, 1.5], [k, 1.9], [k, 2.6]]; for (let i = 0; i < 3; i++) { if (S.off) break; const [s, z] = Z[i], [cx, cy] = S.xy(s); snd('boom'); S.flash('#fff', 170, .75); if (f) { f.style.transition = 'none'; f.style.transformOrigin = `${cx * 12.5}% ${cy * 12.5}%`; f.style.transform = `scale(${z}) rotate(${i % 2 ? 2 : -2}deg)`; f.animate([{ scale: 1.06 }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); } await S.nap(i === 2 ? 760 : 430); }
+    if (f) { f.style.transition = 'transform .25s cubic-bezier(.2,.9,.3,1)'; f.style.transform = ''; } r.classList.remove('frozen'); snd('slam'); shake(r, 1.4); S.text('CHECKMATE', '#1d1d22', { step: 26, y: 47 }); const [x, y, w] = S.px(k); burst(x, y, [RED, '#fff', '#222'], 34, { v: w / 8, z: w / 7, kind: 'tri' }); await S.nap(1700);
+  },
   /** slow motion: only the king is left in the light, and he falls */
   async fall(S, { k }) {
     const f = S.b.root.closest('.fit'), [cx, cy] = S.xy(k); S.dim(k, .88, 9, 420); if (f) { f.style.transformOrigin = `${cx * 12.5}% ${cy * 12.5}%`; f.style.transform = 'scale(1.42)'; S.undo.push(() => { f.style.transform = ''; }); } const a = S.actor(k); snd('freeze'); if (a) a.animate([0, 2, -3, 4, -5, 5, 0].map(d => ({ transform: `rotate(${d}deg)` })), { duration: 760 }); await S.nap(800);
@@ -85,6 +119,10 @@ const M = {
 
 // ---------- small ones, about a second
 const X = {
+  /** they lost something big, and the table pays for it */
+  async hit(S) { snd('table'); hop(S, .8); shake(S.b.root, 1.1); await S.nap(760); },
+  /** it was the mouse. it is always the mouse */
+  async slip(S) { const up = Math.random() < .5, y = 1 + Math.floor(Math.random() * 6), m = el('<svg class="mus2" viewBox="0 0 60 34"><g fill="#9aa4b2" stroke="#2c2f3a" stroke-width="2" stroke-linejoin="round"><path d="M8 24c-8 0-8-9 1-8" fill="none" stroke-linecap="round"/><path d="M12 28c-4-12 8-20 22-17 9 1 18 7 21 12 2 3-1 5-5 5z"/><circle cx="36" cy="10" r="6" fill="#c9d0da"/></g><circle cx="46" cy="19" r="2" fill="#1b1d25"/><circle cx="55" cy="23" r="2.4" fill="#ff8aa5"/></svg>'); m.style.cssText = `top:${y * 12.5 + 1}%;${up ? '' : '--f:-1;'}`; S.L.append(m); snd('squeak'); m.animate([{ left: up ? '-16%' : '104%' }, { left: up ? '38%' : '50%', offset: .42 }, { left: up ? '38%' : '50%', offset: .56 }, { left: up ? '104%' : '-16%' }], { duration: 1500, easing: 'linear', fill: 'forwards' }); m.firstElementChild.animate([0, -3, 0, -3, 0].map(q => ({ transform: `translateY(${q}px)` })), { duration: 260, iterations: 6 }); setTimeout(() => !S.off && snd('squeak'), 640); await S.nap(1450); },
   async fork(S, { s, to }) { S.dim(s, .4, 16, 150); const c = S.xy(s); snd('zap'); to.forEach((q, i) => { S.line(seg(c, S.xy(q), -.25), i ? PINK : GOLD, .13, 170, i * 90); const e = S.b.els.get(q), [x, y] = S.b.xy(q); setTimeout(() => { if (S.off) return; if (e) e.animate([0, 7, -7, 5, -5, 0].map(d => ({ rotate: d + 'deg' })), { duration: 420 }); S.L.append(el(`<b class="exc" style="left:${(x + .84) * 12.5}%;top:${(y + .1) * 12.5}%">!</b>`)); }, 190 + i * 90); }); S.text('FORK!', '#b3610a', { size: .62, y: S.xy(s)[1] > 4 ? 22 : 78, step: 30 }); await S.nap(1250); },
   async line(S, { from, front, back, t }) { S.dim(front, .4, 16, 150); snd('zap'); const a = S.xy(from), b = S.xy(back); S.line(seg(a, b, .1), RED, .2, 200); S.line(seg(a, b, .1), '#fff', .07, 200); [front, back].forEach((q, i) => setTimeout(() => { const e = S.b.els.get(q); if (e && !S.off) e.animate([0, 6, -6, 4, 0].map(d => ({ rotate: d + 'deg' })), { duration: 380 }); }, 180 + i * 110)); S.text(t, '#a8271e', { size: .62, y: S.xy(front)[1] > 4 ? 22 : 78, step: 30 }); await S.nap(1250); },
   async disc(S, { from, to }) { S.dim(from, .45, 14, 150); snd('zap'); const a = S.actor(from), c = S.xy(from); if (a) { a.classList.add('glow'); a.animate([{ transform: 'none' }, { transform: 'scale(1.3)' }, { transform: 'none' }], { duration: 480 }); } await S.nap(160); S.line(seg(c, S.xy(to), -.1), TEAL, .24, 180); S.line(seg(c, S.xy(to), -.1), '#fff', .08, 180); S.text('SURPRISE!', '#0f9488', { size: .7, y: c[1] > 4 ? 22 : 78, step: 26 }); await S.nap(1150); },
@@ -98,8 +136,8 @@ const X = {
 let running = null;
 /** play one. kind: brilliant | mate | fork | line | disc | trap | take | crown | castle | back. resolves when it is over */
 export async function moment(b, kind, d = {}) {
-  if (!fxOn() || document.hidden || running || !b.root.isConnected) return false; const S = running = new Scene(b); const over = Promise.race([(async () => { if (kind === 'brilliant') { const k = d.force || (d.piece && typeOf(d.piece) === 'n' && !last.kn ? 'gallop' : turn('b', ['slam', 'stage', 'freeze', 'gallop'])); last.kn = k === 'gallop'; await B[k](S, { t: 'BRILLIANT!!', ...d }); } else if (kind === 'mate') await M[d.force || turn('m', ['fall', 'bolt', 'blast', 'cut'])](S, d); else await X[kind](S, d); })().catch(() => {}), wait(6000)]);
-  await over; running = null; S.end(); if (kind === 'mate') b.lay(d.k); return true;
+  if (!fxOn() || document.hidden || running || !b.root.isConnected) return false; const S = running = new Scene(b); const over = Promise.race([(async () => { if (kind === 'brilliant') { const k = d.force || (/ROO/.test(d.t || '') ? 'shout' : d.piece && typeOf(d.piece) === 'n' && !last.kn ? 'gallop' : turn('b', ['slam', 'stage', 'freeze', 'gallop', 'edit'])); last.kn = k === 'gallop'; await B[k](S, { t: 'BRILLIANT!!', ...d }); } else if (kind === 'mate') await M[d.force || turn('m', ['fall', 'bolt', 'blast', 'cut', 'table', 'toss', 'lights', 'edit'])](S, d); else await X[kind](S, d); })().catch(() => {}), wait(6000)]);
+  await over; running = null; S.end(); if (kind === 'mate') { if (last.toss === d.k) { const p = b.els.get(d.k); if (p) p.style.visibility = 'hidden'; last.toss = null; } else b.lay(d.k); } return true;
 }
 export const ALL = { brilliant: Object.keys(B), mate: Object.keys(M), small: Object.keys(X) };
 

@@ -3,11 +3,13 @@ import { Engine } from './engine.js';
 import { loadBook } from './review.js';
 import { state } from './store.js';
 
-let eng = null, bad = false;
+let eng = null, bad = false, died = 0;
 export function engine() {
   if (eng) return eng;
-  const w = new Worker('engine/stockfish-19-lite-single.js'); eng = new Engine(w); w.onerror = () => { bad = true; }; return eng;
+  eng = new Engine(boot()); return eng;
 }
+/** a new one takes over when it dies, up to five times */
+function boot() { const w = new Worker('engine/stockfish-19-lite-single.js'); w.onerror = e => { if (e && e.preventDefault) e.preventDefault(); if (w.dead) return; w.dead = true; try { w.terminate(); } catch (x) { /* gone */ } if (++died > 5) { bad = true; return; } setTimeout(() => eng.revive(boot()), 150); }; return w; }
 export const engineDead = () => bad;
 
 let mw = null, n = 0, ready = null; const jobs = new Map();

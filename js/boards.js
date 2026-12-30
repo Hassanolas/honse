@@ -1,10 +1,18 @@
-// Which board belongs to what the player is doing. The pictures in img/board come from tools/boards.py, the colours below them are in app.css.
+// The boards, and which one belongs to what the player is doing. The pictures in img/board come from tools/boards.py.
 import { state } from './store.js';
 import { landOf } from './lands.js';
 
-export const TEX = { play: 'Porcelain', puzzle: 'Jigsaw', mistakes: 'Notebook', lessons: 'Chalkboard', openings: 'Old book', review: 'Blueprint', drill: 'Arcade' };
-const BY = { game: 'play', play: 'play', home: 'play', me: 'play', path: 'play', puzzles: 'puzzle', mistakes: 'mistakes', learn: 'lessons', lesson: 'lessons', openings: 'openings', opening: 'openings', games: 'review', review: 'review', drill: 'drill', gotham: 'play', album: 'play' };
-/** the name of the board for a page. nothing when the player wants one board everywhere */
-export function boardFor(v, o = {}) {
-  if (state.set.tex === 0) return ''; if (o && o.road) return landOf(o.road.c).id; if (v === 'puzzle') return o && (o.mode === 'mine' || o.mode === 'after') ? 'mistakes' : 'puzzle'; return BY[v] || 'play';
-}
+/** id: name, light squares, dark squares. t: there is a picture for it */
+export const BOARDS = {
+  calm: ['Calm slate', '#dfe5ee', '#8e9bb7', 1], play: ['Porcelain', '#e5efef', '#40bab2', 1], walnut: ['Wood', '#debd92', '#7f5337', 1], marble: ['Marble', '#e9e9ee', '#747d8f', 1], night: ['Late evening', '#5b6481', '#343a52', 1], stars: ['Night sky', '#969cc4', '#2e285c', 1], beach: ['Beach', '#f2e3bf', '#73b3bd', 1], moss: ['Forest floor', '#cbd49e', '#526e48', 1], playroom: ['Building blocks', '#f7e5cd', '#d8998e', 1], concrete: ['Concrete', '#bebfc2', '#49494d', 1], poster: ['Torn posters', '#b3adae', '#373334', 1], hall: ['Night hallway', '#5e5e5e', '#161515', 1], street: ['Wet street', '#5a5455', '#302a2b', 1], noise: ['No signal', '#8b8a8a', '#2c2b2b', 1], comic: ['Printed comic', '#f8f6f0', '#acaaaa', 1], ice2: ['Ice', '#e6f4fa', '#86b9d7', 1], candy: ['Candy', '#fff0f5', '#f6a9c7', 1],
+  lessons: ['Chalkboard', '#a8c6b5', '#457664', 1], openings: ['Old book', '#e6d4b3', '#af916e', 1], review: ['Blueprint', '#bfd7ef', '#537db9', 1], mistakes: ['Notebook', '#f1eeea', '#ecbeba', 1], drill: ['Arcade', '#f9e1a1', '#7059c7', 1], puzzle: ['Jigsaw', '#dfd5f4', '#967cd4', 1], meadow: ['Meadow', '#b5d673', '#71ae4f', 1], city: ['City', '#bec7de', '#525d8d', 1], storm: ['Storm', '#a9b7c6', '#586882', 1], concert: ['Concert', '#d4c7ee', '#7256b5', 1], snow: ['Snow', '#edf6fe', '#9ac6e7', 1], castle: ['Castle', '#f0e9e2', '#d1aa5d', 1],
+  sea: ['Sea', '#f1e9d8', '#5f9d95'], green: ['Green', '#ecedd2', '#769656'], wood: ['Light wood', '#eed9b6', '#b07f55'], ice: ['Pale blue', '#e6eef2', '#7ba0b8'], rose: ['Rose', '#f3e4de', '#b9747b'], miku: ['Turquoise', '#effaf8', '#39C5BB'], mono: ['Grey', '#dcdcdc', '#7c7c7c'], ink: ['Dark grey', '#c9ced2', '#5d6b75'], sand: ['Sand', '#f3e9d2', '#c8a97e'], lav: ['Lavender', '#ece8f6', '#a79bc9'], coral: ['Coral', '#fbeae4', '#e39a86'], mint: ['Mint', '#eaf5ee', '#86b89a'],
+};
+/** the places that can have a board of their own: name, symbol, the board it has when nobody changed it */
+export const PLACES = { play: ['Games', 'swords', 'play'], puzzle: ['Puzzles', 'puzzle', 'calm'], mistakes: ['My mistakes', 'rotate-ccw', 'mistakes'], lessons: ['Lessons', 'graduation-cap', 'lessons'], openings: ['Openings', 'book-open', 'openings'], review: ['Going through games', 'list', 'review'], drill: ['One minute games', 'timer', 'drill'] };
+const BY = { game: 'play', play: 'play', home: 'play', me: 'play', path: 'play', puzzles: 'puzzle', levels: 'puzzle', mistakes: 'mistakes', learn: 'lessons', lesson: 'lessons', openings: 'openings', opening: 'openings', games: 'review', review: 'review', drill: 'drill', gotham: 'play', album: 'play', free: 'play', online: 'play' };
+export const placeOf = (v, o = {}) => (v === 'puzzle' && o && (o.mode === 'mine' || o.mode === 'after' || o.mode === 'set') ? 'mistakes' : v === 'puzzle' ? 'puzzle' : BY[v] || 'play');
+/** the board for a page: one for everything, the one picked for this place, or the one of the land on the Path */
+export function boardFor(v, o = {}) { const s = state.set; if (s.one && BOARDS[s.one]) return s.one; if (o && o.road && !s.noland) return landOf(o.road.c).id; const p = placeOf(v, o), c = s.bp && s.bp[p]; return c && BOARDS[c] ? c : PLACES[p][2]; }
+/** puts a board on the page */
+export function setBoard(id) { const b = BOARDS[id] || BOARDS.play, B = document.body; if (B.dataset.tex === id) return; B.dataset.tex = id; const v = (k, x) => (x ? B.style.setProperty(k, x) : B.style.removeProperty(k)); v('--L', b[1]); v('--D', b[2]); v('--bt', b[3] ? `url("${new URL(`img/board/${id}.webp`, document.baseURI).href}")` : 'none'); }

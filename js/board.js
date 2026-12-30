@@ -4,12 +4,15 @@ import { el, $, $$, icon, calm } from './ui.js';
 import { play as snd } from './sound.js';
 import { burst, ring, shake, mid, fxOn } from './fx.js';
 import { CLASS } from './coach.js';
-import { SETS } from './sets.js';
+import { SETS, single, styleOf, cut } from './sets.js';
 import { state } from './store.js';
+import { walk, land, gone, gait } from './setfx.js';
 
-let SET = 'p3';
-export const setPieces = s => { SET = SETS[s] ? s : 'p3'; $$('.pc').forEach(p => { p.style.backgroundImage = pieceUrl(p.dataset.p); }); $$('img[data-pc]').forEach(i => { i.src = src(i.dataset.pc); }); };
-export const src = (p, set = SET) => `img/${set}/${colorOf(p) || 'w'}${p.toUpperCase()}.${SETS[set].ext}`;
+let SET = 'p3', STY = '3d', INK = {}, job = 0;
+const fresh = () => { $$('.pc').forEach(p => { p.style.backgroundImage = pieceUrl(p.dataset.p); }); $$('img[data-pc]').forEach(i => { const u = src(i.dataset.pc); if (i.getAttribute('src') !== u) i.src = u; }); };
+/** set, style and, when somebody wants them, own colours for both sides: {w, b} */
+export function setPieces(s, st, col) { SET = SETS[s] ? s : 'p3'; STY = styleOf(SET, st); const id = ++job, own = col && !SETS[SET].secret ? col : null; if (!own && single(SET, STY)) { INK = {}; return fresh(); } Promise.all(['w', 'b'].map(c => cut(SET, STY, c, own && own[c]))).then(([w, b]) => { if (id !== job) return; INK = { w, b }; fresh(); }).catch(() => { if (id === job) { INK = {}; fresh(); } }); }
+export const src = (p, set = SET, st = STY) => { const c = colorOf(p) || 'w', k = p.toUpperCase(); return set === SET && INK[c] ? INK[c][k] : (single(set, st) || single('p3', '3d'))(c, k); };
 const pieceUrl = p => `url("${src(p)}")`;
 export const pieceImg = (p, c = '') => `<img class="${c}" data-pc="${p}" src="${src(p)}" alt="" draggable="false">`;
 const COL = { green: '#58c26b', red: '#f0453a', orange: '#ffb02e', blue: '#4aa3ff', teal: '#1fbfb0' };
@@ -38,7 +41,7 @@ export class Board {
     const anim = o.anim !== false && !calm(), next = new Map();
     if (m && old && this.els.has(m.from)) {
       const p = this.els.get(m.from), foe = m.enp ? m.to + (m.piece === 'P' ? -8 : 8) : m.to;
-      if (m.cap && this.els.has(foe)) { const d = this.els.get(foe); this.els.delete(foe); const [cx, cy, w] = this.center(foe), pop = () => { d.classList.add('gone'); if (anim) burst(cx, cy, colorOf(m.cap) === 'w' ? ['#f3e4c8', '#cbb48a', '#fff7e6'] : ['#4b4356', '#2c2633', '#8a7f9c'], 14, { v: w / 13, z: w / 8 }); setTimeout(() => d.remove(), anim ? 200 : 0); }; if (o.slow && anim) setTimeout(pop, 380); else pop(); }
+      if (m.cap && this.els.has(foe)) { const d = this.els.get(foe); this.els.delete(foe); const [cx, cy, w] = this.center(foe), pop = () => { if (!anim) return d.remove(); gone(d, cx, cy, w, colorOf(m.cap)); }; if (o.slow && anim) setTimeout(pop, 380); else pop(); }
       this.els.delete(m.from); this.els.set(m.to, p);
       if (m.castle) { const h = m.piece === 'K' ? 0 : 56, a = m.castle === 'k' ? h + 7 : h, b = m.castle === 'k' ? h + 5 : h + 3; const r = this.els.get(a); if (r) { this.els.delete(a); this.els.set(b, r); } }
       if (m.promo) { p.dataset.p = pos.b[m.to]; p.style.backgroundImage = pieceUrl(pos.b[m.to]); }
@@ -51,12 +54,12 @@ export class Board {
     this.els = next;
     for (const p of next.values()) if (p.classList.contains('fallen')) { p.classList.remove('fallen'); p.getAnimations().forEach(x => x.cancel()); }
     for (const [s, p] of next) { p.classList.toggle('still', !anim || !!(o.dropped && m && s === m.to)); this.put(p, s); }
-    if (m && next.get(m.to)) { const p = next.get(m.to); p.classList.add('top'); setTimeout(() => p.classList.remove('top'), o.slow ? 620 : 260); }
+    if (m && next.get(m.to)) { const p = next.get(m.to); p.classList.add('top'); setTimeout(() => p.classList.remove('top'), o.slow ? 620 : 260); if (anim && gait() !== 'none') { const ms = o.slow ? 540 : gait() === 'quick' ? 90 : 190, f = this.center(m.from); if (!o.dropped) walk(p, ms); if (!o.quiet) setTimeout(() => { if (this.pos === pos) { const [x, y, w] = this.center(m.to); land(x, y, w, o.dropped ? null : f); } }, o.dropped ? 20 : ms - 40); } }
     if (m && !o.quiet) { if (o.slow && anim) setTimeout(() => { if (this.pos === pos) this.noise(m, pos, o); }, 400); else this.noise(m, pos, o); }
     this.paint(); return this;
   }
   noise(m, pos, o) {
-    const chk = pos.inCheck(), over = !pos.moves().length; snd(m.promo ? 'promote' : chk ? 'check' : m.castle ? 'castle' : m.cap ? 'capture' : 'move');
+    const chk = pos.inCheck(), over = !pos.moves().length; snd(m.promo ? 'promote' : chk ? 'check' : m.castle ? 'castle' : m.cap ? 'capture' : 'move'); if (state.set.buzz && navigator.vibrate) try { navigator.vibrate(chk ? [14, 30, 14] : m.cap ? 18 : 8); } catch (e) { /* not here */ }
     if (m.promo && fxOn()) { const [x, y, w] = this.center(m.to); ring(x, y, '#ffd35a', w * 1.6); burst(x, y, ['#ffd35a', '#fff'], 22, { kind: 'star', z: w / 6, g: .03 }); }
     if (over && chk && !this.noFall) setTimeout(() => this.fall(pos.king(pos.turn)), o.dropped ? 60 : 230);
   }
@@ -73,7 +76,7 @@ export class Board {
     for (const l of this.lit) { const [s, c] = Array.isArray(l) ? l : [l, 'orange']; put(s, 'lit', `--c:${COL[c] || c}`); }
     if (this.badge) { const c = CLASS[this.badge.c]; put(this.badge.sq, 'tint', `--c:${c.col}`); }
     if (this.pos && this.pos.inCheck() && !this.quietCheck) put(this.pos.king(this.pos.turn), 'chk');
-    if (this.sel >= 0) { put(this.sel, 'sel'); if (this.o.dots !== false) for (const m of this.pos.moves(this.sel)) if (!m.promo || m.promo === 'q') put(m.to, m.cap ? 'cap' : 'dot'); }
+    if (this.sel >= 0) { put(this.sel, 'sel'); if (this.o.dots !== false && state.set.dots !== 0) for (const m of this.pos.moves(this.sel)) if (!m.promo || m.promo === 'q') put(m.to, m.cap ? 'cap' : 'dot'); }
     this.user.forEach(u => { if (u.length === 1) put(u[0], 'lit', '--c:#f0453a'); }); if (this.cur >= 0) put(this.cur, 'cur');
     this.mk.innerHTML = h; this.draw();
     const b = this.badge; this.tops.innerHTML = b ? (() => { const [a, c] = this.xy(b.sq), k = CLASS[b.c]; return `<span class="bdg${a === 7 ? ' in' : ''}${c === 0 ? ' dn' : ''}" style="left:${(a + 1) * 12.5}%;top:${c * 12.5}%;background:${k.col}">${k.mark}</span>`; })() : '';
@@ -109,22 +112,32 @@ export class Board {
     this.root.classList.remove('kb');
     if (e.button === 2) return this.sketch(e); if (e.button) return; const s = this.at(e); if (s < 0) return; if (this.user.length) { this.user = []; this.paint(); }
     if (this.o.onTap && this.o.onTap(s) === true) return;
+    if (this.want) { const w = this.want; $$('.sure', this.root).forEach(x => x.remove()); this.lit = []; if (s === w.to) return this.choose([w], true); this.want = null; const p = this.els.get(w.from); if (p) this.put(p, w.from); this.paint(); }
     if (this.sel >= 0 && s !== this.sel) { const m = this.pos.moves(this.sel).filter(m => m.to === s); if (m.length) { e.preventDefault(); return this.choose(m, false); } }
     if (!this.can(s)) { if (this.sel >= 0) { this.sel = -1; this.paint(); } return; }
     e.preventDefault(); this.root.focus({ preventScroll: true }); const again = this.sel === s; this.sel = s; this.cur = -1; this.paint(); snd('select');
     const p = this.els.get(s), id = e.pointerId, r = this.root.getBoundingClientRect(), w = r.width / 8, touch = e.pointerType === 'touch', x0 = e.clientX, y0 = e.clientY; let moved = false;
-    const mv = ev => { if (ev.pointerId !== id) return; if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return; moved = true; p.classList.add('drag'); const k = touch ? 1.7 : 1.12; p.style.transform = `translate(${ev.clientX - r.left - w / 2}px,${ev.clientY - r.top - w / 2 - (touch ? w * .75 : 0)}px) scale(${k})`; const o = this.at(ev); if (o !== this.over) { this.over = o; $('.over', this.mk)?.remove(); if (o >= 0) { const [a, b] = this.xy(o); this.mk.insertAdjacentHTML('beforeend', `<i class="over" style="transform:translate(${a * 100}%,${b * 100}%)"></i>`); } } };
+    const mv = ev => { if (ev.pointerId !== id || state.set.grab === 'tap') return; if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return; moved = true; p.classList.add('drag'); const k = touch ? 1.7 : 1.12; p.style.transform = `translate(${ev.clientX - r.left - w / 2}px,${ev.clientY - r.top - w / 2 - (touch ? w * .75 : 0)}px) scale(${k})`; const o = this.at(ev); if (o !== this.over) { this.over = o; $('.over', this.mk)?.remove(); if (o >= 0) { const [a, b] = this.xy(o); this.mk.insertAdjacentHTML('beforeend', `<i class="over" style="transform:translate(${a * 100}%,${b * 100}%)"></i>`); } } };
     const up = ev => { if (ev.pointerId !== id) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); p.classList.remove('drag'); this.over = -1; $('.over', this.mk)?.remove(); if (this.sel !== s) return; if (moved) { const o = ev.type === 'pointerup' ? this.at(ev) : -1, m = this.pos.moves(s).filter(z => z.to === o); if (m.length) return this.choose(m, true); this.put(p, s); if (o !== s) { this.sel = -1; this.paint(); } } else if (again) { this.sel = -1; this.paint(); } };
     addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   }
-  choose(list, dropped) { if (list.length > 1) return this.promo(list, dropped); this.sel = -1; this.o.onMove && this.o.onMove(list[0], { dropped }); }
+  choose(list, dropped) {
+    if (list.length > 1) { if (state.set.autoq) { const q = list.find(m => m.promo === 'q'); if (q) list = [q]; } if (list.length > 1) return this.promo(list, dropped); }
+    // ask once more, for everybody who drops pieces on the wrong square
+    if (state.set.sure && !this.o.nosure) { const m = list[0]; if (this.want && this.want.uci === m.uci) { this.want = null; } else { this.want = m; const p = this.els.get(m.from); if (p) this.put(p, m.to); this.sel = -1; this.lit = [[m.from, 'teal'], [m.to, 'teal']]; this.paint(); this.sure(m, dropped); return; } }
+    this.sel = -1; this.o.onMove && this.o.onMove(list[0], { dropped });
+  }
+  sure(m, dropped) {
+    $$('.sure', this.root).forEach(x => x.remove()); const [x, y] = this.xy(m.to), d = el(`<div class="sure" style="left:${Math.max(0, Math.min(5, x - 1)) * 12.5}%;${y > 3 ? `bottom:${(8 - y) * 12.5 + 1}%` : `top:${(y + 1) * 12.5 + 1}%`}"><button data-y aria-label="Yes, play it">${icon('check')}</button><button data-n aria-label="No, take it back">${icon('x')}</button></div>`), was = this.pos, off = () => { d.remove(); this.lit = []; }; this.root.append(d); d.addEventListener('pointerdown', e => e.stopPropagation());
+    d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || this.pos !== was) return off(); off(); if (b.hasAttribute('data-y')) { this.want = null; this.o.onMove && this.o.onMove(m, { dropped: true }); } else { this.want = null; const p = this.els.get(m.from); if (p) this.put(p, m.from); this.paint(); } });
+  }
   promo(list, dropped) {
     const s = list[0].to, [x, y] = this.xy(s), w = this.pos.turn === 'w', top = y < 4;
     const d = el(`<div class="promo" style="left:${x * 12.5}%;${top ? 'top:0' : 'bottom:0'}">${(top ? 'qrbn' : 'nbrq').split('').map(t => `<button data-t="${t}" aria-label="${NAME[t]}">${pieceImg(w ? t.toUpperCase() : t)}</button>`).join('')}</div>`), sh = el('<div class="pshade"></div>'); this.root.append(sh, d);
     const done = t => { this.promoOff(); const m = list.find(z => z.promo === t); if (m) { this.sel = -1; this.o.onMove && this.o.onMove(m, { dropped: false }); } else { this.sel = -1; for (const [q, p] of this.els) this.put(p, q); this.paint(); } };
     sh.addEventListener('pointerdown', e => { e.stopPropagation(); done(null); }); d.addEventListener('pointerdown', e => e.stopPropagation()); d.addEventListener('click', e => { const b = e.target.closest('button'); if (b) done(b.dataset.t); }); $('button', d).focus({ preventScroll: true });
   }
-  promoOff() { $$('.promo,.pshade', this.root).forEach(x => x.remove()); }
+  promoOff() { this.want = null; $$('.promo,.pshade,.sure', this.root).forEach(x => x.remove()); }
   sketch(e) { const a = this.at(e); const up = ev => { removeEventListener('pointerup', up); const b = this.at(ev); if (b < 0) return; const u = a === b ? [a] : [a, b], i = this.user.findIndex(z => z.join() === u.join()); if (i >= 0) this.user.splice(i, 1); else this.user.push(u); this.paint(); }; addEventListener('pointerup', up); }
   key(e) {
     const D = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]; if (!this.free) return;
@@ -135,6 +148,6 @@ export class Board {
 /** a small still board, e.g. on cards */
 export function mini(fen, { flip = false, last = null, cls = '', set = null } = {}) {
   const rows = fen.split(' ')[0].split('/').map(r => r.replace(/\d/g, d => ' '.repeat(+d)));
-  let h = ''; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const f = flip ? 7 - x : x, r = flip ? 7 - y : y, c = rows[r][f], s = (7 - r) * 8 + f; h += `<i class="${(x + y) % 2 ? 'd' : 'l'}${last && last.includes(s) ? ' last' : ''}">${c && c !== ' ' ? (set ? `<img src="${src(c, set)}" alt="" draggable="false">` : pieceImg(c)) : ''}</i>`; }
+  let h = ''; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const f = flip ? 7 - x : x, r = flip ? 7 - y : y, c = rows[r][f], s = (7 - r) * 8 + f; h += `<i class="${(x + y) % 2 ? 'd' : 'l'}${last && last.includes(s) ? ' last' : ''}">${c && c !== ' ' ? (set ? `<img src="${src(c, set, '2d')}" alt="" draggable="false">` : pieceImg(c)) : ''}</i>`; }
   return `<div class="mini ${cls}" aria-hidden="true">${h}</div>`;
 }

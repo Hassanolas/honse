@@ -2,6 +2,7 @@
 // He is not a character in this app and nothing here is written in his name.
 import { $, esc, icon, clicks } from './ui.js';
 import { YOU } from './you.js';
+import { state } from './store.js';
 import { SKILLS } from './insights.js';
 
 // id: [title, minutes, what it is good for, skills it fits]
@@ -20,7 +21,14 @@ const TOPICS = [
 /** the video that fits a weakness, or null */
 export const videoFor = skill => Object.keys(VID).find(k => (VID[k][3] || []).includes(skill)) || null;
 /** a card with picture. it opens YouTube */
-export const videoCard = (id, cls = '') => { const v = VID[id]; return v ? `<a class="yt ${cls}" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="th1"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" referrerpolicy="no-referrer" alt="" loading="lazy"><i>${icon('play')}</i><em>${v[1]} min</em></span><b>${esc(v[2])}</b><small>${esc(v[0])}</small></a>` : ''; };
+/** the picture of a video */
+const shot = id => `src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" referrerpolicy="no-referrer"`;
+/** a small one that pops up next to an explanation: his real video about exactly this. seldom, and never the same twice in a game */
+export function popUp(G, n) {
+  if (state.set.gvid === 0 || !n.why || !['mistake', 'miss', 'blunder'].includes(n.c)) return ''; const id = videoFor(n.why.skill), S = (G.gv = G.gv || []); if (!id || S.includes(id) || S.length >= 3 || (G.gvAt && G.nodes.length - G.gvAt < 8)) return ''; S.push(id); G.gvAt = G.nodes.length; const v = VID[id];
+  return `<a class="gvp" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><img ${shot(id)} alt=""><span><b>GothamChess has a video on this</b><small>${esc(v[0])}, ${v[1]} min</small></span>${icon('external-link')}</a>`;
+}
+export const videoCard = (id, cls = '') => { const v = VID[id]; return v ? `<a class="yt ${cls}" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="th1"><img ${shot(id)} alt="" loading="lazy"><i>${icon('play')}</i><em>${v[1]} min</em></span><b>${esc(v[2])}</b><small>${esc(v[0])}</small></a>` : ''; };
 /** his reaction videos, another one every day */
 const FUN = ['MjadgkqoWzs', '739ZErzO34U', 'N-1xEWHgt38']; export const funny = () => FUN[new Date().getDate() % FUN.length];
 /** the videos for the home row: what this player needs most, then the good starting points, and one where he reacts */

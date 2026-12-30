@@ -6,10 +6,11 @@ import { scene, DOOR } from './scene.js';
 import { state, save, live } from './store.js';
 import { src } from './board.js';
 import { babble } from './sound.js';
+import { sayAs } from './voice.js';
 import { practice } from './starts.js';
 
 /** what stands in whose room: left, how high, right, how high */
-const ROOM = { pip: ['blocks', 66, 'ball', 56], sam: ['globe', 74, 'books', 62], dot: ['teddy', 72, 'gloves', 74], gus: ['chest', 70, 'coins', 46], nettie: ['plate', 78, 'fork', 86], boris: ['shield', 78, 'bricks', 66], vera: ['swords', 78, 'target', 74], otto: ['tophat', 64, 'teacup', 58], sable: ['candles', 78, 'chessclock', 50], mort: ['throne', 98, 'candles', 76], kevin: ['armchair', 74, 'lockdoor', 92], fish: ['server', 98, 'fishbowl', 60], miku: ['juice', 52, 'juice', 58] };
+const ROOM = { pip: ['blocks', 66, 'ball', 56], sam: ['globe', 74, 'books', 62], dot: ['teddy', 72, 'gloves', 74], gus: ['chest', 70, 'coins', 46], nettie: ['plate', 78, 'fork', 86], boris: ['shield', 78, 'bricks', 66], vera: ['swords', 78, 'target', 74], otto: ['tophat', 64, 'teacup', 58], sable: ['candles', 78, 'chessclock', 50], mort: ['throne', 98, 'candles', 76], nova: ['rocket', 100, 'planet', 74], basil: ['palm', 100, 'cocktail', 60], neigh: ['hay', 54, 'bucket', 50], rook: ['ringlight', 98, 'gamepad', 44], hush: ['lantern', 82, 'moonlamp', 62], cond: ['organ', 104, 'notestand', 82], nobody: ['mirror', 96, 'candles', 74], mare: ['piano', 78, 'speaker', 82], kevin: ['armchair', 74, 'lockdoor', 92], fish: ['server', 98, 'fishbowl', 60], miku: ['juice', 52, 'juice', 58] };
 /** every picture the tower needs, to have them ready early */
 export const rooms = () => [...BOTS.map(b => `img/bots/${b.id}_neutral.webp`), ...new Set(Object.values(ROOM).flatMap(r => [r[0], r[2]]).map(n => `img/room/${n}.webp`))];
 /** how strong somebody is, seen from you */
@@ -30,7 +31,7 @@ export function tower(host, o, nav) {
   const side = $('.side', host), phone = () => innerWidth <= 860; pull(side, $('.twr', host)); pull($('.nxb', host), $('.tw', host));
   const go = r => { const v = id => segVal($('#' + id, r)); L.col = v('col'); L.clk = v('clk'); L.co = v('co'); save(); const c = L.clk === '0' ? null : { base: +L.clk.split('+')[0], inc: +L.clk.split('+')[1] }, st = v('st'); let me = L.col === 'r' ? pick(['w', 'b']) : L.col, s = null; if (st === 'vienna') { me = 'w'; s = { name: 'the Vienna', moves: ['e2e4', 'e7e5', 'b1c3'] }; } if (st === 'middle' || st === 'end') return nav('game', { ...practice(st), bot: bot.id, clock: c, coach: L.co !== '0' }); nav('game', { bot: bot.id, me, clock: c, coach: L.co !== '0', start: s }); };
   const knock = async () => { $$('.scrim').forEach(x => x.remove()); await scene(DOOR); (state.secret = state.secret || {}).queen = 1; save(); nav('play', { bot: 'miku', open: true }); };
-  const hello = r => { const h = $('.hiy', r); if (h && bot.say && bot.say.hi) babble(h, pick(bot.say.hi), bot.id); };
+  const hello = r => { const h = $('.hiy', r); if (h && bot.say && bot.say.hi) { const t = pick(bot.say.hi); babble(h, t, bot.id, 34, sayAs(bot.id, t)); } };
   const show = () => { $$('.fl', host).forEach(f => f.setAttribute('aria-pressed', f.dataset.x === bot.id)); if (phone()) { const d = sheet(panel(bot)); segs(d.root); hello(d.root); const g = $('[data-do="go"]', d.root), k = $('[data-do="knock"]', d.root); if (g) g.onclick = () => { const r = d.root; go(r); d.close(); }; if (k) k.onclick = knock; const c = $('[data-do="cont"]', d.root); if (c) c.onclick = cont; } else { side.innerHTML = panel(bot); hello(side); } };
   clicks(host, { pick: x => { bot = botById(x); show(); }, go: () => go(side), knock, cont, next: () => { bot = nextBot(); show(); } }); segs(side); if (!phone()) hello(side);
   const y = $(`.fl[data-x="${bot.id}"]`, host); requestAnimationFrame(() => y.scrollIntoView({ block: 'center' })); if (o.open && phone()) show();

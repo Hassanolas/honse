@@ -1,6 +1,6 @@
 // The personal and playful layer of a game: goals, memory of earlier mistakes, roasts, references, combos.
 import { typeOf, colorOf, nameOf, rank, file, dist, other, VAL } from './chess.js';
-import { ref, roast, calmDown } from './talk.js';
+import { ref, roast, calm1 } from './talk.js';
 import { words } from './say.js';
 import { state, getGame } from './store.js';
 import { YOU } from './you.js';
@@ -31,7 +31,7 @@ export function dejavu(n) {
 export function rage(n, level) {
   if (state.set.roast === 'kind') return null; const w = n.why; if (!w) return null; const v = victim(w), cheap = HANG.includes(w.k) && ['queen', 'rook', 'knight', 'bishop'].includes(v) && (n.drop || 0) >= 2.4, mate1 = (w.k === 'missMate' && /right there/.test(words(w.text))) || w.k === 'allowMate' || w.k === 'stalemate';
   if (!(n.c === 'blunder' && cheap) && !mate1 && !((n.drop || 0) >= 5 && n.c === 'blunder')) return null; if (state.set.roast === 'mild' && !(v === 'queen' || mate1)) return null;
-  return { head: roast(w.k, cheap ? v : null, level), calm: pick(calmDown), mood: 'snap', piece: v };
+  return { head: roast(w.k, cheap ? v : null, level), calm: calm1(), mood: 'snap', piece: v };
 }
 
 /** a reference that belongs to this move */
@@ -42,7 +42,13 @@ export function flavor(G, n, mine) {
   if (mine) {
     const could = P.moves().some(x => x.enp); if (could && !G.sEp) { G.sEp = 1; const x = ref('enpassantNo', true); if (x) return x; }
     if (t === 'k' && P.full === 2 && P.phase() === 'opening' && ['e2', 'e7'].includes(nameOf(m.to))) return ref('bongcloud', true); if (m.promo) return ref(m.promo === 'q' ? 'queen' : 'underpromo', true);
-    if (bad) { if (i > 1 && BAD.includes(my[i - 1].c) && BAD.includes(my[i - 2].c) && !G.sTri) { G.sTri = 1; return ref('triple', true); } if (before && before.wa > .72 && n.wa < .32) return ref('collapse', true); const v = victim(n.why); if (n.c === 'blunder' && v === 'queen') return ref('queenlost'); if (k.includes('ignored')) return ref('fine'); if (n.why && n.why.k === 'earlyQueen') return ref('earlyqueen'); if (t === 'p' && [0, 7].includes(file(m.from)) && P.phase() === 'opening') return ref('sidequest'); if (n.why && n.why.head === 'Bad trade') return ref('deal'); return n.c === 'blunder' ? ref(Math.random() < .5 ? 'blunder' : 'cube') : ''; }
+    if (bad) { if (i > 1 && BAD.includes(my[i - 1].c) && BAD.includes(my[i - 2].c) && !G.sTri) { G.sTri = 1; return ref('triple', true); } if (before && before.wa > .72 && n.wa < .32) return ref('collapse', true) || ref('throwing', true); const v = victim(n.why); if (n.c === 'blunder' && v === 'queen') return ref('queenlost'); if (k.includes('ignored')) return ref('fine'); if (n.why && n.why.k === 'earlyQueen') return ref('earlyqueen'); if (t === 'p' && [0, 7].includes(file(m.from)) && P.phase() === 'opening') return ref('sidequest'); if (n.why && n.why.head === 'Bad trade') return ref('deal'); return n.c === 'blunder' ? ref(Math.random() < .5 ? 'blunder' : 'cube') : ''; }
+    // small things that are fun to notice
+    const c = m.cap && typeOf(m.cap), Q = n.pos, count = (col, x) => Q.b.filter(z => z && typeOf(z) === x && colorOf(z) === col).length; if (m.promo === 'q' && count(S, 'q') > 1) { const x = ref('second', true); if (x) return x; }
+    if (n.pos.inCheck()) { G.chkN = (G.chkN || 0) + 1; if (G.chkN === 3) { const x = ref('checkchain', true); if (x) return x; } } else G.chkN = 0; if (c === 'q' && t !== 'q') { const x = ref('bigtake'); if (x) return x; } if (c === 'q' && t === 'q') { const x = ref('queentrade'); if (x) return x; } if (t === 'k' && P.phase() === 'endgame' && rel(m.to) >= 4 && !G.sWalk) { G.sWalk = 1; const x = ref('kingwalk', true); if (x) return x; }
+    if (t === 'b' && dist(m.from, m.to) >= 5) { const x = ref('bishoplong'); if (x) return x; } if (t === 'b' && ['b2', 'g2', 'b7', 'g7'].includes(nameOf(m.to)) && P.phase() === 'opening') { const x = ref('sniper'); if (x) return x; } if (t === 'n' && rel(m.to) === 0) { const x = ref('knightback'); if (x) return x; } if (t === 'p' && [0, 7].includes(file(m.from)) && rel(m.to) >= 4 && P.phase() !== 'endgame') { const x = ref('hpawn'); if (x) return x; }
+    if (t === 'r' && Q.b.some((z, s) => z && s !== m.to && typeOf(z) === 'r' && colorOf(z) === S && file(s) === file(m.to))) { const x = ref('doubled'); if (x) return x; } if (Q.phase() === 'endgame' && P.phase() !== 'endgame' && !G.sEnd) { G.sEnd = 1; const x = ref('endgame', true); if (x) return x; } if (Q.b.filter(z => z && colorOf(z) === other(S)).length === 1 && !G.sLone) { G.sLone = 1; const x = ref('lone', true); if (x) return x; }
+    if (G.bot && G.bot.lvl > (state.elo || 400) + 350 && n.wa > .8 && !G.sUnd) { G.sUnd = 1; const x = ref('underdog', true); if (x) return x; } if (m.castle && P.full > 14) return ref('castlelate', true) || ref('castle');
     if (m.castle) return ref('castle'); if (n.c === 'brilliant') return ref('sac', true); if (k.includes('fork')) return ref(t === 'n' ? 'knightfork' : 'fork'); if (k.includes('trap')) return ref('trap'); if (k.includes('pin')) return ref('pin'); if (k.includes('openfile') || k.includes('seventh')) return ref('openfile');
     if (before && before.wa < .34 && n.wa > .6) return ref('comeback', true); if (n.c === 'great') return ref('great'); if (i > 1 && m.cap && my[i - 1].m.cap && my[i - 2].m.cap) return ref('greed'); if (before && n.wa - before.wa > .22) return ref('stonks'); if ('brq'.includes(t) && dist(m.from, m.to) > 4) return ref('line'); if (n.c === 'book') return ref('book'); if (k.includes('kingatt') || k.includes('mateThreat')) return ref('cook'); return n.c === 'best' && !m.cap ? ref('quiet') : '';
   }

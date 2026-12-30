@@ -1,6 +1,7 @@
 // Start of the app: views, navigation, settings that affect the whole page.
 import { $, $$, icon, toast, sheet, esc, forget } from './ui.js';
-import { state, connect, save, refresh } from './store.js';
+import { state, connect, save, refresh, link } from './store.js';
+import { user } from './cloud.js';
 import { setPieces } from './board.js';
 import { setSound, wake, play } from './sound.js';
 import { setFx } from './fx.js';
@@ -10,7 +11,9 @@ import { Game } from './play.js';
 import { home } from './home.js';
 import { path } from './path.js';
 import { album } from './album.js';
-import { boardFor } from './boards.js';
+import { boardFor, setBoard } from './boards.js';
+import { dress, migrate } from './design.js';
+import { packOf } from './setfx.js';
 import { SITE } from './build.js';
 import { music, duck } from './music.js';
 import { landOf } from './lands.js';
@@ -19,42 +22,56 @@ import { tower, rooms } from './tower.js';
 import { learn, lesson } from './learn.js';
 import { opening, openings } from './openings.js';
 import { gotham } from './gotham.js';
-import { puzzles, puzzle } from './puzzles.js';
+import { puzzles, puzzle, levels } from './puzzles.js';
 import { drill } from './drills.js';
 import { games, mistakes, review } from './mygames.js';
-import { settings } from './settings.js';
+import { settings, quick } from './settings.js';
+import { Stage } from './stage.js';
+import { basement } from './basement.js';
+import { solo } from './solo.js';
+import { ride } from './ride.js';
+import { games as funPage } from './fun.js';
+import { pass } from './pass.js';
+import { free } from './free.js';
+import { duel } from './duel.js';
+import { online, bell, show } from './online.js';
 import { you } from './you.js';
 import { intro } from './intro.js';
 import { stage } from './cast.js';
 import { evolve, me } from './honse.js';
 import { setup, badge } from './chesscom.js';
-import { pic } from './cast.js';
+import { pic, rename } from './cast.js';
 
-const view = $('#view'), NAV = { home: 'house', path: 'map', play: 'swords', learn: 'graduation-cap', puzzles: 'puzzle', gotham: 'play', games: 'chart-no-axes-column-increasing', settings: 'settings' };
+const view = $('#view'), NAV = { fun: 'gamepad-2', home: 'house', path: 'map', play: 'swords', learn: 'graduation-cap', puzzles: 'puzzle', gotham: 'play', games: 'chart-no-axes-column-increasing', settings: 'settings' };
 $$('nav [data-go]').forEach(b => { const v = b.dataset.go; b.innerHTML = `${v === 'path' ? '<i class="hcn"><img alt=""></i>' : ''}${icon(NAV[v])}<span>${b.textContent}</span>`; b.addEventListener('click', () => { if (name === v) return view.scrollTo({ top: 0, behavior: 'smooth' }); play('tab'); nav(v); }); });
 /** the way back on a phone, for pages that are not in the bar at the bottom */
-const PAR = { album: 'games', gotham: 'home', games: 'home', settings: 'home', me: 'home', mistakes: 'home', openings: 'learn' }; view.addEventListener('click', e => { const p = document.body.dataset.par; if (p && e.target.closest('.pt>.sy') && innerWidth <= 860) { play('tab'); nav(p); } });
+const PAR = { online: 'fun', duel: 'fun', fun: 'home', levels: 'puzzles', album: 'games', gotham: 'home', games: 'home', settings: 'home', me: 'home', mistakes: 'home', openings: 'learn' }; view.addEventListener('click', e => { const p = document.body.dataset.par; if (p && e.target.closest('.pt>.sy') && innerWidth <= 860) { play('tab'); nav(p); } });
 /** scrolled away from the top: then the clock of the phone gets a ground of its own */
 view.addEventListener('scroll', () => document.body.classList.toggle('sc', view.scrollTop > 210), { passive: true });
-const V = { home, path, album, play: tower, game: (h, o, n) => new Game(h, o, n), learn, lesson, openings, opening, puzzles, puzzle, drill, gotham, games, mistakes, me, review, settings }, TAB = { game: 'play', lesson: 'learn', opening: 'openings', puzzle: 'puzzles', drill: 'puzzles', review: 'games' }, UP = { openings: 'learn', mistakes: 'games', me: 'home', album: 'games' }, BACK = { opening: 'openings' }, FULL = ['game', 'lesson', 'opening', 'puzzle', 'drill', 'review'];
+const V = { home, path, album, play: tower, game: (h, o, n) => new Game(h, o, n), learn, lesson, openings, opening, puzzles, puzzle, levels, drill, gotham, games, mistakes, me, review, settings, basement, solo, ride, fun: funPage, pass, free, duel, online }, TAB = { ride: 'fun', basement: 'fun', solo: 'fun', pass: 'fun', free: 'fun', game: 'play', lesson: 'learn', opening: 'openings', puzzle: 'puzzles', drill: 'puzzles', review: 'games' }, UP = { online: 'fun', duel: 'fun', levels: 'puzzles', openings: 'learn', mistakes: 'games', me: 'home', album: 'games' }, BACK = { opening: 'openings' }, FULL = ['pass', 'free', 'ride', 'basement', 'solo', 'game', 'lesson', 'opening', 'puzzle', 'drill', 'review'];
 let cur = null, name = '', from = '';
 export function nav(v, o = {}, quiet = false) {
-  if (!V[v]) v = 'home'; if (cur && cur.destroy) cur.destroy(); $$('.scrim,.fin').forEach(s => s.remove()); name = v; forget(view); view.innerHTML = ''; view.scrollTop = 0; document.body.classList.remove('sc'); view.className = FULL.includes(v) ? 'lock' : ''; voice.hush(); const t0 = TAB[v] || v, t = UP[t0] || t0; from = o.road ? 'path' : o.mode === 'mine' ? 'mistakes' : o.mode === 'after' ? 'games' : ''; document.body.dataset.tex = boardFor(v, o); document.body.dataset.par = (v === 'learn' && o.at) || (v === 'openings' && o.rep) ? v : PAR[v] || ''; document.body.dataset.view = v; music(landOf(o.road ? o.road.c : landNow()).id, FULL.includes(v) ? 'quiet' : v === 'home' || v === 'path' ? 'full' : 'menu'); $('nav .hcn img').src = pic('honse', 'cool'); $$('nav [data-go]').forEach(b => { const on = b.dataset.go === t; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); b.classList.toggle('up1', !on && PAR[t] === b.dataset.go); });
+  if (!V[v]) v = 'home'; if (cur && cur.destroy) cur.destroy(); $$('.scrim,.fin').forEach(s => s.remove()); name = v; forget(view); view.innerHTML = ''; view.scrollTop = 0; document.body.classList.remove('sc'); view.className = FULL.includes(v) ? 'lock' : ''; voice.hush(); const t0 = TAB[v] || v, t = UP[t0] || t0; from = o.road ? 'path' : o.mode === 'lvl' ? 'levels' : o.mode === 'mine' ? 'mistakes' : o.mode === 'after' ? 'games' : ''; setBoard(boardFor(v, o)); document.body.dataset.par = (v === 'learn' && o.at) || (v === 'openings' && o.rep) ? v : PAR[v] || ''; document.body.dataset.view = v; music(landOf(o.road ? o.road.c : landNow()).id, FULL.includes(v) ? 'quiet' : v === 'home' || v === 'path' ? 'full' : 'menu'); $('nav .hcn img').src = pic('honse', 'cool'); $$('nav [data-go]').forEach(b => { const on = b.dataset.go === t; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); b.classList.toggle('up1', !on && PAR[t] === b.dataset.go); });
   try { cur = V[v](view, o, nav) || null; } catch (e) { console.error(e); view.innerHTML = `<div class="page"><h1>Something broke</h1><p class="sub">${esc(e.message)}</p><button class="b p" onclick="location.reload()">Reload</button></div>`; }
   if (!quiet && !TAB[v] && location.hash.slice(1) !== v) try { history.replaceState(null, '', '#' + v); } catch (e) { /* framed */ }
 }
+Stage.extra = () => quick(nav);
 view.addEventListener('leave', () => nav(from || BACK[name] || TAB[name] || 'home'));
 export function apply() {
-  const s = state.set; document.body.dataset.board = s.board; document.body.dataset.look = s.look || ''; setPieces(s.pieces); setSound(s.sound, s.blips); setFx(s.fx);
+  migrate(); dress(); const s = state.set; setPieces(s.pieces, s.psty, s.pcol); setSound(s.sound, s.blips, s.vsnd ?? 1, !s.pack || s.pack === 'auto' ? packOf() : s.pack); setFx(s.fx);
 }
+// somebody else may be the coach: her name goes away with her
+new MutationObserver(l => { if (!state.set.co) return; for (const m of l) for (const n of m.addedNodes) if (n.nodeType === 1) rename(n); else if (n.nodeType === 3 && n.parentElement && n.nodeValue.includes('Miku')) rename(n.parentElement); }).observe(document.body, { childList: true, subtree: true });
 voice.onTalk(duck); apply(); you(); preload(); if (SITE) import('./site.js'); window.rookie = { nav, state, get view() { return cur; } }; // handy for testing
 // phones only count a finished tap
 const up = () => { wake(); voice.wake(); }; for (const e of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(e, up, { capture: true, passive: true });
 voice.load();
-addEventListener('hashchange', () => { const h = location.hash.slice(1); if (V[h] && !TAB[h] && h !== name) nav(h, {}, true); });
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (/^duel=/.test(h)) return nav('duel', { code: h.slice(5) }); if (/^room=/.test(h) && user()) return nav('online', { room: h.slice(5) }); if (V[h] && !TAB[h] && h !== name) nav(h, {}, true); });
 
 // keep the place when a new version of the page arrives
-const start = d => nav(d && d.v && !FULL.includes(d.v) ? d.v : V[location.hash.slice(1)] && !TAB[location.hash.slice(1)] ? location.hash.slice(1) : 'home', {}, true);
+/** a link from a friend: the duel in it opens by itself */
+const gift = (location.hash.match(/^#duel=([A-Z0-9-]{5,12})$/i) || [])[1], room = (location.hash.match(/^#room=([a-z0-9]{8,24})$/) || [])[1];
+const start = d => (gift ? nav('duel', { code: gift }) : room && user() ? nav('online', { room }) : nav(d && d.v && !FULL.includes(d.v) ? d.v : V[location.hash.slice(1)] && !TAB[location.hash.slice(1)] ? location.hash.slice(1) : 'home', {}, true));
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ v: name })); if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 // the cast says hello once, and Honse grows if he grew on the other device
 /** the title screen goes when everything on the first page is there: letters, Honse and his land. never longer than a moment */
@@ -63,12 +80,14 @@ const unveil = async () => { const b = document.getElementById('boot'); if (!b |
 // pictures of the places people go next, one after the other, when nothing else is going on
 setTimeout(() => { if (navigator.connection && navigator.connection.saveData) return; const L = [...rooms(), ...['play', 'puzzle', 'lessons', 'mistakes', 'openings', 'review'].map(k => `img/board/${k}.webp`)]; let k = 0; const nx = () => { const u = L[k++]; if (!u) return; const i = new Image(); i.onload = i.onerror = () => setTimeout(nx, 30); i.src = u; }; nx(); }, 6500);
 let greeted = false; const greet = async () => { if (greeted || name !== 'home') return; greeted = true; if ((state.hello || 0) < 3) { await intro(); state.hello = 3; save(); if (name === 'home') nav('home', {}, true); } unveil(); if (state.grown === undefined) { state.grown = stage(); save(); } else if (stage() > state.grown) { await evolve(state.grown, stage()); if (name === 'home') nav('home', {}, true); } };
-const con = connect(() => { apply(); if (['home', 'play', 'learn', 'puzzles', 'openings', 'games', 'mistakes', 'me'].includes(name)) nav(name, {}, true); });
+const news = () => { apply(); if (['home', 'play', 'learn', 'puzzles', 'openings', 'games', 'mistakes', 'me'].includes(name) && !document.querySelector('.scrim,.scene,.evo')) { const y = view.scrollTop; nav(name, { keep: y }, true); view.scrollTop = y; } }, con = connect(news); if (SITE && user()) link(news); else if (SITE) link(news).catch(() => {});
 if (/nohello/.test(location.search)) unveil(); else Promise.race([con, new Promise(ok => setTimeout(ok, 5000))]).then(() => { if (name === 'home') greet(); else unveil(); }); setTimeout(unveil, 7000);
 // chess.com: a new finished game changes the home screen. never while something is being played in here
 addEventListener('cc', e => { const d = e.detail || {}; if (d.done && !document.querySelector('.scrim')) toast(d.done === 1 ? 'Miku looked at your new chess.com game' : 'Miku looked at your new chess.com games'); if (d.done && ['home', 'games'].includes(name) && !document.querySelector('.scrim,.scene,.evo')) { const y = view.scrollTop; nav(name, { keep: y }, true); view.scrollTop = y; } });
 // while something scrolls, the small endless animations hold their breath. that keeps it smooth on a phone
 let mv = 0; document.addEventListener('scroll', () => { if (!mv) document.body.classList.add('mv'); clearTimeout(mv); mv = setTimeout(() => { mv = 0; document.body.classList.remove('mv'); }, 180); }, { capture: true, passive: true });
 setup().then(() => badge(pic('honse', 'neutral')));
+// a friend can call at any time
+let unbell = null, who = ''; const ears = () => { const u = user(), n = u ? u.uid : ''; if (n === who) return; who = n; if (unbell) unbell(); unbell = n ? bell(nav) : null; if (n) show(); }; addEventListener('cloud', ears); setTimeout(ears, 2500);
 // nobody is looking: stop every animation, so the page costs nothing while you play somewhere else
 const rest = on => document.body.classList.toggle('rest', on); addEventListener('blur', () => rest(true)); addEventListener('focus', () => rest(false)); addEventListener('pointerdown', () => rest(false)); document.addEventListener('visibilitychange', () => { rest(document.hidden); if (!document.hidden) refresh().then(y => { if (y && ['home', 'games'].includes(name)) nav(name, {}, true); }); });

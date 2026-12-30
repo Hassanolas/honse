@@ -38,7 +38,7 @@ export async function take(list, { onStep, most = 6 } = {}) {
     }
   } finally { busy = null; save(); tell({ done: out.length, games: out }); } return out;
 }
-const slim = s => ({ uci: s.uci, san: s.san, c: s.c, loss: s.loss, drop: s.drop ? +s.drop.toFixed(1) : undefined, wb: s.wb, wa: s.wa, phase: s.phase, turn: s.turn, line: s.line, bestSan: s.bestSan, bestUci: s.bestUci, bestSay: s.bestSay ? { head: s.bestSay.head, text: s.bestSay.text } : null, why: s.why ? { k: s.why.k, v: s.why.v, head: s.why.head, text: s.why.text, skill: s.why.skill, ar: s.why.ar } : null, pv: (s.pv || []).slice(0, 8), reply: (s.reply || []).slice(0, 6) });
+export const slim = s => ({ uci: s.uci, san: s.san, c: s.c, loss: s.loss, drop: s.drop ? +s.drop.toFixed(1) : undefined, wb: s.wb, wa: s.wa, phase: s.phase, turn: s.turn, line: s.line, bestSan: s.bestSan, bestUci: s.bestUci, bestSay: s.bestSay ? { head: s.bestSay.head, text: s.bestSay.text } : null, why: s.why ? { k: s.why.k, v: s.why.v, head: s.why.head, text: s.why.text, skill: s.why.skill, ar: s.why.ar } : null, pv: (s.pv || []).slice(0, 8), reply: (s.reply || []).slice(0, 6) });
 
 /** new games nobody has gone through yet, newest first */
 export const fresh = () => state.games.filter(g => g.bot === 'chesscom' && !(cc().done || {})[g.id] && Date.now() - g.at < 7 * 864e5).sort((a, b) => b.at - a.at);

@@ -34,6 +34,5 @@ export const DOOR = [
   { who: 'miku', m: 'think', t: 'Um...' },
   { who: 'miku', m: 'b_neutral', t: '<b>Queen Miku. Level 3939.</b>', fx: 'boss', dark: true, alone: true, name: '初音ミク', col: '#05292b' },
   { who: 'miku', m: 'b_happy', t: 'Every hint. Every best move. Did you really think I was guessing?', dark: true, name: '初音ミク', col: '#05292b' },
-  { who: 'kevin', m: 'panic', t: 'THAT is who I have been MARRIED to?!', dark: true, col: '#05292b' },
   { who: 'miku', m: 'b_neutral', t: 'Show me what I taught you. And don\'t worry: tomorrow I am your coach again.', dark: true, name: '初音ミク', col: '#05292b' },
 ];

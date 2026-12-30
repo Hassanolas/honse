@@ -1,13 +1,16 @@
 // Talks to Stockfish (running in a worker) and hands back tidy results.
 // Every score is from the side to move: cp = hundredths of a pawn, mate = moves to mate (negative: getting mated).
 
+/** more pieces than pawns could ever turn into: the engine doesn't survive that, so it is never asked */
+const impossible = fen => { const b = fen.split(' ')[0]; for (const k of ['PNBRQK', 'pnbrqk']) { const [p, n, i, r, q, w] = [...k].map(c => b.split(c).length - 1); if (w !== 1 || p > 8 || p + Math.max(0, n - 2) + Math.max(0, i - 2) + Math.max(0, r - 2) + Math.max(0, q - 1) > 8) return true; } return false; };
+
 export class Engine {
   constructor(port) {
-    this.port = port; this.queue = []; this.run = null; this.cache = new Map(); this.opt = {};
-    this.ready = new Promise(ok => { this._ok = ok; });
-    port.onmessage = e => { const d = typeof e === 'string' ? e : e.data; for (const l of String(d).split('\n')) this._line(l.trim()); };
-    this.send('uci');
+    this.queue = []; this.run = null; this.cache = new Map(); this.ready = new Promise(ok => { this._ok = ok; }); this._plug(port);
   }
+  _plug(port) { this.port = port; this.up = false; this.opt = {}; port.onmessage = e => { const d = typeof e === 'string' ? e : e.data; for (const l of String(d).split('\n')) this._line(l.trim()); }; this.send('uci'); }
+  /** it died: the question it died of gets no answer, everything else goes on with a new one */
+  revive(port) { const r = this.run; this.run = null; this._plug(port); if (r && !r.dropped) r.done(null); }
   send(s) { this.port.postMessage(s); }
   set(k, v) { if (this.opt[k] !== v) { this.opt[k] = v; this.send(`setoption name ${k} value ${v}`); } }
 
@@ -40,6 +43,7 @@ export class Engine {
   }
   /** look at a position. opts: depth, time (ms cap), multipv, only (uci moves), prio, tag, skill, onInfo. Resolves null when dropped. */
   look(fen, o = {}) {
+    if (impossible(fen)) return Promise.resolve(null);
     const r = { fen, depth: o.depth ?? 12, time: o.time, multipv: o.multipv ?? 1, only: o.only, prio: o.prio ?? 0, tag: o.tag, skill: o.skill, onInfo: o.onInfo, lines: [], n: this.n = (this.n || 0) + 1 };
     r.key = [fen, r.depth, r.time || '', r.multipv, r.only || '', r.skill ?? ''].join('|');
     const hit = this.cache.get(r.key); if (hit) return Promise.resolve(hit);
