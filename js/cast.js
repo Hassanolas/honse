@@ -108,8 +108,21 @@ const NEXT = {
   kingatt: ['Idea: bring more pieces close to their king.'], active: ['Idea: which of your pieces does the least? Move that one.'], attack: ['Idea: attack something, then they have to run.'],
 }, LOOK = ['free', 'pinnedDef', 'up', 'count', 'fork', 'skewer', 'disc', 'removeDef', 'trap', 'wins', 'sac', 'promo', 'mate', 'mateN'];
 let lastIdea = [];
-export const nextIdea = k => { if (LOOK.includes(k)) return Math.random() < .6 ? 'Psst! There is something here. Look at every check and every capture!' : ''; const l = NEXT[k]; if (!l || (lastIdea.slice(-2).includes(k) && Math.random() < .7)) return ''; lastIdea.push(k); return l[Math.floor(Math.random() * l.length)]; };
-export const IDEAS = [...Object.values(NEXT).flat(), 'Psst! There is something here. Look at every check and every capture!'];
+/** after a slip: what kind of chance it is, without telling where. every coach says these */
+const CHANCE = {
+  free: ['Something stands there without any protection.', 'One of their pieces has nobody who looks after it.', 'There is something for free. Find it!'], take: ['Look at that square! Can you take back?'], pinned: ['One of their guards cannot really help.'], enp: ['One of their pawns just walked past yours. En passant!'],
+  up: ['One of your small pieces can take something bigger.', 'One trade is very good for you now.'], swap: ['You have more than they do. So trade something!'], count: ['Count! How many attack it, and how many protect it?', 'One of their pieces has too few guards.'],
+  fork: ['One move, two targets!', 'One of your pieces can attack two of theirs at once.'], line: ['Look along the lines. Something stands behind something.', 'Rows, columns, diagonals. Look all the way to the end!'],
+  trap: ['One of their pieces has no way out any more.'], guard: ['One of their pieces protects another one. What if it is gone?'],
+  mate1: ['One move, and it is over. Find it!'], mate: ['Look at their king! Every check, one after the other.', 'Their king does not look good. Look at every check!'],
+  wins: ['It takes more than one move, but something falls.', 'Start with checks and captures, and think one move further.'], sac: ['Sometimes you have to give something first.'], promo: ['One of your pawns can become a queen.'],
+  attack: ['Attack something, and they have to answer.'], save: ['First take care of your own piece that is attacked.'], stop: ['They want something, too. Stop that first!'], calm: ['Your position just got better. Go on with a good, calm move.', 'That helps you. Go on with your plan.'],
+}, KIND = { free: 'free', take: 'recapture', pinned: 'pinnedDef', enp: 'enp', up: 'up', swap: 'tradeUp trade', count: 'count', fork: 'fork', line: 'skewer pin disc', trap: 'trap', guard: 'removeDef', mate1: 'mate', mate: 'mateN mateThreat', wins: 'wins', sac: 'sac', promo: 'promo', attack: 'attack check threatens', save: 'saveMove saveGuard saveBlock saveTake', stop: 'stopMate stopTactic' }, KD = Object.fromEntries(Object.entries(KIND).flatMap(([k, v]) => v.split(' ').map(x => [x, k])));
+let lastCh = ''; export const chance = k => { const l = CHANCE[KD[k] || 'calm'], o = l.filter(x => x !== lastCh); return (lastCh = (o.length ? o : l)[Math.floor(Math.random() * (o.length || l.length))]); };
+const SLIP = ['Ooh! They slipped!', 'Did you see that?', 'Stop! Look closely!', 'That was not good for them!', 'Hehe. A mistake!', 'This is your moment!']; let lastSl = 0; export const slipped = () => SLIP[(lastSl = (lastSl + 1 + Math.floor(Math.random() * (SLIP.length - 1))) % SLIP.length)];
+export const CHANCES = [...Object.values(CHANCE).flat(), ...SLIP];
+export const nextIdea = k => { if (LOOK.includes(k)) return Math.random() < .6 ? `Psst! ${chance(k)}` : ''; const l = NEXT[k]; if (!l || (lastIdea.slice(-2).includes(k) && Math.random() < .7)) return ''; lastIdea.push(k); return l[Math.floor(Math.random() * l.length)]; };
+export const IDEAS = [...Object.values(NEXT).flat(), ...CHANCES.map(x => 'Psst! ' + x)];
 
 // ---------- the king
 const K = {

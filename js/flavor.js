@@ -12,15 +12,6 @@ const HANG = ['hangMoved', 'hang', 'leftGuard', 'openLine', 'ignored'];
 export const victim = w => (w ? w.v || ((w.head + ' ' + words(w.text)).match(/\b(queen|rook|bishop|knight|pawn)\b/) || [])[1] : null);
 const big = s => s.why && HANG.includes(s.why.k) && ['queen', 'rook', 'bishop', 'knight'].includes(victim(s.why)) && (s.drop || 0) > 1.8;
 
-// ---- a goal for every game, from what goes wrong most
-const GOALS = {
-  safety: { t: 'Leave no piece where it can be taken for free', ok: m => !m.some(s => big(s) && s.why.k !== 'ignored') }, threats: { t: 'Answer every attack on your pieces', ok: m => !m.some(s => big(s) && s.why.k === 'ignored') },
-  opening: { t: 'Castle early', ok: m => m.some((s, i) => /^O-O/.test(s.san) && i < 10) }, free: { t: 'Punish at least half of their big mistakes', ok: (m, all, me) => { let a = 0, b = 0; all.forEach((s, i) => { if (s.turn !== me && ['blunder', 'mistake'].includes(s.c) && all[i + 1]) { a++; if (!BAD.includes(all[i + 1].c)) b++; } }); return !a || b / a >= .5; } },
-  blunders: { t: 'No more than two blunders', ok: m => m.filter(s => s.c === 'blunder').length <= 2 }, combos: { t: 'Eight good moves in a row', ok: m => { let n = 0; for (const s of m) { n = BAD.includes(s.c) ? 0 : n + 1; if (n >= 8) return true; } return false; } },
-};
-export function goal(prac) { const f = ((YOU && YOU.ins && YOU.ins.focus) || ['safety', 'threats', 'opening']).filter(k => GOALS[k]).slice(0, 3), l = [...f, 'blunders', 'combos'].filter(x => !prac || x !== 'opening'), k = l[state.games.length % l.length]; return { k, t: GOALS[k].t }; }
-export const goalMet = (k, steps, me) => GOALS[k].ok(steps.filter(s => s.turn === me), steps, me);
-
 // ---- "you did this before"
 let told = 0;
 export function dejavu(n) {

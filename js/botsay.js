@@ -22,3 +22,26 @@ export const MORE = {
   fish: { blun: ['Input received. Input regretted.', 'Error found. It is you.'], wow: ['Unexpected human activity.', 'That move was on my list. Place one.'], idle: ['I have calculated eleven million positions. You?', 'Waiting. Waiting. Waiting.'], down: ['This value must be wrong.', 'Please restart me.'], up: ['Winning is my default setting.', 'Resistance is adorable.'] },
   miku: { blun: ['Hehe! Thank you for that!', 'Oh! Is that for me?'], wow: ['Ooh! You are good today!', 'I taught you that! I am so proud!'], idle: ['La la la. Take your time!', 'I could sing something while you think!'], down: ['Wait. Am I losing? Me?', 'This never happened before!'], up: ['Are you still having fun? I am!', 'Almost there! Hehe!'] },
 };
+/** when somebody comes back. won1: they won the last game against you, lost1: you won it */
+export const AGAIN = {
+  pip: { won1: ['I beat you last time! I told everybody!', 'You again! I still know all the rules!'], lost1: ['I learned a new move! I forgot it.', 'This time I will look at every horse!'] },
+  sam: { won1: ['Same plan as last time. It works.', 'You again? Nice.'], lost1: ['I watched the video again. Twice.', 'I have a new plan. It is the old plan.'] },
+  dot: { won1: ['Again! I liked our last game.', 'I was lucky last time. Or was I?'], lost1: ['You owe me a rematch!', 'I practised all day!'] },
+  basil: { won1: ['You again. I am still in my swimming trunks.', 'Back so soon? The sun is still up.'], lost1: ['I have not unpacked since last time.', 'Last time I was asleep. Mostly.'] },
+  gus: { won1: ['Back to lose more? Lovely.', 'My best customer!'], lost1: ['I want my things back.', 'You still owe me. I wrote it down.'] },
+  neigh: { won1: ['Again? No. Fine. Neigh.', 'I won. I will not talk about it. I won.'], lost1: ['I did not lose. Neigh.', 'That last game never happened.'] },
+  nettie: { won1: ['Chapter two. You, again.', 'I put our last game in my diary.'], lost1: ['I read three more books since then.', 'I found my mistake. Page forty.'] },
+  rook: { won1: ['Our last game got so many views!', 'Chat, the victim is back!'], lost1: ['Chat wants a rematch. I do not. But chat does.', 'I deleted our last game. Technical problems.'] },
+  boris: { won1: ['You came back. Good. I like that.', 'The wall is still standing.'], lost1: ['I built the wall higher.', 'I had a long tea. I thought about you.'] },
+  hush: { won1: ['Again.', 'Still dark in here.'], lost1: ['I was watching you.', 'This time you will not hear me.'] },
+  vera: { won1: ['Your king remembers me. I can tell.', 'Back for more, darling?'], lost1: ['I sharpened everything since then.', 'You will pay for last time.'] },
+  cond: { won1: ['Second movement. From the top.', 'You did not practise. I can see it.'], lost1: ['My orchestra has rehearsed all night.', 'Last time was only the rehearsal.'] },
+  otto: { won1: ['Shall we do that again?', 'What a pleasure to see you again.'], lost1: ['I have thought about our last game. At length.', 'You played well last time. Too well.'] },
+  sable: { won1: ['You came back. Interesting.', 'Again, then.'], lost1: ['It will not happen twice.', 'I remember.'] },
+  nobody: { won1: ['Nobody missed you.', 'Nobody won last time. Remember?'], lost1: ['Nobody remembers our last game.', 'Nobody is angry with you. Very angry.'] },
+  mort: { won1: ['The stairs again. How brave.', 'You did not learn. Good.'], lost1: ['You took one game from me. One.', 'The tower does not forget.'] },
+  nova: { won1: ['Back in orbit already?', 'Welcome back, little star.'], lost1: ['I found your last win. It is still floating outside.', 'Fuel is full again. Ready?'] },
+  kevin: { won1: ['Oh good, it is only you!', 'I won last time! I framed it!'], lost1: ['You again! Somebody lock the doors!', 'I still have bruises from last time.'] },
+  fish: { won1: ['Rematch accepted. Outcome expected.', 'You again. Updating my list of victims.'], lost1: ['Error from last game: corrected.', 'That was a bug. It is fixed.'] },
+  miku: { won1: ['Again, again! I love this!', 'You did not give up! Good!'], lost1: ['You won last time. I did not sleep. Hehe.', 'This time I play seriously. Maybe.'] },
+};

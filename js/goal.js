@@ -5,7 +5,7 @@ import { BOTS } from './bots.js';
 import { known } from './cast.js';
 import { TOPICS } from './road.js';
 
-const beaten = () => BOTS.filter(b => (state.tower[b.id] || {}).w).length, solved = () => Math.max((state.puz.seen || []).length, ((state.fun || {}).cnt || {}).pz || 0), steps = () => ((state.road && state.road.ch) || []).reduce((n, c) => n + Object.keys(c.d || {}).length, 0), round = (x, k) => Math.ceil(x / k) * k, ROAD = Object.keys(TOPICS).length * 9; // every land has eight steps and a gate
+const beaten = () => BOTS.filter(b => (state.tower[b.id] || {}).w).length, solved = () => Math.max((state.puz.seen || []).length, ((state.fun || {}).cnt || {}).pz || 0), steps = () => ((state.road && state.road.ch) || []).reduce((n, c) => n + Object.keys(c.d || {}).length, 0), round = (x, k) => Math.ceil(x / k) * k, ROAD = Object.keys(TOPICS).length * 10; // every land has nine steps and a gate
 /** id: [symbol, colour, words for the value b, where it stands now, the value to reach, a word for the bar] */
 const G = {
   lvl: ['trending-up', '#ffc94d', b => `Reach level ${b}`, () => state.elo, a => round(a + 180, 50), 'level'],

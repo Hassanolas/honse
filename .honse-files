@@ -464,6 +464,7 @@ js/intro.js
 js/lands.js
 js/learn.js
 js/maia-worker.js
+js/match.js
 js/miku.js
 js/moments.js
 js/moods.js
@@ -549,7 +550,10 @@ voice/124.mp3
 voice/125.mp3
 voice/126.mp3
 voice/127.mp3
+voice/129.mp3
 voice/13.mp3
+voice/130.mp3
+voice/132.mp3
 voice/14.mp3
 voice/15.mp3
 voice/16.mp3
@@ -650,6 +654,7 @@ voice/B2.mp3
 voice/B3.mp3
 voice/B4.mp3
 voice/B5.mp3
+voice/B6.mp3
 voice/R0.mp3
 voice/R1.mp3
 voice/R10.mp3

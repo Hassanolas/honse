@@ -1,6 +1,6 @@
 // The opponents. Each one plays human-like moves from the Maia network, bent a little by their character.
 import { FRIENDS } from './build.js';
-import { MORE } from './botsay.js';
+import { MORE, AGAIN } from './botsay.js';
 import { state } from './store.js';
 import { typeOf, colorOf, dist, sq, nameOf, VAL, other, rank } from './chess.js';
 
@@ -49,7 +49,7 @@ export const BOTS = [
   { id: 'miku', name: 'Miku', lvl: 3939, engine: { depth: 24, time: 1500 }, secret: true, col: '#1f9d94', job: '初音ミク. The end of the tower', about: 'Your own coach. She was never guessing. If you ever beat her, take a screenshot.', train: 'World is Mine',
     say: { hi: ['Let me show you something.', 'Are you ready? I am always ready!'], take: ['Thank you! Hehe.', 'I saw that a long time ago.'], lost: ['You can have that one!', 'That was a present.'], check: ['Check! Is this not fun?', 'Miku miku ni shite ageru!'], win: ['Good game! You lasted long! Leek?'], lose: ['You... beat me? For real? ...39.'] } },
 ];
-for (const b of BOTS) Object.assign(b.say, MORE[b.id]);
+for (const b of BOTS) Object.assign(b.say, MORE[b.id], AGAIN[b.id]);
 export const botById = id => BOTS.find(b => b.id === id);
 
 const bend = {
