@@ -1,5 +1,9 @@
 // Icon paths from Lucide (ISC license, lucide.dev)
 export const ICONS = {
+  'annoyed': '<path d="M14 10h2" /> <path d="M8 10h2" /> <path d="M8 16h8" /> <circle cx="12" cy="12" r="10" />',
+  'laugh': '<path d="M15 10V9" /> <path d="M7.084 14.302a5.12 5.12 0 0 0 9.833 0 .24.24 0 0 0-.235-.302H7.32a.24.24 0 0 0-.235.302" /> <path d="M9 10V9" /> <circle cx="12" cy="12" r="10" />',
+  'frown': '<path d="M15 10V9" /> <path d="M9 10V9" /> <path d="M9 16a5 5 0 0 1 6 0" /> <circle cx="12" cy="12" r="10" />',
+  'drama': '<path d="M10 11h.01" /> <path d="M14 6h.01" /> <path d="M18 6h.01" /> <path d="M6.5 13.1h.01" /> <path d="M22 5c0 9-4 12-6 12s-6-3-6-12q0-3 6-3c6 0 6 1 6 3" /> <path d="M17.4 9.9c-.8.8-2 .8-2.8 0" /> <path d="M10.1 7.1C9 7.2 7.7 7.7 6 8.6c-3.5 2-4.7 3.9-3.7 5.6 4.5 7.8 9.5 8.4 11.2 7.4.9-.5 1.9-2.1 1.9-4.7" /> <path d="M9.1 16.5c.3-1.1 1.4-1.7 2.4-1.4" />',
   'chevron-up': '<path d="m18 15-6-6-6 6" />',
   'chevron-down': '<path d="m6 9 6 6 6-6" />',
   'bug': '<path d="M12 20v-9" /> <path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z" /> <path d="M14.12 3.88 16 2" /> <path d="M21 21a4 4 0 0 0-3.81-4" /> <path d="M21 5a4 4 0 0 1-3.55 3.97" /> <path d="M22 13h-4" /> <path d="M3 21a4 4 0 0 1 3.81-4" /> <path d="M3 5a4 4 0 0 0 3.55 3.97" /> <path d="M6 13H2" /> <path d="m8 2 1.88 1.88" /> <path d="M9 7.13V6a3 3 0 1 1 6 0v1.13" />',

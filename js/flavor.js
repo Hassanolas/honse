@@ -1,6 +1,7 @@
 // The personal and playful layer of a game: goals, memory of earlier mistakes, roasts, references, combos.
 import { typeOf, colorOf, nameOf, rank, file, dist, other, VAL } from './chess.js';
 import { ref, roast, calm1 } from './talk.js';
+import { isRude } from './persona.js';
 import { words } from './say.js';
 import { state, getGame } from './store.js';
 import { YOU } from './you.js';
@@ -29,7 +30,7 @@ export function dejavu(n) {
 
 /** Was that REALLY stupid? Then she drops the smile for one line. Returns {head, calm, mood} or null */
 export function rage(n, level) {
-  if (state.set.roast === 'kind') return null; const w = n.why; if (!w) return null; const v = victim(w), cheap = HANG.includes(w.k) && ['queen', 'rook', 'knight', 'bishop'].includes(v) && (n.drop || 0) >= 2.4, mate1 = (w.k === 'missMate' && /right there/.test(words(w.text))) || w.k === 'allowMate' || w.k === 'stalemate';
+  if (state.set.roast === 'kind') return null; const w = n.why; if (!w) return null; if (isRude()) { if (n.c !== 'blunder' && Math.random() < .5) return null; const v = victim(w), p = HANG.includes(w.k) && ['queen', 'rook', 'knight', 'bishop'].includes(v) && (n.drop || 0) > 1.4 ? v : null; return n.c === 'inaccuracy' ? null : { head: roast(w.k === 'missMate' && !/right there/.test(words(w.text)) ? 'any' : w.k, p, level), calm: calm1(), mood: 'snap', piece: p }; } const v = victim(w), cheap = HANG.includes(w.k) && ['queen', 'rook', 'knight', 'bishop'].includes(v) && (n.drop || 0) >= 2.4, mate1 = (w.k === 'missMate' && /right there/.test(words(w.text))) || w.k === 'allowMate' || w.k === 'stalemate';
   if (!(n.c === 'blunder' && cheap) && !mate1 && !((n.drop || 0) >= 5 && n.c === 'blunder')) return null; if (state.set.roast === 'mild' && !(v === 'queen' || mate1)) return null;
   return { head: roast(w.k, cheap ? v : null, level), calm: calm1(), mood: 'snap', piece: v };
 }

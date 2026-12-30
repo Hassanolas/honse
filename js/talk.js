@@ -3,6 +3,7 @@
 import { pick } from './ui.js';
 import { state } from './store.js';
 import { RJ, RR, RCALM, RPOKE } from './rooktalk.js';
+import { joke1, roast1, calm1 as calm0, poke1 } from './persona.js';
 const R1 = () => state.set.co === 'rook';
 
 const L = {
@@ -46,7 +47,8 @@ export const JOKES = [...new Set(Object.values(L).flat().map(x => x[0]))];
 let last = 0, used = [];
 /** a joke for this event, or '' nearly always. force: something so special that it may skip the waiting time */
 export function ref(ev, force = false) {
-  const now = Date.now(); if (R1() && RJ[ev]) { if (state.set.refs === 'off' || (!force && (now - last < (state.set.refs === 'lots' ? 15000 : 50000) || Math.random() > .55))) return ''; const l = RJ[ev].filter(t => !used.includes(t)); if (!l.length) return ''; last = now; const t = pick(l); used.push(t); if (used.length > 14) used.shift(); return `<span class="aside">${t}</span>`; } if (!L[ev] || state.set.refs === 'off' || (!force && now - last < (state.set.refs === 'lots' ? 15000 : 60000))) return '';
+  const now = Date.now(), J = joke1(ev); if (J !== undefined) { if (!J || state.set.refs === 'off' || (!force && (now - last < (state.set.refs === 'lots' ? 15000 : 50000) || Math.random() > .55))) return ''; last = now; return `<span class="aside">${J}</span>`; }
+  if (R1() && RJ[ev]) { if (state.set.refs === 'off' || (!force && (now - last < (state.set.refs === 'lots' ? 15000 : 50000) || Math.random() > .55))) return ''; const l = RJ[ev].filter(t => !used.includes(t)); if (!l.length) return ''; last = now; const t = pick(l); used.push(t); if (used.length > 14) used.shift(); return `<span class="aside">${t}</span>`; } if (!L[ev] || state.set.refs === 'off' || (!force && now - last < (state.set.refs === 'lots' ? 15000 : 60000))) return '';
   for (const [t, p] of L[ev].filter(([t]) => !used.includes(t)).sort(() => Math.random() - .5)) if (Math.random() < p) { last = now; used.push(t); if (used.length > 14) used.shift(); return `<span class="aside">${t}</span>`; } return '';
 }
 
@@ -66,14 +68,14 @@ const RM = {
 let rUsed = [];
 /** k: kind of mistake, piece: what was lost, level: how many in this game already */
 export function roast(k, piece, level = 0) {
-  const R = R1() ? RR : RM; let pool = k === 'missMate' ? R.missMate : k === 'allowMate' ? R.allowMate : k === 'stalemate' ? R.stalemate : piece === 'queen' ? R.queen : piece === 'rook' ? R.rook : piece === 'knight' && Math.random() < .75 ? R.knight : k === 'ignored' ? R.ignored : piece === 'bishop' ? R.bishop : R.any;
+  const p1 = roast1(k, piece, level); if (p1) return p1; const R = R1() ? RR : RM; let pool = k === 'missMate' ? R.missMate : k === 'allowMate' ? R.allowMate : k === 'stalemate' ? R.stalemate : piece === 'queen' ? R.queen : piece === 'rook' ? R.rook : piece === 'knight' && Math.random() < .75 ? R.knight : k === 'ignored' ? R.ignored : piece === 'bishop' ? R.bishop : R.any;
   if (level >= 2 && Math.random() < .5) pool = R.again; let l = pool.filter(x => !rUsed.includes(x)); if (!l.length) { l = R.any.filter(x => !rUsed.includes(x)); if (!l.length) { rUsed = []; l = R.any; } }
   const x = pick(l); rUsed.push(x); if (rUsed.length > 22) rUsed.shift(); return x;
 }
 /** and then she smiles again */
 const CALM = ['Hehe! Okay! So, what happened:', 'Anyway! Look:', 'Ahem. Now nicely:', 'Okay, okay! Let me show you:'];
-export const calm1 = () => pick(R1() ? RCALM : CALM);
-export const ROASTS = Object.values(RM).flat(), CALMS = CALM; export const pokes = () => (R1() ? RPOKE : POKE);
+export const calm1 = () => calm0() || pick(R1() ? RCALM : CALM);
+export const ROASTS = Object.values(RM).flat(), CALMS = CALM; export const pokes = () => poke1() || (R1() ? RPOKE : POKE);
 
 export const SONGS = [['うみたがり', 'cqTgOnIMaJM'], ['トウテツ', 'tMOLbTL8uBI'], ['エンゼル92', 'Yt5-aNnDvBE'], ['コインロッカーベイビー', 'QA5zuzc1WYA'], ['うみなおし', 'Tu2xgl1303M'], ['ホワイトハッピー', 'rYymKe82y0c'], ['マインドブランド', 'NIABFcVB3Is'], ['脳内革命ガール', 'sjr-tPFADpM'], ['パケットヒーロー', 'eXKoaIaSqPQ'], ['ファシネイター', 'UShV3NXq00U']];
 

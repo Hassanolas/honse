@@ -2,10 +2,11 @@
 import { el, $, $$, wait, pick, calm, icon } from './ui.js';
 import { blip, play } from './sound.js';
 import { pokes } from './talk.js';
+import { quip1, moodHi } from './persona.js';
 import { RQ, RHUNG, chat as rookOn, say as rookChat } from './rooktalk.js';
 import { fxOn } from './fx.js';
 import { CLASS } from './coach.js';
-import { CAST, pic, moodOf, honseLine, stage, co, coName, face, flaps, look, show, coachImg } from './cast.js';
+import { CAST, pic, moodOf, honseLine, stage, co, coName, face, flaps, look, show, coachImg, sheetOf, hello } from './cast.js';
 import { rich, words, squares } from './say.js';
 import { speak, hush, onTalk, on as voiceOn, canSpeak, wake, load, warm } from './voice.js';
 import { state, save } from './store.js';
@@ -14,7 +15,8 @@ const MOODS = ['neutral', 'happy', 'talk', 'point', 'think', 'shock', 'scream', 
 export const HON = { mood: 'neutral' };
 /** a figure for cards and heroes */
 export const figure = (m, c = '', who = 'miku') => `<div class="bod ${c}">${who === 'miku' ? coachImg(co(), m, 'fim') : `<img class="fim${who === 'honse' ? ' hav' : ''}" src="${pic(who, m)}" alt="" draggable="false">`}</div>`;
-let loaded = false; export const preload = () => { if (loaded) return; loaded = true; const c = co(), L = c === 'lumi' ? ['', '_t'].map(t => `img/lumi/${state.set.fit || 'n'}${t}.webp`) : [...new Set(MOODS.flatMap(m => { const k = face(c, m); return [look(c, k)[0], ...(flaps(c, k) ? [look(c, k, 1)[0]] : [])]; }))]; let k = 0; const nx = () => { const u = L[k++]; if (!u) return; const i = new Image(); i.onload = i.onerror = nx; i.src = u; }; nx(); nx(); };
+/** her two pictures with all faces, before they are needed */
+const seen = new Set(); export const preload = () => { for (const u of [sheetOf(co()), sheetOf(co(), 1)]) if (!seen.has(u)) { seen.add(u); const i = new Image(); i.onerror = () => seen.delete(u); i.src = u; } };
 
 /** how long one word takes to appear, in milliseconds */
 export const PACE = { slow: 190, normal: 125, fast: 70 }; const pace = () => PACE[state.set.pace] || PACE.normal;
@@ -24,24 +26,27 @@ export const tempo = () => ({ slow: 1.4, fast: .65 })[state.set.pace] || 1; expo
 /** her box. say({mood, badge, head, text, big, loud, line, hon, extra, instant}) resolves when everybody could read it (true) or when something else came (false) */
 export class Miku {
   constructor(host) {
-    this.root = el(`<section class="coach" aria-label="${coName()}, your coach"><div class="cam"><div class="rays"></div><b class="tag">${coName()}</b><button class="mute" hidden></button><div class="bod lead">${coachImg(co(), 'neutral', 'fim')}</div><b class="jd" hidden></b></div><div class="say" aria-live="polite"><div class="txs"><h2></h2><p></p></div><div class="ftr"><button class="pgb" hidden aria-label="Next page"></button><div class="xt"></div><div class="slot"></div></div><button class="prv" hidden aria-label="What did she say before?" title="What did she say before?">${icon('rotate-ccw')}</button></div></section>`);
+    this.root = el(`<section class="coach" aria-label="${coName()}, your coach"><div class="cam"><div class="rays"></div><b class="tag">${coName()}</b><button class="mute" hidden></button><div class="bod lead">${coachImg(co(), '=' + (this.key = face(co(), 'neutral')), 'fim')}</div><b class="jd" hidden></b></div><div class="say" aria-live="polite"><div class="txs"><h2></h2><p></p></div><div class="ftr"><button class="pgb" hidden aria-label="Next page"></button><div class="xt"></div><div class="slot"></div></div><button class="prv" hidden aria-label="What did she say before?" title="What did she say before?">${icon('rotate-ccw')}</button></div></section>`);
     host.append(this.root); const $1 = s => $(s, this.root); this.cam = $1('.cam'); this.bod = $1('.bod'); this.img = $1('.fim'); this.box = $1('.say'); this.sc = $1('.txs'); this.slot = $1('.slot'); this.pb = $1('.pgb'); this.tops = [0]; this.pg = 0; this.h = $1('h2'); this.p = $1('.say p'); this.xt = $1('.xt'); this.mt = $1('.mute'); this.jd = $1('.jd'); this.pv = $1('.prv'); this.n = 0; this.pv.addEventListener('click', e => { e.stopPropagation(); this.before(); }); this.cur = Promise.resolve(true); preload(); this.sound(); rookOn(this.root); load().then(() => { this.sound(); warm(QUIPS); });
     this.cam.addEventListener('click', e => { if (!e.target.closest('.mute')) this.poke(); }); this.mt.addEventListener('click', () => { wake(); state.set.vo = state.set.vo === 0 ? 1 : 0; save(); if (!state.set.vo) hush(); else if (this.last) speak(this.last); this.sound(); });
     this.box.addEventListener('click', e => { const w = e.target.closest('.pw'); if (w && w.dataset.sq) return void this.ping([w.dataset.sq]); if (e.target.closest('button,a,.ftr')) return; if (this.tops.length > 1) return this.flip(); if (!this.over) this.skip(); }); this.pb.addEventListener('click', e => { e.stopPropagation(); this.flip(); });
+    const F = $1('.ftr'); new MutationObserver(() => { cancelAnimationFrame(this.tr); this.tr = requestAnimationFrame(() => this.tight()); }).observe(F, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
     // more buttons under her box, a turned phone, another window size: fit again
     if (window.ResizeObserver) { const ro = new ResizeObserver(() => { cancelAnimationFrame(this.fr); this.fr = requestAnimationFrame(() => { if (this.root.isConnected) this.fit(); else ro.disconnect(); }); }); ro.observe(this.sc); ro.observe(host); }
-    this.off = onTalk(t => { if (!this.root.isConnected) return this.off(); this.cam.classList.toggle('talking', t); this.flap(t); this.sound(); });
+    this.blink(); const cc = () => { if (!this.root.isConnected) return removeEventListener('coach', cc); this.now = ''; this.mood('happy'); const t = moodHi() || hello(); if (this.over !== false) this.say({ mood: 'happy', head: t, loud: true, instant: true, hon: false }); }; addEventListener('coach', cc); this.off = onTalk(t => { if (!this.root.isConnected) return this.off(); this.cam.classList.toggle('talking', t); this.flap(t); this.sound(); });
   }
   sound() { this.mt.hidden = !canSpeak(); const v = voiceOn(); this.mt.innerHTML = icon(v ? 'volume-2' : 'volume-x'); this.mt.setAttribute('aria-label', v ? 'Turn her voice off' : 'Turn her voice on'); this.mt.classList.toggle('off', !v); }
   /** her mouth while the sound plays */
   flap(on) { clearInterval(this.fl); const c = co(), k = this.key || face(c, this.now || 'neutral'), set = t => show(this.img, c, k, t); if (!on || !flaps(c, k)) { if (this.now) set(false); return; } let t = false; this.fl = setInterval(() => { t = !t; set(t); }, 130); }
+  /** her eyes close for a moment now and then, while nothing else happens */
+  blink() { clearTimeout(this.bkT); this.bkT = setTimeout(() => { if (!this.root.isConnected) return; const k = this.key; if (!calm() && k === 'neutral' && !document.hidden && !document.body.dataset.boss && !this.cam.classList.contains('talking')) { show(this.img, co(), 'blink', 1); setTimeout(() => { if (this.key === k && !this.cam.classList.contains('talking')) show(this.img, co(), k); }, 135); } this.blink(); }, 2300 + Math.random() * 3800); }
   mood(m, big = false) {
     if (!MOODS.includes(m)) m = 'neutral'; if (this.now !== m) { this.now = m; clearInterval(this.fl); this.key = face(co(), m); show(this.img, co(), this.key); if (!calm()) this.act(m); this.cam.dataset.bg = BG[m] || ''; if (!calm()) this.bod.animate([{ transform: 'translateX(-50%) scale(1.12,.84) translateY(8%)' }, { transform: 'translateX(-50%) scale(.94,1.08) translateY(-4%)' }, { transform: 'translateX(-50%) scale(1)' }], { duration: 330, easing: 'cubic-bezier(.3,1.6,.5,1)' }); }
     this.cam.classList.toggle('big', !!big && fxOn()); clearTimeout(this.bt); if (big) this.bt = setTimeout(() => this.cam.classList.remove('big'), 1700);
   }
-  /** what the body does with a feeling. only for coaches of our own */
+  /** what the body does with a feeling */
   act(m) {
-    if (!co()) return; const T = 'translateX(-50%) ', A = { happy: [['', 0], ['translateY(-9%) rotate(-3deg)', .3], ['translateY(0) rotate(3deg)', .6], ['', 1]], hype: [['', 0], ['translateY(-16%) scale(1.06)', .25], ['translateY(0) scale(1.08,.9)', .5], ['translateY(-10%)', .75], ['', 1]], shock: [['', 0], ['translateX(-4%)', .15], ['translateX(4%)', .3], ['translateX(-3%)', .45], ['translateX(2%)', .6], ['', 1]], scream: [['', 0], ['scale(1.18)', .2], ['scale(1.12) rotate(2deg)', .4], ['scale(1.16) rotate(-2deg)', .6], ['', 1]], sad: [['', 0], ['translateY(4%) rotate(-3deg)', .5], ['', 1]], think: [['', 0], ['rotate(-5deg)', .5], ['', 1]], snap: [['', 0], ['scale(1.12) translateY(3%)', .3], ['', 1]] }[{ wow: 'hype', mind: 'hype', thumb: 'happy', cry: 'sad', facepalm: 'sad', oops: 'shock', angry: 'snap', sus: 'think' }[m] || m]; if (!A) return;
+    if (document.body.dataset.boss) return; const T = 'translateX(-50%) ', A = { happy: [['', 0], ['translateY(-9%) rotate(-3deg)', .3], ['translateY(0) rotate(3deg)', .6], ['', 1]], hype: [['', 0], ['translateY(-16%) scale(1.06)', .25], ['translateY(0) scale(1.08,.9)', .5], ['translateY(-10%)', .75], ['', 1]], shock: [['', 0], ['translateX(-4%)', .15], ['translateX(4%)', .3], ['translateX(-3%)', .45], ['translateX(2%)', .6], ['', 1]], scream: [['', 0], ['scale(1.18)', .2], ['scale(1.12) rotate(2deg)', .4], ['scale(1.16) rotate(-2deg)', .6], ['', 1]], sad: [['', 0], ['translateY(4%) rotate(-3deg)', .5], ['', 1]], think: [['', 0], ['rotate(-5deg)', .5], ['', 1]], snap: [['', 0], ['scale(1.12) translateY(3%)', .3], ['', 1]] }[{ wow: 'hype', mind: 'hype', thumb: 'happy', cry: 'sad', facepalm: 'sad', oops: 'shock', angry: 'snap', sus: 'think' }[m] || m]; if (!A) return;
     setTimeout(() => { if (this.now === m && this.root.isConnected) this.bod.animate(A.map(([t, o]) => ({ transform: T + t, offset: o })), { duration: m === 'hype' ? 900 : 620, easing: 'ease-in-out' }); }, 340);
   }
   /** Honse, wherever his face stands in this view */
@@ -58,8 +63,10 @@ export class Miku {
     const B = this.box, s = this.sc; if (!B.isConnected || !s.clientHeight) return; const at = this.pg; this.p.style.paddingBottom = ''; this.pb.hidden = true; B.classList.remove('s1', 's2');
     if (this.long()) { B.classList.add('s1'); if (this.long()) { B.classList.add('s2'); if (this.long()) { B.classList.remove('s2'); this.pb.hidden = false; } } }
     const T = [0], H = s.clientHeight, W = $$('.w', s); if (this.long()) { for (let y = 0; T.length < 14;) { const w = W.find(w => w.offsetTop + w.offsetHeight > y + H + 1); if (!w || w.offsetTop - 1 <= y) break; y = w.offsetTop - 1; T.push(y); } const need = T[T.length - 1] + H - s.scrollHeight; if (need > 0) this.p.style.paddingBottom = Math.ceil(need) + 'px'; }
-    this.tops = T; this.pb.hidden = T.length < 2; this.turn(Math.min(at, T.length - 1), true);
+    this.tops = T; this.pb.hidden = T.length < 2; this.turn(Math.min(at, T.length - 1), true); this.tight();
   }
+  /** the buttons in her box never push into each other: small words go first */
+  tight() { const F = this.pb.parentElement; if (!F || !F.clientWidth) return; F.classList.remove('t1', 't2', 't3'); for (const c of ['t1', 't2', 't3']) { if (F.scrollWidth <= F.clientWidth + 1) return; F.classList.add(c); } }
   /** page i of her text */
   turn(i, now) { const n = this.tops.length, l = i >= n - 1; this.pg = i; this.sc.scrollTo({ top: this.tops[i], behavior: now || calm() ? 'auto' : 'smooth' }); if (n > 1) { this.pb.innerHTML = `<span>${i + 1}/${n}</span>${icon(l ? 'chevron-up' : 'chevron-down')}`; this.pb.setAttribute('aria-label', l ? 'Back to the first page' : 'Next page'); this.pb.classList.toggle('lst', l); } }
   /** somebody reads on by hand: then all words are there, and nothing turns the page any more */
@@ -98,7 +105,7 @@ export const Q = {
 };
 const HUNG = { queen: ['Not the queen!', 'The queen! Nooo!'], rook: ['Your rook!', 'Nooo, the rook!'], bishop: ['Poor bishop!'], knight: ['The poor horse!'], pawn: ['There goes a pawn!'] };
 const LQ = { brilliant: ['Sparkle sparkle! What a move!', 'My lights went on all by themselves!'], great: ['Ooh! I felt that in my ribbons!', 'Splash! Great find!'], best: ['Blub! The best one!', 'That was smooth like water!', 'La la la! Perfect!'], good: ['Floats nicely!', 'Blub blub! Good!'], mistake: ['Ouch! That one stings!', 'Oh no, a cold current!'], blunder: ['My lights went out!', 'Blub? BLUB?!'], miss: ['It swam right past you!'] };
-export const quip = (c, piece) => { const rk = co() === 'rook', H = rk ? RHUNG : HUNG, q = rk ? RQ : Q; if (rk) rookChat(c); if (piece && H[piece] && (c === 'blunder' || c === 'mistake')) return pick(H[piece]); if (co() === 'lumi' && LQ[c] && Math.random() < .4) return pick(LQ[c]); return pick(q[c] || q.good); };
+export const quip = (c, piece) => { const rk = co() === 'rook', H = rk ? RHUNG : HUNG, q = rk ? RQ : Q; if (rk) rookChat(c); const x = quip1(c, piece); if (x) return x; if (piece && H[piece] && (c === 'blunder' || c === 'mistake')) return pick(H[piece]); if (co() === 'lumi' && LQ[c] && Math.random() < .4) return pick(LQ[c]); return pick(q[c] || q.good); };
 export const QUIPS = [...Object.values(Q).flat(), ...Object.values(HUNG).flat()], LUMI = Object.values(LQ).flat();
 export const MOOD = { brilliant: 'mind', great: 'hype', best: 'happy', excellent: 'happy', good: 'neutral', book: 'neutral', forced: 'neutral', inaccuracy: 'think', mistake: 'oops', miss: 'shock', blunder: 'scream' };
 export const moodFor = (c, piece) => (c === 'blunder' && piece === 'queen' ? 'facepalm' : c === 'blunder' && piece === 'rook' ? 'cry' : MOOD[c] || 'neutral');

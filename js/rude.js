@@ -15,6 +15,7 @@ export const MX = {
   calm: ['Fine. Here is what you fucked up:', 'Okay, genius. Look:', 'Now listen, dumbass, I only say this once:', 'Shut up and look at this:', 'Breathe. Both of us. Look:'],
   q: { inaccuracy: ['Meh. Weak.', 'That was kind of shit.'], mistake: ['That sucks!', 'Bad move, dumbass!', 'Ugh. Really?'], miss: ['You missed it, idiot!', 'It was right there, genius!'], blunder: ['What the fuck!', 'Oh, for fuck\'s sake!', 'Holy shit, no!'] },
   lose: ['You lost. Shocking. Absolutely nobody is surprised.', 'You got destroyed. Want to do that again, dumbass?', 'Well, that was a shitshow.'], win: ['You won? Holy shit. Do that again!', 'A win! Even a broken clock, dumbass. But I am proud of you.'],
+  sure: ['Are you fucking sure about that?', 'Seriously? That one? Look again, dumbass.', 'Stop! Do not touch that! Look again, idiot!'],
   on: 'Oh, you want it rough? Fine, dumbass. You asked for it.',
 };
 /** The Rook */
@@ -32,5 +33,6 @@ export const RX = {
   calm: ['Okay, dumbass, replay:', 'Let me explain it slowly, because apparently I have to:', 'Look at this mess:'],
   q: { inaccuracy: ['Weak! So weak!'], mistake: ['That is a shit move!', 'No! Bad! Bad!'], miss: ['How do you miss that?!'], blunder: ['What the hell!', 'Fucking unbelievable!'] },
   lose: ['We lost! We fucking lost! Turn off the stream!', 'What a disaster. What an absolute shitshow.'], win: ['We won! How the hell did we win that?!', 'You beautiful bastard! You did it!'],
+  sure: ['Are you out of your goddamn mind? Look again!', 'Wait! What the hell are you doing? Look again!'],
   on: 'No more family friendly stream? Alright. Let\'s fucking go.',
 };

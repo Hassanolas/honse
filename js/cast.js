@@ -1,6 +1,7 @@
 // The cast. Miku coaches (and has a secret), Honse is you, King Kevin worries.
 import { FRIENDS } from './build.js';
 import { state } from './store.js';
+import { FACES, md, hi1 } from './persona.js';
 
 export const CAST = { miku: { name: 'Miku', col: '#1a9c92' }, honse: { name: 'Honse', col: '#2b5f86' }, kevin: { name: 'King Kevin', col: '#8a2433' } };
 // every feeling the app knows, and the picture each of them has for it
@@ -13,32 +14,39 @@ const AS = {
 const BOSS = { happy: 'b_happy', hype: 'b_happy', proud: 'b_neutral', point: 'b_happy', shock: 'b_sad', sad: 'b_sad', angry: 'b_sad' };
 const boss = () => typeof document !== 'undefined' && !!document.body.dataset.boss;
 export const moodOf = (who, m) => { const k = (AS[who] && AS[who][m]) || m; return who === 'miku' && boss() && !/^b_/.test(k) ? BOSS[k] || 'b_neutral' : k; };
-/** faces that also have a second mouth, so she really talks */
 /** who can be the coach */
-export const COACHES = { '': { name: 'Miku', about: 'Cheerful, silly, always there', her: 'her' }, lumi: { name: 'Lumi', about: 'A little jellyfish who sings. Has clothes for every mood', her: 'her' }, rook: { name: 'The Rook', about: 'Streams everything. Loves one piece the most', her: 'his' } };
+export const COACHES = {
+  '': { name: 'Miku', about: 'Cheerful, silly, always there' }, lumi: { name: 'Lumi', about: 'A little jellyfish who sings' }, rook: { name: 'The Rook', about: 'Streams everything. Loves one piece the most' },
+  nobody: { name: 'Nobody', about: 'An empty cloak. Nobody believes in you' }, sarge: { name: 'The Sergeant', about: 'A pawn who has seen everything. He shouts' }, wisp: { name: 'Wisp', about: 'A very shy ghost. Sorry in advance' },
+};
 export const co = () => (COACHES[state.set.co] ? state.set.co : '');
 /** how the coach says hello */
-export const HELLO = { '': 'Hi hi! I am Miku, and I am your coach now!', lumi: 'Hi hi! I am Lumi, and I am your coach now!', rook: 'Hello hello hello! I am The Rook, and we are live!' };
+export const hello = () => hi1() || { '': 'Hi hi! I am Miku, and I am your coach now!', lumi: 'Hi hi! I am Lumi, and I am your coach now!', rook: 'Hello hello hello! I am The Rook, and we are live!' }[co()] || 'Hi hi!';
 /** texts that name the coach name the one who is there. opponents, songs and the settings keep their names */
 export function rename(root) { const n = coName(); if (n === 'Miku' || !root || !root.querySelectorAll) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: t => (t.nodeValue.includes('Miku') && !t.parentElement.closest('.setp,.tw,[data-x=miku],.scene,.keepn') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) }), L = []; while (w.nextNode()) L.push(w.currentNode); for (const t of L) t.nodeValue = t.nodeValue.replace(/\bMiku\b/g, n); root.querySelectorAll('[placeholder*=Miku],[aria-label*=Miku]').forEach(e => { for (const a of ['placeholder', 'aria-label']) if (e.hasAttribute(a)) e.setAttribute(a, e.getAttribute(a).replace(/\bMiku\b/g, n)); }); } export const coName = () => COACHES[co()].name;
-const LU = ['neutral', 'happy', 'laugh', 'wink', 'think', 'point', 'shock', 'scream', 'angry', 'snap', 'sad', 'cry', 'hype', 'love', 'dizzy', 'sleep', 'cool', 'oops', 'sing', 'proud', 'sus', 'wow', 'wave'], LT = ['neutral', 'happy', 'wink', 'think', 'point', 'angry', 'snap', 'sad', 'hype', 'cool', 'proud', 'sus', 'wow'];
-/** Lumi has more than one face for most feelings, so she never looks the same twice in a row */
-const LM = { neutral: ['neutral', 'neutral', 'wave'], happy: ['happy', 'wink', 'proud', 'laugh', 'cool'], talk: ['neutral'], point: ['point'], think: ['think', 'sus'], shock: ['shock'], scream: ['scream'], facepalm: ['cry', 'dizzy'], sad: ['sad'], cry: ['cry'], sus: ['sus'], angry: ['angry'], hype: ['hype', 'love', 'sing'], mind: ['wow', 'love'], thumb: ['cool', 'wink'], oops: ['oops', 'dizzy'], wow: ['wow'], snap: ['snap'] };
-const RM = { neutral: 'neutral', happy: 'happy', talk: 'neutral', point: 'point', think: 'think', shock: 'shock', scream: 'scream', facepalm: 'sad', sad: 'sad', cry: 'sad', sus: 'think', angry: 'angry', hype: 'hype', mind: 'hype', thumb: 'happy', oops: 'shock', wow: 'shock', snap: 'angry' }, RT = ['neutral', 'happy', 'think', 'point', 'angry', 'sad', 'hype']; let lastL = '';
-/** the face for a feeling. c: which coach */
-export function face(c, m) { if (c === 'lumi') { if (!LM[m]) return LU.includes(m) ? m : 'neutral'; const l = LM[m].filter(x => x !== lastL || LM[m].length < 2); return (lastL = l[Math.floor(Math.random() * l.length)]); } if (c === 'rook') return RM[m] || (RT.includes(m) ? m : 'neutral'); return moodOf('miku', m); }
-export const flaps = (c, k) => (c === 'lumi' ? LT.includes(k) : c === 'rook' ? RT.includes(k) : talks(k));
+/** all faces in the order of the sheets: five in a row. and those with another mouth: four in a row, the last one is a blink */
+export const LU = ['neutral', 'happy', 'laugh', 'wink', 'think', 'point', 'shock', 'scream', 'angry', 'snap', 'sad', 'cry', 'hype', 'love', 'dizzy', 'sleep', 'cool', 'oops', 'sing', 'proud', 'sus', 'wow', 'wave', 'evil', 'grump'], LT = ['neutral', 'happy', 'wink', 'think', 'point', 'angry', 'snap', 'sad', 'hype', 'cool', 'proud', 'sus', 'wow', 'evil', 'grump', 'blink'];
+/** more than one face for most feelings, so nobody looks the same twice in a row */
+const GM = { neutral: ['neutral', 'neutral', 'wave'], happy: ['happy', 'wink', 'proud', 'laugh', 'cool'], talk: ['neutral'], point: ['point'], think: ['think', 'sus'], shock: ['shock'], scream: ['scream'], facepalm: ['cry', 'dizzy'], sad: ['sad'], cry: ['cry'], sus: ['sus'], angry: ['angry'], hype: ['hype', 'love', 'sing'], mind: ['wow', 'love'], thumb: ['cool', 'wink'], oops: ['oops', 'dizzy'], wow: ['wow'], snap: ['snap'] };
+/** what some of them do differently */
+const OWN = { rook: { facepalm: ['cry', 'angry'], snap: ['angry', 'snap'], thumb: ['cool'] }, sarge: { neutral: ['neutral'], happy: ['happy', 'proud', 'laugh'], facepalm: ['angry', 'scream'], sad: ['sad', 'grump'], snap: ['angry', 'snap'], hype: ['hype', 'proud'], thumb: ['cool', 'proud'], oops: ['angry', 'oops'] }, nobody: { neutral: ['neutral'], happy: ['happy', 'wink', 'proud'], hype: ['hype', 'laugh'], facepalm: ['sus', 'cry'], thumb: ['cool'] }, wisp: { neutral: ['neutral'], happy: ['happy', 'love', 'wink'], thumb: ['happy', 'cool'], scream: ['scream', 'shock'], facepalm: ['cry', 'dizzy'], angry: ['grump', 'angry'], snap: ['snap', 'sus'] } }; let last = '';
+/** the face for a feeling, in the mood of the day. c: which coach. '=happy': exactly this face */
+export function face(c, m) { if (m[0] === '=') return m.slice(1); if (/^b_/.test(m)) return m; if (!c && boss()) return moodOf('miku', m); const l0 = (FACES[md()] || {})[m] || (OWN[c] || {})[m] || GM[m]; if (!l0) return LU.includes(m) ? m : 'neutral'; const l = l0.length > 1 ? l0.filter(x => x !== last) : l0, a = l.length ? l : l0; return (last = a[Math.floor(Math.random() * a.length)]); }
+const TALKS = ['b_neutral', 'b_happy'];
+/** can this face talk? */
+export const flaps = (c, k) => TALKS.includes(k) || (LT.includes(k) && k !== 'blink');
+/** what they wear: Miku and Lumi each have a wardrobe of their own */
+export const wears = c => (c === 'lumi' ? state.set.fit : c === '' ? state.set.mfit : '') || '';
+export const sheetOf = (c, t, f = wears(c)) => (c === 'lumi' ? `img/lumi/${f || 'n'}` : `img/co/${c || 'miku'}${f ? '_' + f : ''}`) + (t ? '_t' : '') + '.webp';
 const BL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 /** [picture, style] of a face. t: with an open mouth, f: other clothes than now */
-export function look(c, k, t, f = state.set.fit || '') { if (c !== 'lumi') return [c === 'rook' ? `img/cast/rook_${k}${t ? '_t' : ''}.webp` : `img/cast/miku_${k}${t ? '_t' : ''}.webp`, '']; const L = t ? LT : LU, n = t ? 4 : 5, i = Math.max(0, L.indexOf(k)); return [BL, `background:url(img/lumi/${f || 'n'}${t ? '_t' : ''}.webp) ${(i % n) * 100 / (n - 1)}% ${Math.floor(i / n) * 100 / (n - 1)}%/${n * 100}% ${n * 100}% no-repeat`]; }
+export function look(c, k, t, f) { if (/^b_/.test(k)) return [`img/cast/miku_${k}${t ? '_t' : ''}.webp`, '']; const L = t ? LT : LU, n = t ? 4 : 5, i = Math.max(0, L.indexOf(k)); return [BL, `background:url(${sheetOf(c, t, f)}) ${(i % n) * 100 / (n - 1)}% ${Math.floor(i / n) * 100 / (n - 1)}%/${n * 100}% ${n * 100}% no-repeat`]; }
 /** puts a face on an <img> */
 export function show(im, c, k, t) { const [u, s] = look(c, k, t); im.style.background = ''; if (s) im.style.cssText = im.style.cssText.replace(/background[^;]*;?/g, '') + s; if (im.getAttribute('src') !== u) im.src = u; }
-/** a small picture for lists. Lumi's come from one strip with all her clothes, so nobody has to load every sheet */
-const FO = ['', 'win', 'dark', 'space', 'stream', 'gry'];
-export const coachSmall = (c, f = state.set.fit || '') => (c === 'lumi' ? `<i class="cim lsm" role="img" aria-label="Lumi" style="background:url(img/lumi/small.webp) ${Math.max(0, FO.indexOf(f)) * 20}% 0/600% 100%"></i>` : coachImg(c, 'happy'));
-export const coachImg = (c, m, cls = '', f) => { const [u, s] = look(c, c === 'lumi' && LU.includes(m) ? m : face(c, m), 0, f); return `<img class="${cls} cim" src="${u}" style="${s}" alt="" draggable="false">`; };
-const TALKS = new Set(['neutral', 'happy', 'point', 'think', 'shock', 'sad', 'angry', 'snap', 'b_neutral', 'b_happy']);
-export const talks = k => TALKS.has(k);
+/** small pictures for lists: everybody in every outfit on one sheet, six in a row, so no list has to load the big ones */
+const SMALL = ['lumi', 'lumi_win', 'lumi_dark', 'lumi_space', 'lumi_stream', 'lumi_gry', 'miku', 'miku_win', 'miku_dark', 'miku_space', 'miku_stream', 'miku_gry', 'miku_sea', 'rook', 'nobody', 'sarge', 'wisp'];
+export const coachSmall = (c, f = wears(c)) => { const i = Math.max(0, SMALL.indexOf((c || 'miku') + (f ? '_' + f : ''))); return `<i class="cim lsm" role="img" aria-label="${COACHES[c].name}" style="background:url(img/co/small.webp) ${(i % 6) * 20}% ${Math.floor(i / 6) * 50}%/600% 300%"></i>`; };
+export const coachImg = (c, m, cls = '', f) => { const [u, s] = look(c, face(c, m), 0, f); return `<img class="${cls} cim" src="${u}" style="${s}" alt="" draggable="false">`; };
 
 // ---------- Honse grows with the best level you ever had
 const need = i => (state.base || 364) + [0, 56, 186, 336, 536][i];

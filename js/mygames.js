@@ -12,6 +12,7 @@ import { state, getGame, fetchGame, addGame, xp } from './store.js';
 import { botById } from './bots.js';
 import { moodFor, quip, beat } from './miku.js';
 import { roast, ref } from './talk.js';
+import { say1 } from './persona.js';
 import { victim } from './flavor.js';
 import { play as snd } from './sound.js';
 import { confetti } from './fx.js';
@@ -115,7 +116,7 @@ class Review {
     for (let i = 0; i < this.n; i++) {
       if (!ok()) return; const s = S[i], k = key.get(i), mine = s.turn === me; if (k && mine && BAD.includes(s.c)) { if (!(await this.line({ mood: 'think', head: 'Stop! Look at this.', text: 'What would you play here?' }, id))) return; if (!this.skip) await wait(900); if (!ok()) return; }
       this.go(i + 1, { mute: !k }); if (!k) { snd(this.mv[i].cap ? 'capture' : 'move'); await (this.skip ? wait(40) : beat(i < 8 ? 850 : 620)); continue; } this.skip = false; const w = s.why || {}, bad = BAD.includes(s.c), piece = bad ? victim(w) : null; this.b.judge(this.mv[i].to, s.c, { big: true }); if (this.mv[i]) this.zoom(this.mv[i].to);
-      let head = quip(s.c, bad ? piece : null), text = esc(bad ? w.text || '' : w.lead || w.text || ''), mood = mine ? moodFor(s.c, piece) : bad ? 'wow' : 'shock'; if (mine && s.c === 'blunder' && state.set.roast !== 'kind') { head = roast(w.k, piece, stupid); mood = 'snap'; stupid++; } if (!mine && bad) { head = pick(['They slipped!', 'A present for you!', 'And they just give it away!']); text = S[i + 1] && !BAD.includes(S[i + 1].c) ? 'And you saw it!' : 'Did you see it? Watch what you did.'; }
+      let head = quip(s.c, bad ? piece : null), text = esc(bad ? w.text || '' : w.lead || w.text || ''), mood = mine ? moodFor(s.c, piece) : bad ? 'wow' : 'shock'; if (mine && s.c === 'blunder' && state.set.roast !== 'kind') { head = roast(w.k, piece, stupid); mood = 'snap'; stupid++; } if (!mine && bad) { head = say1('gift') || pick(['They slipped!', 'A present for you!', 'And they just give it away!']); text = S[i + 1] && !BAD.includes(S[i + 1].c) ? 'And you saw it!' : 'Did you see it? Watch what you did.'; }
       const now = mine ? s.wa : 1 - s.wa; if (was !== null && was > .7 && now < .3) text += ref('collapse', true); if (was !== null && was < .3 && now > .65) text += ref('comeback', true); was = now; if (!(await this.line({ mood, badge: s.c, big: s.c === 'blunder' || s.c === 'brilliant', head: esc(head), text }, id))) return; await wait(500); if (!ok()) return; this.zoom(null);
     }
     if (!ok()) return; const won = g.res === 'win', a = Math.round((g.acc && g.acc[me]) || 0); await this.card(won ? 'YOU WON' : wl(g) ? 'YOU LOST' : 'A DRAW', how[g.res] || ''); if (!ok()) return; if (won) confetti(); snd(won ? 'win' : 'lose'); const f = {}; S.forEach(s => { if (s.turn === me && BAD.includes(s.c) && s.why && s.why.skill) f[s.why.skill] = (f[s.why.skill] || 0) + 1; }); const t = Object.entries(f).filter(([x]) => SKILLS[x] && x !== 'plans').sort((x, y) => y[1] - x[1])[0]; xp(5);

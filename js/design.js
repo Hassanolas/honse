@@ -26,8 +26,8 @@ export const LOOKS = {
 export const own = () => { const o = state.set.own || ['#1d2433', '#ff9e5e']; return brew(o[0], o[1]); };
 export const swatch = id => { const l = id === 'own' ? own() : LOOKS[id][1]; if (Array.isArray(l)) return l; const c = l.split(' '); return [c[0], c[9], c[12]]; };
 export const isDay = id => { const l = id === 'own' ? own() : LOOKS[id][1]; return lum(Array.isArray(l) ? l[0] : l.slice(0, 7)) > .55; };
-/** Lumi's clothes */
-export const FITS = { '': ['Normal', 'shirt'], win: ['Winter', 'snowflake'], dark: ['Dark', 'moon'], space: ['Space', 'rocket'], stream: ['Streamer', 'headphones'], gry: ['MARETU', 'bandage'] };
+/** clothes for Lumi, and for Miku */
+export const FITS = { '': ['Normal', 'shirt'], win: ['Winter', 'snowflake'], dark: ['Dark', 'moon'], space: ['Space', 'rocket'], stream: ['Streamer', 'headphones'], gry: ['MARETU', 'bandage'] }, MFITS = { ...FITS, sea: ['The sea', 'waves'] };
 /** sounds of the pieces */
 export const PACKS = { auto: ['Fits the pieces', 'wand-sparkles'], wood: ['Wood', 'tree-palm'], soft: ['Soft', 'cloud'], retro: ['Old console', 'gamepad-2'], metal: ['Metal', 'trophy'], glass: ['Glass', 'gem'], water: ['Water', 'waves'], stone: ['Stone', 'mountain'] };
 /** complete looks: one tap and everything fits together. b: one board for everything, nothing: every place has its own */
@@ -37,7 +37,7 @@ export const KITS = {
   gold: { n: 'Champion', s: 'Gold, silver, dark wood', look: 'vinyl', pieces: 'p3', psty: 'gold', fit: '', one: 'walnut' }, space: { n: 'Out there', s: 'Very far from home', look: 'galaxy', pieces: 'bug', psty: 'gold', fit: 'space', one: 'stars' }, candy: { n: 'Sweet', s: 'Pink on pink', look: 'blossom', pieces: 'swe', psty: '2d', fit: '', one: 'candy' }, shop: { n: 'Sweet shop', s: 'Please don\'t lick the pieces', look: 'sugar', pieces: 'swe', psty: '3d', fit: '', one: 'mintc' }, ghost: { n: 'Haunted house', s: 'They only want to play', look: 'haunt', pieces: 'gho', psty: '3d', fit: 'dark', one: 'attic' }, club: { n: 'Chess club', s: 'Like in a tournament', look: 'coffee', pieces: 'classic', psty: '2d', fit: '', one: 'walnut' },
 };
 export const kitOn = k => { const s = state.set, x = KITS[k]; return s.look === x.look && s.pieces === x.pieces && (s.psty || '3d') === x.psty && (s.fit || '') === x.fit && (s.one || '') === x.one && !s.pcol; };
-export function wear(k) { const { n, s: _, ...x } = KITS[k]; Object.assign(state.set, x, { pcol: null }); save(); }
+export function wear(k) { const { n, s: _, ...x } = KITS[k]; Object.assign(state.set, x, { mfit: k === 'pir' ? 'sea' : x.fit, pcol: null }); save(); }
 /** colours, sizes and everything else that sits on the page itself */
 export function dress() {
   const s = state.set, B = document.body, L = LOOKS[s.look] ? s.look : '', v = L === 'own' ? own() : LOOKS[L][1]; B.dataset.look = L; const day = typeof v === 'string' && lum(v.slice(0, 7)) > .55; B.dataset.pat = s.nopat ? '' : LOOKS[L][2] || ''; B.dataset.day = day ? 1 : ''; const l = typeof v === 'string' ? v.split(' ') : null; K.forEach((k, i) => (l ? B.style.setProperty('--' + k, l[i]) : B.style.removeProperty('--' + k))); for (const [k, i] of [['--hero', 13], ['--herob', 1]]) l ? B.style.setProperty(k, l[i]) : B.style.removeProperty(k); l ? B.style.setProperty('--herot', '#fff') : B.style.removeProperty('--herot');
