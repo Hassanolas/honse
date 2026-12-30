@@ -165,7 +165,11 @@ export class Pos {
     return from < 0 ? this._m : this._m.filter(m => m.from === from);
   }
   find(uci) { return this.moves().find(m => m.uci === uci) || null; }
-  go(uci) { const m = this.find(uci); return m ? this.play(m) : null; }
+  /** plays a known move. for going through whole games: it only checks this one move, not all the others */
+  go(uci) {
+    if (this._m || !uci) { const m = uci && this.find(uci); return m ? this.play(m) : null; } const f = sq(uci.slice(0, 2)), t = sq(uci.slice(2, 4)), x = uci.slice(4);
+    for (const m of this.pseudo()) if (m.from === f && m.to === t && (m.promo || '') === x) { m.uci = uci; const q = this.play(m); return q.inCheck(this.turn) ? null : q; } return null;
+  }
   /** same position with the other side to move, to see what is threatened */
   pass() { const n = this.clone(); n.turn = other(this.turn); n.ep = -1; return n; }
 

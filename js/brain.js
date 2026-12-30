@@ -1,6 +1,6 @@
 // Starts the two engines once and shares them: Stockfish (what is best) and Maia (what a human would do).
 import { Engine } from './engine.js';
-import { loadBook } from './review.js';
+import { loadBookSoftly } from './review.js';
 import { state } from './store.js';
 
 let eng = null, bad = false, died = 0;
@@ -31,4 +31,4 @@ export async function human(hist, elo, opp = elo) {
 /** the network's scale for the player: measured on real games, it sits about 250 above chess.com */
 export const myLevel = () => Math.max(600, Math.min(2400, (state.elo || 364) + 250));
 
-let bk = null; export const book = () => bk || (bk = fetch('data/openings.json').then(r => r.json()).then(loadBook).catch(() => null));
+let bk = null; export const book = () => bk || (bk = fetch('data/openings.json').then(r => r.json()).then(x => loadBookSoftly(x)).catch(() => null));

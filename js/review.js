@@ -5,15 +5,18 @@ import { win } from './engine.js';
 import { facts, sayFacts, judge, badWhy, plainReply, gameAccuracy, walk } from './coach.js';
 
 let BOOK = null; // Map: position key -> [eco, name] ; positions along the way have name of the last named one
-export function loadBook(rows) {
-  BOOK = new Map(); const steps = new Set(); const cache = new Map([['', new Pos()]]);
+function* reading(rows) {
+  const B = new Map(), steps = new Set(), cache = new Map([['', new Pos()]]);
   for (const [eco, name, line] of rows) {
     const u = line.split(' '); let path = '', p = cache.get('');
     for (const m of u) { const np = path ? path + ' ' + m : m; let q = cache.get(np); if (!q) { q = p.go(m); cache.set(np, q); } p = q; path = np; steps.add(p.key()); }
-    BOOK.set(p.key(), [eco, name]);
+    B.set(p.key(), [eco, name]); yield;
   }
-  BOOK.steps = steps; return BOOK;
+  B.steps = steps; return B;
 }
+export function loadBook(rows) { const g = reading(rows); let r; do r = g.next(); while (!r.done); return (BOOK = r.value); }
+/** the same in small bites, so the screen never stands still for it */
+export async function loadBookSoftly(rows, bite = 5) { const g = reading(rows); for (;;) { const t = performance.now(); let r; do r = g.next(); while (!r.done && performance.now() - t < bite); if (r.done) return (BOOK = r.value); await new Promise(f => setTimeout(f, 0)); } }
 export const inBook = pos => !!BOOK && BOOK.steps.has(pos.key());
 export const bookName = pos => (BOOK && BOOK.get(pos.key())) || null;
 

@@ -44,13 +44,16 @@ export function look(c, k, t, f) { if (/^b_/.test(k)) return [`img/cast/miku_${k
 /** puts a face on an <img> */
 // The live coach is painted: every face is cut out of the big sheet once and kept small. A phone would throw the big sheet away and load it again for every movement of her mouth, and that flickers.
 const BIG = new Map(), CELL = new Map();
-const whole = u => { let p = BIG.get(u); if (!p) { p = new Promise(r => { const i = new Image(); i.decoding = 'async'; i.onload = () => r(i); i.onerror = () => { BIG.delete(u); r(null); }; i.src = u; }); BIG.set(u, p); if (BIG.size > 4) BIG.delete(BIG.keys().next().value); } return p; };
+/** the big sheet, unpacked once and in the background, so nothing else has to wait for it */
+const whole = u => { let p = BIG.get(u); if (!p) { p = (async () => { if (globalThis.createImageBitmap) try { const r = await fetch(u); if (r.ok) return await createImageBitmap(await r.blob()); } catch (e) { /* then the old way */ } return new Promise(r => { const i = new Image(); i.decoding = 'async'; i.onload = () => r(i); i.onerror = () => { BIG.delete(u); r(null); }; i.src = u; }); })(); BIG.set(u, p); if (BIG.size > 4) BIG.delete(BIG.keys().next().value); } return p; };
 /** one face, ready to paint. id: sheet#number, n: how many stand in a row */
 function cell(u, i, n) {
   const id = `${u}#${i}`; let p = CELL.get(id); if (p) return p;
-  p = whole(u).then(async im => { if (!im) { CELL.delete(id); return null; } const w = im.naturalWidth / n, h = im.naturalHeight / n, x = (i % n) * w, y = Math.floor(i / n) * h; if (globalThis.createImageBitmap) try { return await createImageBitmap(im, x, y, w, h); } catch (e) { /* older browsers cut it out by hand */ } const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, x, y, w, h, 0, 0, w, h); return c; });
+  p = whole(u).then(async im => { if (!im) { CELL.delete(id); return null; } const w = (im.naturalWidth || im.width) / n, h = (im.naturalHeight || im.height) / n, x = (i % n) * w, y = Math.floor(i / n) * h; if (globalThis.createImageBitmap) try { return await createImageBitmap(im, x, y, w, h); } catch (e) { /* older browsers cut it out by hand */ } const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, x, y, w, h, 0, 0, w, h); return c; });
   CELL.set(id, p); if (CELL.size > 44) CELL.delete(CELL.keys().next().value); return p;
 }
+/** gets the faces of a coach ready before anybody needs them */
+export const warmFaces = c => Promise.all([whole(sheetOf(c)), whole(sheetOf(c, 1))]);
 /** paints a face of coach c onto a canvas. the old face stays until the new one is there. resolves true when it is */
 export function paint(cv, c, k, t) {
   const b = /^b_/.test(k), u = b ? `img/cast/miku_${k}${t ? '_t' : ''}.webp` : sheetOf(c, t), n = b ? 1 : t ? 4 : 5, i = b ? 0 : Math.max(0, (t ? LT : LU).indexOf(k)), id = `${u}#${i}`; if (cv._f === id) return cv._p; cv._f = id; cv._ok = false;

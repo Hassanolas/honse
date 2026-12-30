@@ -6,7 +6,7 @@ import { quip1, moodHi } from './persona.js';
 import { RQ, RHUNG, chat as rookOn, say as rookChat } from './rooktalk.js';
 import { fxOn } from './fx.js';
 import { CLASS } from './coach.js';
-import { CAST, pic, moodOf, honseLine, stage, co, coName, face, flaps, paint, coachImg, sheetOf, hello } from './cast.js';
+import { CAST, pic, moodOf, honseLine, stage, co, coName, face, flaps, paint, warmFaces, coachImg, sheetOf, hello } from './cast.js';
 import { rich, words, squares } from './say.js';
 import { speak, hush, onTalk, on as voiceOn, canSpeak, wake, load, warm } from './voice.js';
 import { state, save } from './store.js';
@@ -16,7 +16,7 @@ export const HON = { mood: 'neutral' };
 /** a figure for cards and heroes */
 export const figure = (m, c = '', who = 'miku') => `<div class="bod ${c}">${who === 'miku' ? coachImg(co(), m, 'fim') : `<img class="fim${who === 'honse' ? ' hav' : ''}" src="${pic(who, m)}" alt="" draggable="false">`}</div>`;
 /** her two pictures with all faces, before they are needed */
-const seen = new Set(); export const preload = () => { for (const u of [sheetOf(co()), sheetOf(co(), 1)]) if (!seen.has(u)) { seen.add(u); const i = new Image(); i.onerror = () => seen.delete(u); i.src = u; } };
+export const preload = () => { warmFaces(co()); };
 
 /** how long one word takes to appear, in milliseconds */
 export const PACE = { slow: 190, normal: 125, fast: 70 }; const pace = () => PACE[state.set.pace] || PACE.normal;
