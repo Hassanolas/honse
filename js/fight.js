@@ -11,14 +11,14 @@ const POW = ['BONK!', 'POW!', 'KICK!', 'BAM!', 'THWACK!', 'NEIGH!'], AU = ['OUCH
 const hearts = (n, all) => `<span class="hps" aria-label="${n} of ${all} hearts">${Array.from({ length: all }, (_, i) => `<i class="${i < n ? 'on' : ''}">${icon(i < n ? 'heart' : 'heart-crack')}</i>`).join('')}</span>`;
 
 export class Fight {
-  constructor(st, who, { hp = 3, me = 3 } = {}) { this.st = st; this.bot = botById(who) || botById('pip'); this.who = this.bot.id; this.hp = hp; this.me = me; this.all = 3; this.k = Math.floor(Math.random() * POW.length); this.lines = {}; }
+  constructor(st, who, { hp = 3, me = 3 } = {}) { this.st = st; this.bot = botById(who) || botById('pip'); this.who = this.bot.id; this.hp = hp; this.me = me; this.all = 3; this.top = Math.max(3, hp); this.k = Math.floor(Math.random() * POW.length); this.lines = {}; }
   face(m) { return `img/bots/${this.who}_${m}.webp`; }
   /** one of their sentences, and never the same twice in a row */
   line(k) { const S = this.bot.say || {}, l = S[k] || S.take || ['...'], o = l.filter(x => x !== this.lines[k]), t = pick(o.length ? o : l); return (this.lines[k] = t); }
   /** the two of them and their hearts, on top of the board */
   hud() {
     const h = $('.hd', this.st.root); let f = $('.fhd', h); if (!f) { f = el('<div class="fhd"></div>'); $('.dots', h).after(f); this.st.root.classList.add('fight'); }
-    f.innerHTML = `<img src="${pic('honse', this.me > 1 ? 'cool' : 'sad')}" alt="Honse">${hearts(this.me, this.all)}<b>${this.time !== undefined ? `<span class="ftm${this.time < 6 ? ' low' : ''}">${this.time}</span>` : 'VS'}</b>${hearts(this.hp, this.all)}<img class="r" src="${this.face(this.hp > 1 ? 'neutral' : 'sad')}" alt="${esc(this.bot.name)}">`;
+    f.innerHTML = `<img src="${pic('honse', this.me > 1 ? 'cool' : 'sad')}" alt="Honse">${hearts(this.me, this.all)}<b>${this.time !== undefined ? `<span class="ftm${this.time < 6 ? ' low' : ''}">${this.time}</span>` : 'VS'}</b>${hearts(this.hp, this.top)}<img class="r" src="${this.face(this.hp > 1 ? 'neutral' : 'sad')}" alt="${esc(this.bot.name)}">`;
   }
   /** how many seconds are left in this round. nothing: no clock */
   clock(t) { this.time = t; const b = $('.fhd b', this.st.root); if (b) { b.innerHTML = t === undefined ? 'VS' : `<span class="ftm${t < 6 ? ' low' : ''}">${t}</span>`; if (t !== undefined && t < 6 && t > 0) snd('tick'); } }

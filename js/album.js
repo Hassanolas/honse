@@ -1,6 +1,6 @@
 // The album: every brilliant move and every checkmate of the player stays here, and the scene can be played again.
 import { $, esc, icon, clicks, wait } from './ui.js';
-import { Pos, START, other } from './chess.js';
+import { Pos, START, other, onward } from './chess.js';
 import { Stage } from './stage.js';
 import { mini } from './board.js';
 import { state, save, getGame } from './store.js';
@@ -13,7 +13,7 @@ import { play as snd } from './sound.js';
 
 /** the pages of one game that belong into the album */
 export function best(g, who) {
-  const o = []; let p = new Pos(g.fen || START); (g.steps || []).forEach((s, i) => { const q = p.go(s.uci); if (!q) return; if (s.turn === g.me) { const mate = q.inCheck() && !q.moves().length; if (mate || s.c === 'brilliant') o.push({ f: p.fen(), u: s.uci, k: mate ? 'm' : 'b', me: g.me, who, at: g.at || g.date * 1000, i, h: g.coached ? 1 : undefined }); } p = q; }); return o;
+  const o = []; let p = new Pos(g.fen || START); (g.steps || []).forEach((s, i) => { const q = onward(p, s); if (!q) return; if (s.turn === g.me) { const mate = q.inCheck() && !q.moves().length; if (mate || s.c === 'brilliant') o.push({ f: p.fen(), u: s.uci, k: mate ? 'm' : 'b', me: g.me, who, at: g.at || g.date * 1000, i, h: g.coached ? 1 : undefined }); } p = q; }); return o;
 }
 /** a new game is over: keep what was great */
 export function keep(g) { const n = best(g, g.bot); if (!n.length) return 0; state.album = [...(state.album || []), ...n].slice(-60); save(); return n.length; }

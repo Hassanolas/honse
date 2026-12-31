@@ -9,7 +9,7 @@ import { state } from './store.js';
 import { walk, land, gone, gait, spin, arrive } from './setfx.js';
 
 let SET = 'p3', STY = '3d', INK = {}, job = 0;
-const fresh = () => { $$('.pc').forEach(p => { p.style.backgroundImage = pieceUrl(p.dataset.p); }); $$('img[data-pc]').forEach(i => { const u = src(i.dataset.pc); if (i.getAttribute('src') !== u) i.src = u; }); };
+const fresh = () => { $$('.pc').forEach(p => { p.style.backgroundImage = pieceUrl(p.dataset.k || p.dataset.p); }); $$('img[data-pc]').forEach(i => { const u = src(i.dataset.pc); if (i.getAttribute('src') !== u) i.src = u; }); };
 /** set, style and, when somebody wants them, own colours for both sides: {w, b} */
 export function setPieces(s, st, col) { SET = SETS[s] ? s : 'p3'; STY = styleOf(SET, st); const id = ++job, own = col && !SETS[SET].secret ? col : null; if (!own && single(SET, STY)) { INK = {}; return fresh(); } Promise.all(['w', 'b'].map(c => cut(SET, STY, c, own && own[c]))).then(([w, b]) => { if (id !== job) return; INK = { w, b }; fresh(); }).catch(() => { if (id === job) { INK = {}; fresh(); } }); }
 export const src = (p, set = SET, st = STY) => { const c = colorOf(p) || 'w', k = p.toUpperCase(); return set === SET && INK[c] ? INK[c][k] : (single(set, st) || single('p3', '3d'))(c, k); };
@@ -33,7 +33,10 @@ export class Board {
   squares() { let h = ''; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const f = this.flip ? 7 - x : x, r = this.flip ? y : 7 - y, d = (x + y) % 2; h += `<i class="${d ? 'd' : 'l'}">${x === 0 && state.set.names ? `<b class="r">${r + 1}</b>` : ''}${y === 7 && state.set.names ? `<b class="f">${'abcdefgh'[f]}</b>` : ''}</i>`; } this.sqs.innerHTML = h; }
   turn(flip) { if (this.flip === flip) return; this.flip = flip; this.squares(); for (const [s, p] of this.els) this.put(p, s); this.paint(); }
   put(p, s) { const [x, y] = this.xy(s); p.style.transform = `translate(${x * 100}%,${y * 100}%)`; }
-  make(c, s) { const p = el(`<div class="pc" data-p="${c}"></div>`); p.style.backgroundImage = pieceUrl(c); this.put(p, s); this.pcs.append(p); return p; }
+  /** a piece puts its clothes on. skin: somebody decided that everybody looks different today */
+  wear(p, c) { p.dataset.p = c; if (this.skin) p.dataset.k = this.skin(c); else delete p.dataset.k; p.style.backgroundImage = pieceUrl(p.dataset.k || c); }
+  redress() { for (const p of this.els.values()) this.wear(p, p.dataset.p); }
+  make(c, s) { const p = el(`<div class="pc" data-p="${c}"></div>`); this.wear(p, c); this.put(p, s); this.pcs.append(p); return p; }
 
   /** show a position. o.move: the move that led here (animated), o.quiet: no sound */
   set(pos, o = {}) {
@@ -44,7 +47,7 @@ export class Board {
       if (m.cap && this.els.has(foe)) { const d = this.els.get(foe); this.els.delete(foe); const [cx, cy, w] = this.center(foe), pop = () => { if (!anim) return d.remove(); gone(d, cx, cy, w, colorOf(m.cap)); }; if (o.slow && anim) setTimeout(pop, 380); else pop(); }
       this.els.delete(m.from); this.els.set(m.to, p);
       if (m.castle) { const h = m.piece === 'K' ? 0 : 56, a = m.castle === 'k' ? h + 7 : h, b = m.castle === 'k' ? h + 5 : h + 3; const r = this.els.get(a); if (r) { this.els.delete(a); this.els.set(b, r); } }
-      if (m.promo) { p.dataset.p = pos.b[m.to]; p.style.backgroundImage = pieceUrl(pos.b[m.to]); }
+      if (m.promo) this.wear(p, pos.b[m.to]);
     }
     // match what is there with what should be there
     const want = new Map(); pos.b.forEach((c, s) => c && want.set(s, c)); const spare = [];
@@ -116,7 +119,7 @@ export class Board {
   /** the planned move, if it can be played now. forgets it either way */
   planned() { const p = this.plan; this.plan = null; this.pre = null; if (!p) return null; const m = this.pos.moves(p[0]).find(z => z.to === p[1] && (!z.promo || z.promo === 'q')); this.paint(); if (!m) snd('select'); return m || null; }
   goes(a, b) { return this.early ? (this.pos.dream(a).includes(b) ? [{ from: a, to: b, early: true }] : []) : this.pos.moves(a).filter(m => m.to === b); }
-  can(s) { const p = this.pos && this.pos.b[s]; if (this.early) return !!p && colorOf(p) === this.pre; return p && this.free && (this.free === 'both' || this.free === colorOf(p)) && colorOf(p) === this.pos.turn && this.pos.moves(s).length > 0; }
+  can(s) { const p = this.pos && this.pos.b[s]; if (p && this.o.lock && this.o.lock(s)) return false; if (this.early) return !!p && colorOf(p) === this.pre; return p && this.free && (this.free === 'both' || this.free === colorOf(p)) && colorOf(p) === this.pos.turn && this.pos.moves(s).length > 0; }
   enable(c) { this.free = c; this.root.classList.toggle('on', !!c); if (!c) { this.sel = -1; this.paint(); } else if (this.sel >= 0) this.paint(); }
   down(e) {
     this.root.classList.remove('kb');

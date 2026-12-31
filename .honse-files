@@ -8,6 +8,7 @@ data/course.js
 data/openings.json
 data/puzzles.json
 data/repertoire.js
+data/season.js
 data/starts.js
 engine/maia.wasm
 engine/source/build-maia.sh
@@ -420,6 +421,7 @@ img/toon/wR.svg
 index.html
 js/account.js
 js/after.js
+js/again.js
 js/album.js
 js/app.js
 js/ask.js
@@ -430,6 +432,7 @@ js/basement.js
 js/basepics.js
 js/board.js
 js/boards.js
+js/boss.js
 js/bots.js
 js/botsay.js
 js/brain.js
@@ -510,6 +513,7 @@ js/stage.js
 js/starts.js
 js/stats.js
 js/store.js
+js/story.js
 js/talk.js
 js/talklevel.js
 js/team.js
@@ -577,7 +581,9 @@ voice/145.mp3
 voice/146.mp3
 voice/147.mp3
 voice/148.mp3
+voice/149.mp3
 voice/15.mp3
+voice/150.mp3
 voice/16.mp3
 voice/17.mp3
 voice/18.mp3
@@ -672,11 +678,15 @@ voice/98.mp3
 voice/99.mp3
 voice/B0.mp3
 voice/B1.mp3
+voice/B10.mp3
 voice/B2.mp3
 voice/B3.mp3
 voice/B4.mp3
 voice/B5.mp3
 voice/B6.mp3
+voice/B7.mp3
+voice/B8.mp3
+voice/B9.mp3
 voice/R0.mp3
 voice/R1.mp3
 voice/R10.mp3
@@ -743,17 +753,7 @@ voice/R65.mp3
 voice/R66.mp3
 voice/R67.mp3
 voice/R68.mp3
-voice/R69.mp3
 voice/R7.mp3
-voice/R70.mp3
-voice/R71.mp3
-voice/R72.mp3
-voice/R73.mp3
-voice/R74.mp3
-voice/R75.mp3
-voice/R76.mp3
-voice/R77.mp3
-voice/R78.mp3
 voice/R8.mp3
 voice/R9.mp3
 voice/bots.json

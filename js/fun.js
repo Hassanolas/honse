@@ -1,4 +1,4 @@
-// All games in one place, each with what it is good for: the completely different ones, chess with a twist, things for two, and a board to try something on.
+// All games in one place: the one that helps most, the three big ones, and one door each for strange rules, the middle of a game, a friend, and a free board.
 import { mkCard } from './partner.js';
 import { $, esc, icon, clicks, sheet, toast } from './ui.js';
 import { state } from './store.js';
@@ -9,7 +9,7 @@ import { fun } from './basement.js';
 import { soloDone, N } from './solo.js';
 import { can, user } from './cloud.js';
 import { waits, waitRow, waitClicks } from './resume.js';
-import { MODES, big, bestMode, habit, worst } from './guide.js';
+import { MODES, big, bestMode, habit, worst, helps } from './guide.js';
 import { practice } from './starts.js';
 import { you } from './you.js';
 
@@ -22,20 +22,21 @@ export function against(title, text, go, pickNear = true) {
   const L = BOTS.filter(b => !b.secret && b.id !== 'fish'), near = [...L].sort((a, b) => Math.abs(a.lvl - state.elo - 60) - Math.abs(b.lvl - state.elo - 60))[0]; const d = sheet(`<h2 class="h">${title}</h2><p class="sub">${text}</p><div class="agl">${L.map(b => `<button data-b="${b.id}" class="${pickNear && b === near ? 'on' : ''}"><img src="img/bots/${b.id}_neutral.webp" alt="" loading="lazy"><b>${esc(b.name)}</b><small>${diff(b)[0]}</small></button>`).join('')}</div>`, { cls: 'wide' });
   const o = $('.agl .on', d.root); if (o) requestAnimationFrame(() => o.scrollIntoView({ block: 'center' })); d.root.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b) { d.close(); go(b.dataset.b); } });
 }
-/** three small games and chess with a twist, each with what it is good for. on top the one that helps this player most */
+/** on top the game that helps this player most, then the three big ones, and four doors for everything else */
 export function games(host, o, nav) {
   let alive = true; const draw = () => {
-    const W = waits('base ride solo free pass room'), k0 = bestMode(), T = MODES[k0], row = (k, i, c, t, s) => `<button class="lstg" data-do="${k}"><span class="sy" style="background:${c}">${icon(i)}</span><span><b>${t}</b><small>${s}</small></span>${icon('chevron-right')}</button>`, card = (k, d, x, c, i, t, s, gd) => `<button data-do="${d}" data-x="${x}" style="--c:${c}"${k ? ' class="wd"' : ''}><span class="sy">${icon(i)}</span><b>${t}</b><small>${s}</small><em>${icon('target')}Good for ${gd}</em></button>`, m = (k, wide) => card(wide, 'mode', k, MODES[k].col, MODES[k].ic, MODES[k].t, MODES[k].s, MODES[k].gd);
+    const W = waits('base ride solo free pass room'), k0 = bestMode(), T = MODES[k0], row = (k, i, c, t, s) => `<button class="lstg" data-do="${k}"><span class="sy" style="background:${c}">${icon(i)}</span><span><b>${t}</b><small>${s}</small></span>${icon('chevron-right')}</button>`;
     host.innerHTML = `<div class="page funp"><header class="pt"><span class="sy" style="background:#b79cf2">${icon('gamepad-2')}</span><div><h1>Games</h1></div></header>${waitRow(W)}${mkCard()}
     ${big({ k: 'Good for you right now', ki: 'target', ic: T.ic, col: T.col, t: T.t, s: habit(worst(T.sk)) || `Good for ${T.gd}.`, min: T.min }, 'mode', k0)}
     <section class="sec"><h2>Something completely different</h2>${covers()}</section>
-    <section class="sec"><h2>Chess, but different</h2><div class="knd">${['horses', 'pawns', 'checks', 'hill'].map(k => m(k)).join('')}${m('odds', 1)}</div></section>
-    <section class="sec"><h2>Straight into the action</h2><div class="knd">${card(0, 'prac', 'middle', '#ffc94d', 'swords', 'A middle game', 'The opening is already done.', 'making a plan')}${card(0, 'prac', 'end', '#5fd0c5', 'flag', 'An endgame', 'Only a few pieces are left.', 'bringing it home')}</div></section>
-    <section class="sec"><h2>For two</h2><div class="rows">${row('pass', 'users', '#ffc94d', 'Two players, one screen', 'As a team against Miku, or against each other')}${row('duel', 'timer', '#ff8ac0', 'Puzzle duel', 'The same ten puzzles for both. Who is faster?')}${can() ? row('online', 'globe', '#5fb7e8', 'Play online', user() ? 'Invite somebody to a real game' : 'First you need your login') : ''}</div></section>
-    <section class="sec"><h2>Try things out</h2><div class="rows">${row('free', 'hand', '#8fca57', 'Free board', 'Move anything, set up anything, and see what is best')}</div><button class="asd" data-do="aside">${icon('layers')}Three more games, put aside</button></section></div>`; waitClicks(host, W, nav);
+    <section class="sec"><h2>And also</h2><div class="rows">${row('odd', 'shuffle', '#b79cf2', 'Chess with a strange rule', 'Six horses each, three checks win, only pawns, and more')}${row('skipo', 'swords', '#ffc94d', 'Skip the opening', 'Start right in the middle game, or in an endgame')}${row('two2', 'users', '#ff8ac0', 'With a friend', can() ? 'On one screen, or online' : 'On one screen, or the same puzzles')}${row('free', 'hand', '#8fca57', 'Free board', 'Move anything, set up anything, and see what is best')}</div></section></div>`; waitClicks(host, W, nav);
   };
   draw(); you().then(() => alive && draw());
   const odds = () => { const d = sheet(`<h2 class="h">What do they leave at home?</h2><div class="mnu">${Object.entries(LEAVE).map(([k, [t, i]]) => `<button data-l="${k}">${icon(i)}<span><b>${t}</b></span></button>`).join('')}</div>`); d.root.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) { d.close(); against(LEAVE[b.dataset.l][0], 'Against whom? Try somebody you could never beat.', w => nav('game', funGame('odds', w, null, b.dataset.l)), false); } }); }, kind = k => against(KINDS[k][0], KINDS[k][1], b => nav('game', funGame(k, b)));
-  clicks(host, { mk: () => nav('partner'), mode: k => (k === 'odds' ? odds() : KINDS[k] ? kind(k) : nav(...(k === 'solo' ? ['solo'] : MODES[k].go({})))), prac: k => nav('game', practice(k)), pass: () => nav('pass'), duel: () => nav('duel'), online: () => (user() ? nav('online') : (toast('Make your login first'), nav('settings', { tab: 'me' }))), free: () => nav('free'), aside: () => { const d = sheet(`<h2 class="h">Put aside</h2><p class="sub">Funny once, but you learn less from them.</p><div class="mnu">${ASIDE.map(k => `<button data-k="${k}">${icon(KINDS[k][2])}<span><b>${KINDS[k][0]}</b><small>${KINDS[k][1]}</small></span></button>`).join('')}</div>`); d.root.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { d.close(); kind(b.dataset.k); } }); } });
+  /** a short list to choose from: [key, symbol, title, one line, a tag] */
+  const choose = (t, sub, L, go) => { const d = sheet(`<h2 class="h">${t}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}<div class="mnu">${L.map(([k, i, a, b, tag]) => `<button data-k="${k}">${icon(i)}<span><b>${a}${tag ? ` <i class="fyt">${tag}</i>` : ''}</b><small>${b}</small></span></button>`).join('')}</div>`); d.root.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { d.close(); go(b.dataset.k); } }); };
+  const strange = () => { const K = ['horses', 'pawns', 'checks', 'hill', 'odds'].sort((a, b) => helps(MODES[b].sk) - helps(MODES[a].sk)); choose('Chess with a strange rule', '', [...K.map((k, i) => [k, MODES[k].ic, MODES[k].t, MODES[k].s, !i && helps(MODES[k].sk) ? 'Good for you' : '']), ...ASIDE.map(k => [k, KINDS[k][2], KINDS[k][0], KINDS[k][1]])], k => (k === 'odds' ? odds() : kind(k))); };
+  const action = () => choose('Skip the opening', '', [['middle', 'swords', 'A middle game', 'The opening is already done. Good for making a plan'], ['end', 'flag', 'An endgame', 'Only a few pieces are left. Good for bringing it home']], k => nav('game', practice(k))), friend = () => choose('With a friend', '', [['pass', 'users', 'Two players, one screen', 'As a team against Miku, or against each other'], ['duel', 'timer', 'Puzzle duel', 'The same ten puzzles for both. Who is faster?'], ...(can() ? [['online', 'globe', 'Play online', user() ? 'Invite somebody to a real game' : 'First you need your login']] : [])], k => (k !== 'online' ? nav(k) : user() ? nav('online') : (toast('Make your login first'), nav('settings', { tab: 'me' }))));
+  clicks(host, { odd: strange, skipo: action, two2: friend, mk: () => nav('partner'), mode: k => (k === 'odds' ? odds() : KINDS[k] ? kind(k) : nav(...(k === 'solo' ? ['solo'] : MODES[k].go({})))), prac: k => nav('game', practice(k)), pass: () => nav('pass'), duel: () => nav('duel'), online: () => (user() ? nav('online') : (toast('Make your login first'), nav('settings', { tab: 'me' }))), free: () => nav('free') });
   return { destroy() { alive = false; } };
 }

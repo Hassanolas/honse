@@ -1,11 +1,12 @@
 // My games: every game you played, the move-by-move look back, and Miku's recap show. And the page with your biggest problems.
+import { now as lesNow } from './learn.js';
 import { lvBoth, relabel } from './labels.js';
 import { seeks, SEEK } from './seek.js';
 import { fixIt, can } from './ownles.js';
 import { yearRow, countIn } from './year.js';
 import { $, $$, el, esc, icon, clicks, wait, pick, sheet, toast, seg, segVal, segs, calm } from './ui.js';
 import { big, foe } from './guide.js';
-import { Pos, START, readPgn, typeOf } from './chess.js';
+import { Pos, START, readPgn, typeOf, onward } from './chess.js';
 import { Stage, Explorer, badge, taken, BAD, mineGreen } from './stage.js';
 import { CLASS, headline, did, reach, facts, sayFacts, badWhy, plainReply } from './coach.js';
 import { win } from './engine.js';
@@ -59,10 +60,10 @@ function lastOne(d) { const a = state.games[state.games.length - 1], r = d && d.
 /** its three most important moments, in the order they happened */
 function lastCard(g) {
   const W = whichGame(g), b = botById(g.bot), my = g.steps.map((s, i) => [s, i]).filter(([s]) => s.turn === g.me), weigh = s => (s.c === 'brilliant' ? 9 : BAD.includes(s.c) && s.c !== 'inaccuracy' ? 1 + s.loss + (s.drop || 0) / 40 : 0), K = my.filter(([s]) => weigh(s) > 0).sort((x, y) => weigh(y[0]) - weigh(x[0])).slice(0, 3).sort((x, y) => x[1] - y[1]), r = wl(g);
-  const pos = []; let p = new Pos(g.fen || START); for (const s of g.steps) { const m = p.find(s.uci); if (!m) break; p = p.play(m); pos.push([p, m]); }
+  const pos = []; let p = new Pos(g.fen || START); for (const s of g.steps) { const m = p.find(s.uci); if (!m) break; p = s.fx ? new Pos(s.fx) : p.play(m); pos.push([p, m]); }
   return `<div class="lmh"><i class="rs ${r}">${icon(r === 'win' ? 'check' : r ? 'x' : 'minus')}</i><div><h2>Your last match</h2><p>${b ? `Against ${b.name}` : 'On chess.com'}, ${W.when}. ${r === 'win' ? 'You won!' : r ? `${how[g.res] || 'You lost'}.` : 'A draw.'}</p></div></div>${K.length ? `<div class="lmk">${K.map(([s, i]) => (pos[i] ? `<button data-do="lmo" data-x="${i}"><span class="mn">${mini(pos[i][0].fen(), { flip: g.me === 'b', last: [pos[i][1].from, pos[i][1].to] })}</span>${badge(s.c)}<b>${CLASS[s.c].name}</b><small>${esc(s.why ? s.why.head : '')}</small></button>` : '')).join('')}</div>` : '<p>No big mistake of yours in this one!</p>'}<div class="row wrap">${K.some(([s]) => s.c !== 'brilliant') ? `<button class="b p" data-do="lmf">${can(g) ? `${icon('graduation-cap')}My lesson` : `${icon('rotate-ccw')}Fix them`}</button>` : ''}<button class="b" data-do="lmg">${icon('eye')}See the game</button></div>`;
 }
-const ends = new WeakMap(), endOf = g => { if (!ends.has(g)) { let p = new Pos(g.fen || START); for (const s of g.steps) p = p.go(s.uci) || p; ends.set(g, p.fen()); } return ends.get(g); };
+const ends = new WeakMap(), endOf = g => { if (!ends.has(g)) { let p = new Pos(g.fen || START); for (const s of g.steps) p = onward(p, s) || p; ends.set(g, p.fen()); } return ends.get(g); };
 
 /** the page behind the pink door: the moments again, and the three things that cost the most */
 export function mistakes(host, o, nav) {
@@ -71,7 +72,7 @@ export function mistakes(host, o, nav) {
     if (!on) return; const box = $('.mis', host); if (!ins) { box.innerHTML = `<div class="empty"><p>Play a game first. Then Miku can tell you what to fix.</p><button class="b p" data-do="play">${icon('swords')}Play a game</button></div>`; return; } own = ins.games;
     const top = ins.focus.filter(k => k !== 'plans').slice(0, 4), IC = { safety: 'shield', threats: 'triangle-alert', free: 'gem', mates: 'crown', defence: 'shield-check', tacticsD: 'split', trades: 'repeat', opening: 'book-open', kingsafety: 'castle', time: 'clock', endgames: 'flag', stalemate: 'lock' };
     box.innerHTML = `${big({ k: 'From your own games', ki: 'user', ic: 'rotate-ccw', col: '#ff8ac0', t: 'Fix five of your real mistakes', s: 'You see what happened, and then you do it better.', min: 4 }, 'go', 1)}
-      <section class="sec"><h2>What costs you the most</h2><div class="foc">${top.map((k, i) => { const s = ins.skills[k], K = SKILLS[k], e = s.ex.find(z => z.text), v = videoFor(k); return `<article class="fc"><span class="sy">${icon(IC[k] || 'target')}</span><h3>${K.bad}</h3><p class="of">${s.puz ? 'You miss it in puzzles' : often(s.n, ins.n)}</p><p><b>${K.tip}</b></p><div class="row wrap"><button class="b p" data-do="less" data-x="${K.lesson}">${icon('graduation-cap')}Lesson</button>${K.drill ? `<button class="b" data-do="train" data-x="${k}">${icon('timer')}Practise</button>` : `<button class="b" data-do="pz" data-x="${K.themes[0]}">${icon('puzzle')}Puzzles</button>`}${s.ex[0] ? `<button class="b" data-do="see" data-x="${s.ex[0].g}:${s.ex[0].i}">${icon('eye')}Show me</button>` : ''}</div></article>`; }).join('')}</div></section>
+      <section class="sec"><h2>What costs you the most</h2><div class="foc">${top.map((k, i) => { const s = ins.skills[k], K = SKILLS[k], e = s.ex.find(z => z.text), v = videoFor(k); return `<article class="fc"><span class="sy">${icon(IC[k] || 'target')}</span><h3>${K.bad}</h3><p class="of">${s.puz ? 'You miss it in puzzles' : often(s.n, ins.n)}</p><p><b>${K.tip}</b></p><div class="row wrap"><button class="b p" data-do="less" data-x="${lesNow(K.lesson)}">${icon('graduation-cap')}Lesson</button>${K.drill ? `<button class="b" data-do="train" data-x="${k}">${icon('timer')}Practise</button>` : `<button class="b" data-do="pz" data-x="${K.themes[0]}">${icon('puzzle')}Puzzles</button>`}${s.ex[0] ? `<button class="b" data-do="see" data-x="${s.ex[0].g}:${s.ex[0].i}">${icon('eye')}Show me</button>` : ''}</div></article>`; }).join('')}</div></section>
       <section class="sec"><h2>GothamChess about exactly this</h2><div class="yts">${[...new Set(top.map(videoFor).filter(Boolean))].slice(0, 4).map(v => videoCard(v)).join('')}</div></section>`;
   });
   clicks(host, { go: () => nav('puzzle', { mode: 'mine', n: 5 }), play: () => nav('play'), less: x => nav('lesson', { id: x }), pz: x => nav('puzzle', { mode: 'theme', theme: x, n: 8 }), train: x => nav('drill', { d: SKILLS[x].drill }), see: x => { const [g, i] = x.split(':'); nav('review', { game: own[+g], at: +i }); } }); return { destroy() { on = false; } };
@@ -86,7 +87,7 @@ function bring(nav) {
 export function review(host, o, nav) { return new Review(host, o, nav); }
 class Review {
   constructor(host, o, nav) {
-    const g = this.g = relabel(o.game); this.nav = nav; this.on = true; this.pos = [new Pos(g.fen || START)]; this.mv = []; for (const s of g.steps) { const p = this.pos[this.pos.length - 1], m = p.find(s.uci); if (!m) break; this.mv.push(m); this.pos.push(p.play(m)); } this.n = this.mv.length; this.w = whichGame(g);
+    const g = this.g = relabel(o.game); this.nav = nav; this.on = true; this.pos = [new Pos(g.fen || START)]; this.mv = []; for (const s of g.steps) { const p = this.pos[this.pos.length - 1], m = p.find(s.uci); if (!m) break; this.mv.push(m); this.pos.push(s.fx ? new Pos(s.fx) : p.play(m)); } this.n = this.mv.length; this.w = whichGame(g);
     this.st = new Stage(host, { onMove: (m, how) => this.tried(m, how), cls: 'rev', ask: () => this.askCtx() }); this.b = this.st.board; this.b.turn(g.me === 'b'); this.i = 0; this.st.head({ ic: 'list', col: 'var(--teal)', title: 'Move by move', sub: `${esc(this.w.text.replace(/^y/, 'Y'))}, you had ${this.w.side}` }); this.graph(); this.key = e => { if (e.target.closest && e.target.closest('input,textarea')) return; const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (d) { e.preventDefault(); this.show_ ? this.stopShow() : this.xpl ? this.xpl.step(d) : this.go(this.i + d); } }; document.addEventListener('keydown', this.key);
     if (o.show) this.recap(); else { this.ui(); this.go(o.at !== undefined ? o.at + 1 : 0); if (o.at === undefined) this.intro(); }
   }

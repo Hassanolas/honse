@@ -1,30 +1,33 @@
-// The puzzle page: what waits for you, the next of 120 levels, four other ways, four small games of a minute, and one door to every single trick.
+// The puzzle page: what waits for you, the next level, four other ways, and puzzles without an end.
 import { $, icon, clicks, sheet, toast, seg, segVal, segs } from './ui.js';
 import { state, save, day } from './store.js';
 import { waits, waitRow, waitClicks } from './resume.js';
 import { pic } from './cast.js';
 import { MINUTE, big, bestMinute } from './guide.js';
 import { YOU } from './you.js';
-import { TH, WORLDS, LEVELS, stars, nextLevel, worldOf, puzzleData } from './pzdata.js';
+import { TH, worlds, levels as count, lvDone, oldLv, stars, nextLevel, worldOf, puzzleData } from './pzdata.js';
 export { puzzleData, take, mine, whichGame, TH } from './pzdata.js';
 export { puzzle } from './puzzle.js';
 
 export function puzzles(host, o, nav) {
-  const d = state.puz.best || {}, dd = state.puz.daily === day(), best = k => (d[k] ? `<em>Your best: ${d[k]}</em>` : ''), W = waits('pz'), n = nextLevel(), w = worldOf(n), all = Object.values(state.puz.lv || {}).reduce((a, b) => a + b, 0), m0 = YOU && YOU.ins ? bestMinute() : '';
+  const d = state.puz.best || {}, dd = state.puz.daily === day(), best = k => (d[k] ? `<em>Your best: ${d[k]}</em>` : ''), W = waits('pz'), n = nextLevel(), w = worldOf(n), all = Object.values(lvDone()).reduce((a, b) => a + b, 0), m0 = YOU && YOU.ins ? bestMinute() : '';
   host.innerHTML = `<div class="page"><header class="pt"><span class="sy" style="background:var(--grn)">${icon('puzzle')}</span><div><h1>Puzzles</h1><p class="sub">Find the best move. They get harder as you get better.</p></div></header>
     ${waitRow(W)}
-    ${big({ k: `Level ${n} of ${LEVELS}`, ki: 'layers', ic: w.ic, col: w.col, t: w.t, s: w.s, min: 3 }, 'lv', n)}
+    ${big({ k: `Level ${n} of ${count()}`, ki: 'layers', ic: w.ic, col: w.col, t: w.t, s: w.s, min: 3 }, 'lv', n)}
     <button class="b wide" data-do="lvs">${icon('layers')}All levels<span class="cnt">${icon('star')}${all}</span></button>
     <div class="doors four">
     <button class="door" style="--c:#ff8ac0" data-do="mis">${icon('rotate-ccw')}<h2>My mistakes</h2><p>From your own games.</p><img class="flp" src="${pic('honse', 'angry')}" alt=""></button>
     <button class="door" style="--c:#5fb7e8" data-do="daily">${icon(dd ? 'check' : 'calendar')}<h2>Puzzle of the day</h2><p>${dd ? 'Done! A new one comes tomorrow.' : 'One for today.'}</p><img src="img/bots/dot_happy.webp" alt=""></button>
     <button class="door" style="--c:#ffc94d" data-do="rush">${icon('timer')}<h2>Rush</h2><p>Three lives. How many do you get? ${best('rush')}</p><img src="img/bots/pip_happy.webp" alt=""></button>
-    <button class="door" style="--c:#8fca57" data-do="lvl">${icon('puzzle')}<h2>Endless</h2><p>Always as hard as you can take.</p><img src="img/bots/nettie_happy.webp" alt=""></button></div>
-    <section class="sec"><h2>One minute, one habit</h2><div class="gr four">${Object.entries(MINUTE).map(([k, [t, s, i]]) => `<button class="cd${k === m0 ? ' fy' : ''}" data-do="dr" data-x="${k}">${icon(i)}<b>${t}</b><span>${s} ${best(k)}</span>${k === m0 ? `<i class="fyt">${icon('target')}Good for you</i>` : ''}</button>`).join('')}</div></section>
-    <button class="lstg" data-do="mix"><span class="sy" style="background:#b79cf2">${icon('sliders-horizontal')}</span><span><b>Pick your tricks</b><small>Forks, pins, checkmates and more, as hard as you like</small></span>${icon('chevron-right')}</button></div>`;
-  waitClicks(host, W, nav); clicks(host, { lv: x => nav('puzzle', { mode: 'lvl', lvl: +x }), lvs: () => nav('levels'), lvl: () => nav('puzzle', { mode: 'rated' }), mis: () => nav('mistakes'), rush: () => rushes(nav), daily: () => calendar(nav), mix: () => mixer(nav), dr: x => nav('drill', { d: x }) }); puzzleData();
+    <button class="door" style="--c:#8fca57" data-do="mins">${icon('hourglass')}<h2>One minute</h2><p>${m0 ? `Good for you: ${MINUTE[m0][0].toLowerCase()}.` : 'Four small games.'}</p><img src="img/bots/nettie_happy.webp" alt=""></button></div>
+    <button class="lstg" data-do="mix"><span class="sy" style="background:#b79cf2">${icon('sliders-horizontal')}</span><span><b>Endless</b><small>Always as hard as you can take, or pick your own tricks</small></span>${icon('chevron-right')}</button></div>`;
+  waitClicks(host, W, nav); clicks(host, { lv: x => nav('puzzle', { mode: 'lvl', lvl: +x }), lvs: () => nav('levels'), lvl: () => nav('puzzle', { mode: 'rated' }), mis: () => nav('mistakes'), rush: () => rushes(nav), daily: () => calendar(nav), mix: () => endless(nav), mins: () => minutes(nav, m0) }); puzzleData();
 }
 
+/** the four small games of a minute, the one that helps most on top */
+function minutes(nav, m0) { const B = state.puz.best || {}, K = Object.keys(MINUTE).sort((a, b) => (b === m0) - (a === m0)), d = sheet(`<h2 class="h">One minute</h2><p class="sub">One minute, one habit.</p><div class="mnu">${K.map(k => `<button data-r="${k}">${icon(MINUTE[k][2])}<span><b>${MINUTE[k][0]}${k === m0 ? ' <i class="fyt">Good for you</i>' : ''}</b><small>${MINUTE[k][1]}${B[k] ? ` Your best: ${B[k]}` : ''}</small></span></button>`).join('')}</div>`); d.root.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) { d.close(); nav('drill', { d: b.dataset.r }); } }); }
+/** puzzles without an end: as they come, or only some tricks */
+function endless(nav) { const d = sheet(`<h2 class="h">Endless</h2><div class="mnu"><button data-r="go">${icon('infinity')}<span><b>As they come</b><small>Always as hard as you can take</small></span></button><button data-r="mix">${icon('sliders-horizontal')}<span><b>Pick your tricks</b><small>Forks, pins, checkmates and more, as hard as you like</small></span></button></div>`); d.root.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) { d.close(); if (b.dataset.r === 'go') nav('puzzle', { mode: 'rated' }); else mixer(nav); } }); }
 /** with a clock or without */
 function rushes(nav) { const B = state.puz.best || {}, d = sheet(`<h2 class="h">Rush</h2><p class="sub">Solve as many as you can. Three mistakes, and it is over.</p><div class="mnu">${[['rush', 'timer', 'Three minutes', 'The clock is running'], ['surv', 'heart', 'No clock', 'Take your time, they get harder and harder']].map(([k, i, t, s]) => `<button data-r="${k}">${icon(i)}<span><b>${t}</b><small>${s}${B[k] ? `. Your best: ${B[k]}` : ''}</small></span></button>`).join('')}</div>`); d.root.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) { d.close(); nav('puzzle', { mode: b.dataset.r }); } }); }
 /** a month of puzzles. every day can be done later too */
@@ -42,6 +45,6 @@ function mixer(nav) {
 
 /** 120 levels in twelve worlds. all of them are open, the next one glows */
 export function levels(host, o, nav) {
-  const nx = nextLevel(), all = Object.values(state.puz.lv || {}).reduce((a, b) => a + b, 0); host.innerHTML = `<div class="page lvp"><header class="pt"><span class="sy" style="background:var(--gold)">${icon('layers')}</span><div><h1>Levels</h1><p class="sub">Go wherever you like. Three stars for every puzzle solved without help.</p></div><span class="cnt big">${icon('star')}${all}<small>/${LEVELS * 3}</small></span></header>${WORLDS.map((w, i) => { const a = i * 10 + 1, s = Array.from({ length: 10 }, (_, k) => stars(a + k)), sum = s.reduce((x, y) => x + y, 0); return `<section class="wld" style="--c:${w.col}"><header>${icon(w.ic)}<div><h2>${w.t}</h2><p>${w.s}</p></div><span class="cnt">${icon('star')}${sum}/30</span></header><div class="lvg">${s.map((x, k) => `<button data-do="lv" data-x="${a + k}" class="${k === 9 ? 'boss ' : ''}${x ? 'dn ' : ''}${a + k === nx ? 'nx' : ''}" aria-label="Level ${a + k}, ${x} of 3 stars"><b>${k === 9 ? icon('crown') : a + k}</b><i>${[1, 2, 3].map(z => `<u class="${z <= x ? 'on' : ''}"></u>`).join('')}</i></button>`).join('')}</div></section>`; }).join('')}</div>`; clicks(host, { lv: x => nav('puzzle', { mode: 'lvl', lvl: +x }) });
+  const nx = nextLevel(), all = Object.values(lvDone()).reduce((a, b) => a + b, 0); host.innerHTML = `<div class="page lvp"><header class="pt"><span class="sy" style="background:var(--gold)">${icon('layers')}</span><div><h1>Levels</h1><p class="sub">Go wherever you like. Three stars for every puzzle solved without help.</p></div><span class="cnt big">${icon('star')}${all}<small>/${count() * 3}</small></span></header>${worlds().map((w, i) => { const a = i * 10 + 1, s = Array.from({ length: 10 }, (_, k) => stars(a + k)), sum = s.reduce((x, y) => x + y, 0); return `<section class="wld" style="--c:${w.col}"><header>${icon(w.ic)}<div><h2>${w.t}</h2><p>${w.s}</p></div><span class="cnt">${icon('star')}${sum}/30</span></header><div class="lvg">${s.map((x, k) => `<button data-do="lv" data-x="${a + k}" class="${k === 9 ? 'boss ' : ''}${x ? 'dn ' : ''}${a + k === nx ? 'nx' : ''}" aria-label="Level ${a + k}, ${x} of 3 stars"><b>${k === 9 ? icon('crown') : a + k}</b><i>${[1, 2, 3].map(z => `<u class="${z <= x ? 'on' : ''}"></u>`).join('')}</i></button>`).join('')}</div></section>`; }).join('')}<button class="lstg" data-do="olv">${icon('layers')}<span><b>${oldLv() ? 'The six new worlds' : 'The 120 levels from before'}</b><small>${oldLv() ? 'Fewer levels, and as hard as you need them' : 'Smaller and easier. Your stars are still there'}</small></span>${icon('chevron-right')}</button></div>`; clicks(host, { lv: x => nav('puzzle', { mode: 'lvl', lvl: +x }), olv: () => { if (oldLv()) delete state.set.lvo; else state.set.lvo = 1; save(); nav('levels'); } });
   const n = $('.nx', host); if (n && nx > 10) requestAnimationFrame(() => n.closest('.wld').scrollIntoView({ block: 'center' }));
 }

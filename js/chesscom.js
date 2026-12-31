@@ -1,6 +1,6 @@
 // Games from chess.com. Only finished ones: chess.com lists a game when it is over, and nothing here ever looks at a running one.
 import { lvBoth, likeCC } from './labels.js';
-import { Pos, readPgn } from './chess.js';
+import { Pos, readPgn, onward } from './chess.js';
 import { engine, book } from './brain.js';
 import { reviewGame } from './review.js';
 import { state, save, addGame, getGame, refGames, level } from './store.js';
@@ -46,7 +46,7 @@ export const fresh = () => state.games.filter(g => g.bot === 'chesscom' && !(cc(
 export const finished = id => { const c = cc(); (c.done = c.done || {})[id] = 1; save(); };
 /** the moments worth replaying: where one move cost the most, in the order they happened */
 export function misses(g, n = 3) {
-  const o = []; let p = new Pos(g.fen || undefined); g.steps.forEach((s, i) => { const fen = p.fen(); p = p.go(s.uci) || p; if (s.turn === g.me && ['blunder', 'miss', 'mistake'].includes(s.c) && s.bestUci && s.pv && s.pv.length && s.bestUci !== s.uci && (s.loss > .08 || (s.drop || 0) > 1.8)) o.push({ i, s, fen, w: s.loss + (s.drop || 0) / 40 + (s.why && s.why.k === 'missMate' ? .5 : 0) }); });
+  const o = []; let p = new Pos(g.fen || undefined); g.steps.forEach((s, i) => { const fen = p.fen(); p = onward(p, s) || p; if (s.turn === g.me && ['blunder', 'miss', 'mistake'].includes(s.c) && s.bestUci && s.pv && s.pv.length && s.bestUci !== s.uci && (s.loss > .08 || (s.drop || 0) > 1.8)) o.push({ i, s, fen, w: s.loss + (s.drop || 0) / 40 + (s.why && s.why.k === 'missMate' ? .5 : 0) }); });
   return o.sort((a, b) => b.w - a.w).slice(0, n).sort((a, b) => a.i - b.i).map(({ i, s, fen }) => ({ id: `${g.id}-${i}`, fen, g, i, s, mine: true, prev: i ? g.steps[i - 1].uci : null }));
 }
 

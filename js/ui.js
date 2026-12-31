@@ -29,11 +29,14 @@ export function clicks(root, map) {
 /** a new view moves into the same element: forget the actions of the old one */
 export function forget(root) { if (MAPS.has(root)) MAPS.set(root, {}); if (SEGS.has(root)) SEGS.set(root, null); }
 
-let toastT;
+let toastT, toastAt = 0;
 export function toast(text, mood = '') {
   let t = $('#toast'); if (!t) { t = el('<div id="toast" role="status" aria-live="polite"></div>'); document.body.append(t); }
-  t.textContent = text; t.className = 'on ' + mood; clearTimeout(toastT); toastT = setTimeout(() => { t.className = ''; }, 3200);
+  t.textContent = text; t.className = 'on ' + mood; toastAt = performance.now(); clearTimeout(toastT); toastT = setTimeout(() => { t.className = ''; }, 3200);
 }
+/** somebody taps or goes to another page: the small message has been seen and doesn't stand in the way */
+export function untoast(min = 900) { const t = $('#toast'); if (t && t.className && performance.now() - toastAt > min) { clearTimeout(toastT); t.className = ''; } }
+if (typeof document !== 'undefined') document.addEventListener('pointerdown', () => untoast(), { capture: true, passive: true });
 
 /** bottom sheet on phones, dialog on laptops. Returns {root, close} */
 export function sheet(html, { cls = '', onClose } = {}) {

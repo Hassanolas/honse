@@ -3,7 +3,7 @@ import { FRIENDS } from './build.js';
 import { state, save, xp } from './store.js';
 import { YOU } from './you.js';
 import { SKILLS } from './insights.js';
-import { LESSONS } from './learn.js';
+import { lessonById, now as lesNow } from './learn.js';
 import { TH, mine } from './puzzles.js';
 import { BOTS, botById, near } from './bots.js';
 import { practice, PRAC } from './starts.js';
@@ -31,8 +31,8 @@ function older(r, C) { if (!Object.keys(C.d).length) { r.ch.pop(); if (grow()) r
 function rank() { const S = (YOU && YOU.ins && YOU.ins.skills) || {}; return Object.entries(TOPICS).map(([k, t], i) => [k, t.sk.reduce((s, x) => s + ((S[x] && S[x].w) || 0), 0) + (SAID[k] || 0) - i * .01]).sort((a, b) => b[1] - a[1]).map(x => x[0]); }
 /** the next chapter, made from what goes wrong today */
 function grow() {
-  const r = state.road, used = r.ch.map(c => c.t), k = rank().find(x => !used.includes(x)); if (!k) return null; const T = TOPICS[k], S = (YOU && YOU.ins && YOU.ins.skills) || {}, F = [...T.sk].sort((a, b) => ((S[b] && S[b].w) || 0) - ((S[a] && S[a].w) || 0)), need = F.filter(x => S[x]).map(x => SKILLS[x].lesson);
-  const all = T.les.filter(id => LESSONS.some(l => l.id === id)), L = [...all.filter(id => !state.done[id])].sort((a, b) => (need.includes(b) ? 1 : 0) - (need.includes(a) ? 1 : 0)); for (const id of all) if (!L.includes(id)) L.push(id); let li = 0;
+  const r = state.road, used = r.ch.map(c => c.t), k = rank().find(x => !used.includes(x)); if (!k) return null; const T = TOPICS[k], S = (YOU && YOU.ins && YOU.ins.skills) || {}, F = [...T.sk].sort((a, b) => ((S[b] && S[b].w) || 0) - ((S[a] && S[a].w) || 0)), need = F.filter(x => S[x]).map(x => lesNow(SKILLS[x].lesson));
+  const all = [...new Set(T.les.filter(id => lessonById(id)).map(lesNow))], L = [...all.filter(id => !state.done[id])].sort((a, b) => (need.includes(b) ? 1 : 0) - (need.includes(a) ? 1 : 0)); for (const id of all) if (!L.includes(id)) L.push(id); let li = 0;
   const s = T.plan.map(p => { const [a, b] = p.split(':'); if (a === 'L') return { k: 'les', id: L[li++ % L.length] }; if (a === 'P') return { k: 'pz', id: b }; if (a === 'D') return { k: 'dr', id: b }; if (a === 'O') return { k: 'op', id: b }; if (a === 'G') return { k: 'prac', id: b }; if (a === 'X') return { k: 'mode', id: b }; const w = k === 'end' ? { ph: 'endgame' } : k === 'mid' ? { ph: 'middlegame' } : { sk: F.find(x => mine(x, 2).length >= 2) }; return (w.ph ? mine(null, 2, w.ph).length : w.sk) ? { k: 'mine', ...w } : { k: 'mine' }; });
   // the guard of the gate: the next one from the tower nobody has beaten yet, somebody else in every chapter
   const taken = r.ch.map(c => c.g), g = (BOTS.find(b => !b.secret && b.id !== 'fish' && !taken.includes(b.id) && !(state.tower[b.id] && state.tower[b.id].w) && near(b)) || BOTS.find(b => !b.secret && b.id !== 'fish' && !taken.includes(b.id) && !(state.tower[b.id] && state.tower[b.id].w)) || BOTS.find(b => !b.secret && b.id !== 'fish' && !taken.includes(b.id)) || BOTS[0]).id;
@@ -41,7 +41,7 @@ function grow() {
 /** a step with everything the screen needs: title, one sentence, symbol, colour, minutes, where it leads */
 export function step(c, i) {
   const C = road().ch[c], at = { c, i }, y = x => why(x, TOPICS[C.t], C.t); if (i >= C.s.length) { const b = botById(C.g); return { y: y({ k: 'gate' }), k: 'gate', bot: b, t: `${b.name} guards the gate`, s: `Play against ${b.name}. The gate opens, win or lose.`, ic: 'swords', col: b.col, min: 10, go: ['game', { bot: b.id, me: Math.random() < .5 ? 'w' : 'b', clock: null, coach: true, road: at }], btn: `Play ${b.name}` }; }
-  const x = { ...C.s[i], y: y(C.s[i]) }; if (x.k === 'mode') { const M = MODES[x.id]; return { ...x, t: M.t, s: `${M.s} ${M.r}`, ic: M.ic, col: M.col, min: M.min, go: () => M.go({ road: at }), tag: 'Game' }; } if (x.k === 'les') { const l = LESSONS.find(z => z.id === x.id); return { ...x, t: l.t, s: `${l.s ? `${l.s.replace(/[.!?]?$/, x => x || '.')} ` : ''}Miku shows you how in a short lesson.`, ic: 'graduation-cap', col: '#ffc94d', min: 4, go: ['lesson', { id: x.id, road: at }], tag: 'Lesson' }; }
+  const x = { ...C.s[i], y: y(C.s[i]) }; if (x.k === 'mode') { const M = MODES[x.id]; return { ...x, t: M.t, s: `${M.s} ${M.r}`, ic: M.ic, col: M.col, min: M.min, go: () => M.go({ road: at }), tag: 'Game' }; } if (x.k === 'les') { const l = lessonById(x.id); return { ...x, t: l.t, s: `${l.s ? `${l.s.replace(/[.!?]?$/, x => x || '.')} ` : ''}Miku shows you how in a short lesson.`, ic: 'graduation-cap', col: '#ffc94d', min: 4, go: ['lesson', { id: x.id, road: at }], tag: 'Lesson' }; }
   if (x.k === 'pz') return { ...x, t: TH[x.id][0], s: `Five puzzles. ${PZ[x.id] || ''}`, ic: 'puzzle', col: '#8fca57', min: 3, go: ['puzzle', { mode: 'theme', theme: x.id, n: 5, road: at }], tag: 'Puzzles' };
   if (x.k === 'dr') return { ...x, t: DR[x.id][0], s: DR[x.id][1], ic: 'timer', col: '#5fb7e8', min: 1, go: ['drill', { d: x.id, road: at }], tag: 'One minute' };
   if (x.k === 'op') { const o = line(x.id); return { ...x, t: o.l.name, s: `The first moves of ${o.r.name}. Miku shows you every one.`, ic: 'book-open', col: '#ff9d6b', min: 4, go: ['opening', { line: x.id, road: at }], tag: 'Opening' }; }

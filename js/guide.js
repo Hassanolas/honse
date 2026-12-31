@@ -1,5 +1,7 @@
 // What should I play now? One thing first, two smaller ones, and one line why. The Path leads, everything else helps.
 // Every number in a reason is counted in the player's own games (insights.js). Without games there is no number.
+import { WENT } from '../data/season.js';
+import { LAST, lastFight, canLast, crowned } from './boss.js';
 import { state, save, day } from './store.js';
 import { YOU } from './you.js';
 import { SKILLS } from './insights.js';
@@ -26,7 +28,7 @@ const TOPIC = { safe: 'Beginners mostly lose because they lose pieces.', free: '
 export function why(s, T, id) {
   const in_ = L => habit(worst(L)); let r = '';
   if (s.k === 'gate') return 'Win or lose, the next land opens.'; if (s.k === 'mine') return 'These moves really happened, in your own games.';
-  if (s.k === 'les') r = in_(Object.keys(SKILLS).filter(k => SKILLS[k].lesson === s.id)); else if (s.k === 'dr') r = in_(Object.keys(SKILLS).filter(k => SKILLS[k].drill === s.id)); else if (s.k === 'pz') r = in_(T.sk.filter(k => SKILLS[k].themes.includes(s.id)));
+  if (s.k === 'les') r = in_(Object.keys(SKILLS).filter(k => SKILLS[k].lesson === s.id || WENT[SKILLS[k].lesson] === s.id)); else if (s.k === 'dr') r = in_(Object.keys(SKILLS).filter(k => SKILLS[k].drill === s.id)); else if (s.k === 'pz') r = in_(T.sk.filter(k => SKILLS[k].themes.includes(s.id)));
   else if (s.k === 'prac') { const P = YOU && YOU.ins && YOU.ins.phase, all = P ? P.opening + P.middlegame + P.endgame : 0; return s.id === 'middle' && all && P.middlegame / all > .5 ? 'Most of what you lose, you lose in the middle game.' : s.id === 'end' ? 'Win this kind of game, and every lead is worth more.' : TOPIC[id]; }
   else if (s.k === 'op') return 'Then the first moves go by themselves.'; else if (s.k === 'mode') { const M = MODES[s.id]; return in_(M.sk) || `Good for ${M.gd}.`; }
   return r || in_(T.sk) || TOPIC[id];
@@ -66,6 +68,8 @@ export { LEAVE };
 // ---------- the two smaller choices on the first page
 /** a real game: the next one in the tower */
 export function gamePick(nav) {
+  // every other time somebody who was beaten already wants a last fight
+  const F = BOTS.filter(b => canLast(b.id) && !crowned(b.id) && b.id !== 'miku'), f = F[F.length - 1]; if (f && state.games.length % 2) return { t: `The last fight: ${f.name}`, s: LAST[f.id].how, ic: 'crown', col: '#ff8b7a', min: 10, img: `img/bots/${f.id}_happy.webp`, f: () => nav('game', lastFight(f.id)) };
   const b = nextBot(), secret = b.id === 'miku' && !(state.secret && state.secret.queen), t = state.tower[b.id] || {}; if (secret) return { t: 'The top floor', s: 'Somebody is humming in there', ic: 'swords', col: '#ffc94d', min: 10, f: () => nav('play') };
   return { t: `Play ${b.name}`, s: t.l ? `${b.name} won last time. Now you!` : `${diff(b)[0]}. The next floor in the tower`, ic: 'swords', col: '#ffc94d', min: 10, img: `img/bots/${b.id}_${t.l ? 'happy' : 'neutral'}.webp`, f: () => nav('game', { bot: b.id, me: Math.random() < .5 ? 'w' : 'b', clock: null, coach: true }) };
 }

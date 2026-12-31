@@ -11,6 +11,8 @@ export const file = i => i & 7;
 export const rank = i => i >> 3;
 export const colorOf = p => (p ? (p < 'a' ? 'w' : 'b') : null);
 export const typeOf = p => (p ? p.toLowerCase() : null);
+/** what happened after a move in a saved game. sometimes more than the move: then the position is written down (fx) */
+export const onward = (p, s) => (s.fx ? new Pos(s.fx) : p.go(s.uci));
 export const other = c => (c === 'w' ? 'b' : 'w');
 export const isDark = i => ((i & 7) + (i >> 3)) % 2 === 0;
 
