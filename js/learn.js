@@ -53,7 +53,8 @@ export function nextLesson(focus = []) {
   if (n % 3 !== 2) for (const k of focus) { const l = open.find(x => x.id === SKILLS[k].lesson); if (l) return l; } return open.find(l => l.ch.id !== 'basics') || open[0];
 }
 export const CHI = { basics: 'graduation-cap', safety: 'shield', mates: 'crown', openings: 'book-open', tactics: 'zap', middle: 'swords', end: 'flag', practical: 'clock' };
-const thumb = l => (l.steps.find(s => s.fen && s.k !== 'C') || {}).fen || START;
+/** the little board of a lesson: the first position that doesn't look like the start of every game */
+const flat = f => f.split(' ')[0].replace(/\d/g, n => '.'.repeat(n)).replace(/\//g, ''), S0 = flat(START), far = f => [...flat(f)].filter((c, i) => c !== S0[i]).length > 3, thumb = l => { const L = l.steps.filter(s => s.fen && s.k !== 'C').map(s => s.fen); return L.find(far) || L[0] || START; };
 const star3 = n => `<span class="stz" aria-label="${n} of 3 stars">${[1, 2, 3].map(i => icon('star', i <= n ? 'f' : 'e')).join('')}</span>`;
 
 // the three parts of a game: [name, what it is, symbol, colour, who stands in the door, what the engine side calls it, puzzle themes, videos]

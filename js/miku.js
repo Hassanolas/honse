@@ -54,7 +54,7 @@ export class Miku {
   }
   /** Honse, wherever his face stands in this view */
   hon(m, line) {
-    const S = this.root.closest('.stage'); if (!S) return; HON.mood = m; $$('.hav', S).forEach(i => { i.src = pic('honse', m); }); $$('.wh', S).forEach(i => { i.style.setProperty('--r', (LEAN[moodOf('honse', m)] || 0) + 'deg'); }); if (!line) return;
+    const S = this.root.closest('.stage'); if (!S) return; HON.mood = m; $$('.hav', S).forEach(i => { i.src = pic('honse', m); }); if (!line) return;
     $$('.hbb', S).forEach(b => { b.textContent = line; b.classList.add('on'); }); clearTimeout(this.hT); const ms = 2300 + line.length * 55; this.hT = setTimeout(() => $$('.hbb', S).forEach(b => b.classList.remove('on')), ms); this.hx = [line, Date.now() + ms];
   }
   poke() { wake(); if (document.body.dataset.boss) return; this.pk = (this.pk || 0) + 1; clearTimeout(this.pkT); this.pkT = setTimeout(() => { this.pk = 0; }, 9000); play('miku'); if (!this.over) return this.skip(); const PK = pokes(), p = PK[Math.min(this.pk, PK.length) - 1]; this.mood(p[0]); this.pkS = this.pkS || [this.h.innerHTML, this.p.innerHTML, this.h.hidden, this.p.hidden]; this.h.hidden = false; this.h.textContent = p[1]; this.p.hidden = !p[2]; this.p.textContent = p[2] || ''; this.pg = 0; this.fit(); clearTimeout(this.pkB); const n = this.n; this.pkB = setTimeout(() => { if (n !== this.n || !this.pkS) return; [this.h.innerHTML, this.p.innerHTML, this.h.hidden, this.p.hidden] = this.pkS; this.pkS = null; this.fit(); this.mood('neutral'); }, 3200); }
