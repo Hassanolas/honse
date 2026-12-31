@@ -3,6 +3,10 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01', t: 'She shows you why', items: [
+    ['lightbulb', 'She shows you why', 'First this, then that: when a trick takes a few moves, she tells it step by step', ['play']],
+    ['triangle-alert', 'What went wrong', 'After a blunder you see first what they do to you. The better move you find yourself', ['play']],
+  ] },
   { id: '2026-12-31b', t: 'Who took the queen?', items: [
     ['eye', 'Somebody in the mirror', 'A rival who is always a little stronger, and knows what you miss the most', ['rival']],
     ['clapperboard', 'Who took the queen?', 'The lessons are one story now: twenty episodes, twenty clues', ['learn']],

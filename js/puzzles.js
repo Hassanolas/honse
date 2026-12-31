@@ -19,7 +19,7 @@ export function puzzles(host, o, nav) {
     <button class="door" style="--c:#ff8ac0" data-do="mis">${icon('rotate-ccw')}<h2>My mistakes</h2><p>From your own games.</p><img class="flp" src="${pic('honse', 'angry')}" alt=""></button>
     <button class="door" style="--c:#5fb7e8" data-do="daily">${icon(dd ? 'check' : 'calendar')}<h2>Puzzle of the day</h2><p>${dd ? 'Done! A new one comes tomorrow.' : 'One for today.'}</p><img src="img/bots/dot_happy.webp" alt=""></button>
     <button class="door" style="--c:#ffc94d" data-do="rush">${icon('timer')}<h2>Rush</h2><p>Three lives. How many do you get? ${best('rush')}</p><img src="img/bots/pip_happy.webp" alt=""></button>
-    <button class="door" style="--c:#8fca57" data-do="mins">${icon('hourglass')}<h2>One minute</h2><p>${m0 ? `Good for you: ${MINUTE[m0][0].toLowerCase()}.` : 'Four small games.'}</p><img src="img/bots/nettie_happy.webp" alt=""></button></div>
+    <button class="door" style="--c:#8fca57" data-do="mins">${icon('hourglass')}<h2>One minute</h2><p>${m0 ? `Good for you: ${MINUTE[m0][0].toLowerCase().replace(/[?!.]$/, '')}.` : 'Four small games.'}</p><img src="img/bots/nettie_happy.webp" alt=""></button></div>
     <button class="lstg" data-do="mix"><span class="sy" style="background:#b79cf2">${icon('sliders-horizontal')}</span><span><b>Endless</b><small>Always as hard as you can take, or pick your own tricks</small></span>${icon('chevron-right')}</button></div>`;
   waitClicks(host, W, nav); clicks(host, { lv: x => nav('puzzle', { mode: 'lvl', lvl: +x }), lvs: () => nav('levels'), lvl: () => nav('puzzle', { mode: 'rated' }), mis: () => nav('mistakes'), rush: () => rushes(nav), daily: () => calendar(nav), mix: () => endless(nav), mins: () => minutes(nav, m0) }); puzzleData();
 }
