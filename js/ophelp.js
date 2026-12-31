@@ -7,11 +7,12 @@ import { facts, sayFacts } from './coach.js';
 import { pieces } from './say.js';
 import { state, save } from './store.js';
 import { talkOf } from './talklevel.js';
-import { seeks } from './seek.js';
+import { seeks, helps } from './seek.js';
 import { win } from './engine.js';
 import { icon, esc } from './ui.js';
 
-export const on = () => state.set.oph !== false;
+/** "Just play" means no help at all, so there it only comes when somebody switched it on */
+export const on = () => (helps() === 'play' ? state.set.oph === true : state.set.oph !== false);
 export const SAY = { ask: 'What is your answer?', next: 'What is your next move?', know: 'You know this one!', start: 'Your opening: the Vienna!', plan: 'Next step!', rule: 'Pieces out, castle, then attack.' };
 /** how often a new move is shown before she only asks: once for somebody who wants to find things alone */
 const TWICE = () => (seeks() ? 1 : 2);

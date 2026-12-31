@@ -475,7 +475,7 @@ function likeThem(P, m, before, after, { book = false, prevEp = 0, last = null, 
   const loss = Math.max(0, E - A), sec = before[1] ? W(before[1]) : null, r = c => ({ c, ep: loss }); if (P.moves().length === 1) return r('forced'); if (over && Q.inCheck()) return r(sec !== null && sec < .8 ? 'great' : 'best');
   const sac = loss <= .02 ? sacrifice(P, m) : null; if (sac && A >= .48 && (sec === null || sec < .88) && (same || loss <= .01)) return r('brilliant'); if (book && loss <= .05) return r('book');
   if (same || loss <= .003) { const easy = (last && last.to === m.to && m.cap) || (m.cap && P.seeMove(m) >= 2); return r(same && sec !== null && E - sec >= .11 && E >= .42 && !easy ? 'great' : same ? 'best' : 'excellent'); }
-  if (best && best.mate > 0 && !(after && after[0] && after[0].mate < 0) && A >= .5) return r(best.mate <= 3 || loss > .05 ? 'miss' : byLoss(loss)); return r(isMiss(E, A, loss, prevEp) ? 'miss' : byLoss(loss));
+  if (best && best.mate > 0 && !(after && after[0] && after[0].mate < 0) && A >= .5) return r(best.mate === 1 || A < WINNING ? 'miss' : byLoss(loss)); // a checkmate in one that was not played, or a win that is gone return r(isMiss(E, A, loss, prevEp) ? 'miss' : byLoss(loss));
 }
 function ownWay(P, m, before, after, { book = false, prevSwing = 0, last = null } = {}) {
   const Q = P.play(m), best = before[0], E = win(best), over = Q.moves().length === 0;

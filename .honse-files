@@ -511,6 +511,7 @@ js/stats.js
 js/store.js
 js/talk.js
 js/talklevel.js
+js/team.js
 js/think.js
 js/tower.js
 js/track.js

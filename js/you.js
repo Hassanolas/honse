@@ -5,7 +5,7 @@ import { FRIENDS } from './build.js';
 import { relabel } from './labels.js';
 let p = null; export let YOU = null;
 /** the player's own reviewed games, newest last */
-const mine = load => state.games.slice(-25).map(g => load(g.id)).filter(x => x && x.steps && x.steps.length > 8).map(relabel).map(g => ({ ...g, ores: '', own: g.bot !== 'chesscom', date: Math.floor((g.at || 0) / 1000) }));
+const mine = load => state.games.slice(-25).map(g => load(g.id)).filter(x => x && !x.duo && x.steps && x.steps.length > 8).map(relabel).map(g => ({ ...g, ores: '', own: g.bot !== 'chesscom', date: Math.floor((g.at || 0) / 1000) }));
 export const you = () => p || (p = (FRIENDS ? Promise.resolve({ games: [] }) : fetch('data/you.json').then(r => (r.ok ? r.json() : null))).then(d => { if (d && d.games) d.games = d.games.map(relabel); YOU = d; if (d) d.ins = insights(FRIENDS ? mine(getGame) : d.games, state.skills); return d; }).catch(() => null));
 /** new chess.com games that arrived through the database */
 function add(d) { if (!d) return; const have = new Set(d.games.map(g => g.date)), n = refGames.filter(g => g.steps && !have.has(g.date)).map(relabel); if (n.length) { d.games = [...d.games, ...n].sort((a, b) => a.date - b.date).slice(-60); d.ins = insights(d.games, state.skills); } }

@@ -13,7 +13,7 @@ export const teach = () => (TEACH[state.set.teach] ? state.set.teach : 'find');
 export const seeks = () => teach() !== 'tell';
 export const setTeach = k => { state.set.teach = k; save(); };
 export const SEEK = {
-  okay: 'That move is not bad.', better: 'But there was something better. Do you see it?', cap: 'But there was something you could take. Do you see it?', chk: 'But there was a strong check. Do you see it?', best: 'There was something better. Do you see it?', this: 'This piece could do more. What do you see?',
+  okay: 'That move is not bad.', mate: 'That move is okay. But you had checkmate! Do you see it?', better: 'But there was something better. Do you see it?', cap: 'But there was something you could take. Do you see it?', chk: 'But there was a strong check. Do you see it?', best: 'There was something better. Do you see it?', this: 'This piece could do more. What do you see?',
   go: 'Your move again!', free: 'Try anything you like. I tell you if it works.', hint: 'Try anything you like. Or press Hint, and I help you a little.',
   no: ['Not that one either!', 'Still not it!', 'Close, but no!'], more: ['Look at every check, then at every capture.', 'What do they attack right now? And what can you take?', 'Take your time. Nobody is watching the clock.'], yes: ['There it is!', 'You found it yourself!', 'Yes! That one!'], told: ['Look here!', 'This is why:', 'So, what happened?'], red: 'The red arrow is what you played. Try something else!', was: 'What was better? Try it on the board!',
 };
