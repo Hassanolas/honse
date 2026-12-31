@@ -42,15 +42,22 @@ export function parts(text) {
   } return out;
 }
 const shard = n => { if (!shards.has(n)) shards.set(n, fetch(`voice/${n}.mp3`).then(r => { if (!r.ok) throw new Error('voice ' + n); return r.arrayBuffer(); }).catch(e => { shards.delete(n); throw e; })); return shards.get(n); };
+const flip = u => (u[0] === u[0].toUpperCase() ? u[0].toLowerCase() : u[0].toUpperCase()) + u.slice(1);
+/** the recordings for one part. nobody recorded it as a whole? then it is cut once more, at a colon, a comma or an "and". null: she really can't say it */
+export function fit(u, has) {
+  if (has(u)) return [u]; const f = flip(u); if (has(f)) return [f];
+  for (const m of u.matchAll(/(?<=[:,]) | (?=and |but )/g)) { const a = u.slice(0, m.index), b = u.slice(m.index + 1), x = has(a) ? a : has(flip(a)) ? flip(a) : ''; if (!x) continue; const y = fit(b, has); if (y) return [x, ...y]; } return null;
+}
+const units = (text, I = IDX()) => parts(text).flatMap(u => fit(u, x => I.has(x)) || [u]);
 const made = new Map(); const sound = (u, I = IDX(), who = isRook() ? 'r:' : '') => { const k = who + u; if (!made.has(k)) { const [n, a, l] = I.get(u); made.set(k, shard(n).then(b => ctx.decodeAudioData(b.slice(a, a + l)))); if (made.size > 160) made.delete(made.keys().next().value); } return made.get(k); };
 /** can she say all of it? */
-export const knows = text => !!idx && parts(text).every(u => IDX().has(u));
+export const knows = text => !!idx && units(text).every(u => IDX().has(u));
 /** get the sound files for these texts before they are needed */
-export function warm(texts) { if (!on()) return; const s = new Set(); texts.forEach(t => parts(t).forEach(u => IDX().has(u) && s.add(IDX().get(u)[0]))); [...s].slice(0, 6).forEach(n => shard(n).catch(() => {})); }
+export function warm(texts) { if (!on()) return; const s = new Set(); texts.forEach(t => units(t).forEach(u => IDX().has(u) && s.add(IDX().get(u)[0]))); [...s].slice(0, 6).forEach(n => shard(n).catch(() => {})); }
 
 /** says it. resolves at once with {ms, done, all, parts:[[text, start, length]]}, or null when she can't. all: false when the rest is only on the screen. force: also when she is muted */
 export async function speak(text, { force = false } = {}) {
-  if (!idx || (!force && !on()) || !ctx || ctx.state !== 'running') return null; let U = parts(text).filter(u => IDX().has(u) || !/^[^.!?]{1,26}:$/.test(u)); /* small headings are for the eyes */ const n0 = U.length, cut = U.findIndex(u => !IDX().has(u)); if (window.__say) window.__say(U, cut); if (cut >= 0) U = U.slice(0, cut); if (!U.length) return null; const id = ++run; hush(false);
+  if (!idx || (!force && !on()) || !ctx || ctx.state !== 'running') return null; let U = units(text).filter(u => IDX().has(u) || !/^[^.!?]{1,26}:$/.test(u)); /* small headings are for the eyes */ const n0 = U.length, cut = U.findIndex(u => !IDX().has(u)); if (window.__say) window.__say(U, cut); if (cut >= 0) U = U.slice(0, cut); if (!U.length) return null; const id = ++run; hush(false);
   let B; try { B = await Promise.race([Promise.all(U.map(u => sound(u))), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 2500))]); } catch (e) { return null; } if (id !== run) return null;
   if (ctx.currentTime < foeEnd) { await new Promise(r => setTimeout(r, Math.min(3200, (foeEnd - ctx.currentTime) * 1000 + 90))); if (id !== run) return null; } // somebody else is still talking
   route(); const RT = (vox().rate || 1) * (MOODS[md()].rate || 1); let t = ctx.currentTime + .03; const t0 = t, S = [], P = []; gain.gain.value = state.set.vvo ?? 1; B.forEach((b, i) => { const n = ctx.createBufferSource(); n.buffer = b; n.playbackRate.value = RT; n.connect(gain); n.start(t); S.push(n); const D = b.duration / RT; P.push([U[i], (t - t0) * 1000, D * 1000]); t += D + (/[.!?:]$/.test(U[i]) ? .16 : .02); });

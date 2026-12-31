@@ -368,7 +368,7 @@ export function facts(P, m, { pv = [m.uci], me = P.turn, threat = null, last = n
   }
   return F.sort((a, b) => b.w - a.w);
 }
-const lower = s => (s[0] === '⟦' ? s.replace(/^(⟦[^|]*\|[^|]*\|)(.)/, (_, a, b) => a + b.toLowerCase()) : s[0].toLowerCase() + s.slice(1));
+export const lower = s => (s[0] === '⟦' ? s.replace(/^(⟦[^|]*\|[^|]*\|)(.)/, (_, a, b) => a + b.toLowerCase()) : s[0].toLowerCase() + s.slice(1));
 
 function stopHow(P, m, Q, threat, w) {
   const to = sq(threat.uci.slice(2, 4)), from = sq(threat.uci.slice(0, 2)), t = NAME[typeOf(m.piece)];
@@ -479,7 +479,8 @@ function likeThem(P, m, before, after, { book = false, prevEp = 0, last = null, 
   const loss = Math.max(0, E - A), sec = before[1] ? W(before[1]) : null, r = c => ({ c, ep: loss }); if (P.moves().length === 1) return r('forced'); if (over && Q.inCheck()) return r(sec !== null && sec < .8 ? 'great' : 'best');
   const sac = loss <= .02 ? sacrifice(P, m) : null; if (sac && A >= .48 && (sec === null || sec < .88) && (same || loss <= .01)) return r('brilliant'); if (book && loss <= .05) return r('book');
   if (same || loss <= .003) { const easy = (last && last.to === m.to && m.cap) || (m.cap && P.seeMove(m) >= 2); return r(same && sec !== null && E - sec >= .11 && E >= .42 && !easy ? 'great' : same ? 'best' : 'excellent'); }
-  if (best && best.mate > 0 && !(after && after[0] && after[0].mate < 0) && A >= .5) return r(best.mate === 1 || A < WINNING ? 'miss' : byLoss(loss)); // a checkmate in one that was not played, or a win that is gone return r(isMiss(E, A, loss, prevEp) ? 'miss' : byLoss(loss));
+  if (best && best.mate > 0 && !(after && after[0] && after[0].mate < 0) && A >= .5) return r(best.mate === 1 || A < WINNING ? 'miss' : byLoss(loss)); // a checkmate in one that was not played, or a win that is gone
+  return r(isMiss(E, A, loss, prevEp) ? 'miss' : byLoss(loss));
 }
 function ownWay(P, m, before, after, { book = false, prevSwing = 0, last = null } = {}) {
   const Q = P.play(m), best = before[0], E = win(best), over = Q.moves().length === 0;
@@ -604,7 +605,7 @@ export function honest(P, m, before, after) {
   const Q = P.play(m), r = Q.find(a.uci); if (!r || !r.cap) return null; const gain = Q.seeMove(r), v = r.to; if (gain < 1.9 || !Q.b[v]) return null;
   if (v === m.to && m.cap && VAL[typeOf(m.cap)] >= gain - .5) return null; const less = b.cp + a.cp, it = piece(Q, v, 'your'), by = piece(Q, r.from, 'their');
   const net = l => swing(P, settle(P, l).end, S).net, lost = Math.abs(b.cp) >= 600 && b.cp * a.cp < 0 && net(b.pv) - net([m.uci, ...a.pv]) >= 1.9; // far behind or far ahead the score hardly moves any more. then the pieces count
-  if (less >= 150 || lost) { const t = `${capT(by)} can take ${it}.`; return { honest: 1, k: 'gives', head: 'Careful!', lead: t, text: `${t} ${a.cp > 0 ? 'The game was hard to save already. Still, ask every time' : 'You are far ahead, so it does not hurt much. Still, ask every time'}: can anything take it here?`, sq: [v], ar: [[nameOf(r.from), nameOf(v), 'red']], skill: v === m.to ? 'safety' : 'threats', kinds: [] }; }
+  if (less >= 150 || lost) { const t = `${m.cap ? `You took ${an(NAME[typeOf(m.cap)])}, but look: ` : ''}${capT(by)} can take ${it}.`; return { honest: 1, k: 'gives', head: 'Careful!', lead: t, text: `${t} ${a.cp > 0 ? 'The game was hard to save already. Still, ask every time' : 'You are far ahead, so it does not hurt much. Still, ask every time'}: can anything take it here?`, sq: [v], ar: [[nameOf(r.from), nameOf(v), 'red']], skill: v === m.to ? 'safety' : 'threats', kinds: [] }; }
   if (v !== m.to && less < 100 && P.hanging(S).some(h => h.sq === v && h.gain >= 1.9)) { if (net(b.pv) <= -1.5 && net([m.uci, ...a.pv]) <= -1.5) return { gone: 1, text: `${capT(it)} can't be saved any more.` }; }
   return null;
 }
