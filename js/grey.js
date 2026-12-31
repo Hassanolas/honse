@@ -1,8 +1,9 @@
-// The MARETU looks have no colours. Every picture is turned grey once and then kept: a filter in the style sheet would be worked out again in every frame, and that stutters on phones.
+// "Everything in black and white", a switch for the MARETU looks, off unless somebody wants it. Every picture is turned grey once and then kept: a filter in the style sheet would be worked out again in every frame, and that stutters on phones.
 import { state } from './store.js';
 
 const WANT = /(^|\/)img\/(bots|room|land|honse|hero|fun)\/(?!rv_)[\w-]+\.webp$/, made = new Map(), run = new Map(); let eye = null, bad = false, W = null, n = 0; const back = new Map();
-export const greyOn = () => !bad && /^gry/.test(state.set.look || '') && state.set.gall !== 0;
+/** colours are the normal way, in the MARETU looks too. black and white only for somebody who switched it on */
+export const greyOn = () => !bad && /^gry/.test(state.set.look || '') && state.set.gall === 1;
 /** the same sum in the worker and on the page: grey, a bit more contrast */
 const SUM = 'p => { for (let k = 0; k < p.length; k += 4) { if (!p[k + 3]) continue; const v = (.299 * p[k] + .587 * p[k + 1] + .114 * p[k + 2] - 128) * 1.17 + 121; p[k] = p[k + 1] = p[k + 2] = v; } }';
 const sum = p => { for (let k = 0; k < p.length; k += 4) { if (!p[k + 3]) continue; const v = (.299 * p[k] + .587 * p[k + 1] + .114 * p[k + 2] - 128) * 1.17 + 121; p[k] = p[k + 1] = p[k + 2] = v; } };
