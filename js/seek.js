@@ -5,8 +5,8 @@ import { play as snd } from './sound.js';
 
 /** id: [name, what it means, symbol] */
 export const TEACH = {
-  find: ['Let me find it', 'She only asks. Try again as often as you like.', 'search'],
-  show: ['Show me the danger', 'You see what goes wrong, not what is better.', 'eye'],
+  find: ['Let me find it', 'On a blunder you see what goes wrong. What was better, you find yourself.', 'search'],
+  show: ['Show me the danger', 'The same on every mistake, and a little help where to look.', 'eye'],
   tell: ['Tell me right away', 'What went wrong, and what was better.', 'message-circle'],
 };
 export const teach = () => (TEACH[state.set.teach] ? state.set.teach : 'find');

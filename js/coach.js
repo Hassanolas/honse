@@ -245,6 +245,10 @@ export function facts(P, m, { pv = [m.uci], me = P.turn, threat = null, last = n
 
   // --- stopping what T wanted
   const inChk = P.inCheck();
+  if (t === 'k' && !inChk) { // a piece of theirs could step aside any moment, and the one behind it would give check
+    for (const z of P.pieces(T)) { const y = typeOf(P.b[z]), g = 'brq'.includes(y) ? between(z, m.from) : null; if (!g || !g.length) continue; const diag = file(z) !== file(m.from) && rank(z) !== rank(m.from); if (y === 'b' ? !diag : y === 'r' && diag) continue; const on = g.filter(i => P.b[i]); if (on.length !== 1 || colorOf(P.b[on[0]]) !== T) continue; const g2 = between(z, x), d2 = g2 && file(z) !== file(x) && rank(z) !== rank(x); if (g2 && !(y === 'b' ? !d2 : y === 'r' && d2) && g2.filter(i => Q.b[i]).length <= 1) continue;
+      add('dodge', 45, 'Out of the line', `${capT(piece(P, z, w.Tr))} looks at ${w.Ur} king from behind ${piece(P, on[0], w.Tr)}. ${cap1(w.Ur)} king steps out of that line in time.`, { sq: [x, z], ar: [[nameOf(z), nameOf(m.from), 'red']], skill: 'kingsafety' }); break; }
+  }
   if (inChk && !m.cap) add('escape', 30, 'Out of check', t === 'k' ? 'The king steps out of check.' : `${cap1(w.Ur)} ${NAME[t]} blocks the check${Q.see(x, T) <= 0 ? ' and is safe there' : ''}.`, { sq: [x] });
   if (threat && threat.uci && !inChk) {
     const tm = Q.find(threat.uci), tq = tm && Q.play(tm);
@@ -300,7 +304,7 @@ export function facts(P, m, { pv = [m.uci], me = P.turn, threat = null, last = n
   const agrees = !line || line.cp === undefined || line.cp / 100 >= P.balance(S) + sw.net * .5; // the score has to say so too
   if (sw.net >= 1.5 && agrees && !mateIn && !F.some(f => ['free', 'up', 'count', 'pinnedDef', 'fork', 'skewer', 'removeDef', 'trap', 'sac', 'promo', 'recapture'].includes(f.k))) {
     const nq = newQueen(st, sw), z2 = st[2] && st[2].m, soon = sw.won.length < 2 && z2 && z2.cap && typeOf(z2.cap) === sw.won[0] && !(m.cap && typeOf(m.cap) === sw.won[0]);
-    add('wins', 73, `Wins ${swingText(sw)}`, nq === 2 ? `On ${w.Ur} next move ${w.Ur} pawn becomes a queen.` : nq > 2 ? `It takes a few moves, but then one of ${w.Ur} pawns becomes a queen.` : soon ? `On ${w.Ur} next move ${w.U} win ${swingText(sw)}.` : `It takes a few moves, but ${w.U} end up winning ${swingText(sw)}.`, { skill: 'combos' });
+    const how = S === me && nq !== 2 && !soon ? story(P, pv, me) : null; add('wins', 73, `Wins ${swingText(sw)}`, nq === 2 ? `On ${w.Ur} next move ${w.Ur} pawn becomes a queen.` : nq > 2 ? `It takes a few moves, but then one of ${w.Ur} pawns becomes a queen.` : soon ? `On ${w.Ur} next move ${w.U} win ${swingText(sw)}.` : `It takes a few moves, but ${w.U} end up winning ${swingText(sw)}.${how ? ` ${how.text}` : ''}`, { skill: 'combos' });
   }
 
   // --- gaining time by attacking something
@@ -529,13 +533,31 @@ export function gameAccuracy(losses) {
   return (mean + harm) / 2;
 }
 
+// ---------- a line of moves, told step by step -----------------------------------------------------------------------
+const HITS = ['mate', 'fork', 'skewer', 'disc', 'trap', 'free', 'pinnedDef', 'removeDef', 'promo'];
+/**
+ * why a line works: taken, taken back, and then the move that hits two things at once. only when every step is that simple, otherwise null.
+ * {text, at, f}: at is the move of the line with the trick in it
+ */
+export function story(P, pv, me = P.turn) {
+  const S = P.turn, w = words(S, me), say = []; let p = P;
+  for (let i = 0; i < 4 && pv && pv[i + 2]; i += 2) {
+    const m = p.find(pv[i]), Q = m && p.play(m), r = Q && Q.find(pv[i + 1]); if (!r || (m.cap && !p.b[m.to]) || m.promo) return null; const chk = Q.inCheck(), who = piece(p, m.from, w.Ur), back = !!r.cap && r.to === m.to;
+    if (m.cap) say.push(`${i ? 'Then' : 'First'} ${who} takes ${piece(p, m.to, w.Tr)}${chk && !back ? ' with check' : ''}.`); else if (chk) say.push(`${i ? 'Then' : 'First'} ${who} gives check.`); else return null;
+    if (back) say.push(`${capT(piece(Q, r.from, w.Tr))} takes back.`); else if (chk && typeOf(r.piece) === 'k' && !r.cap) say.push(`${cap1(w.Tr)} king moves away.`); else return null;
+    p = Q.play(r); const n = p.find(pv[i + 2]); if (!n) return null; const f = facts(p, n, { pv: pv.slice(i + 2), me, last: r })[0];
+    if (f && HITS.includes(f.k)) return { text: `${say.join(' ')} And then: ${f.k === 'mate' ? `${capT(piece(p, n.from, w.Ur))} gives checkmate.` : f.text}`, at: i + 2, f };
+  }
+  return null;
+}
+
 // ---------- why was that move bad? ----------------------------------------------------------------------------------
 
 /**
  * P: position, m: the move played, reply: engine line for the position after m, bestFacts: facts about the best move, bestSan.
  * Returns {k, head, text, sq, ar, skill, reply: uci}
  */
-export function badWhy(P, m, reply, { me = P.turn, best = null, bestFacts = [], threat = null, last = null, judged = null } = {}) {
+export function badWhy(P, m, reply, { me = P.turn, best = null, bestFacts = [], threat = null, last = null, judged = null, bpv = [] } = {}) {
   const S = P.turn, T = other(S), Q = P.play(m), w = words(S, me), t = typeOf(m.piece), bestSan = best ? P.san(best) : '';
   const mk = (k, head, text, o = {}) => ({ k, head, text, sq: [], ar: [], reply: reply ? reply.uci : null, ...o });
   if (Q.moves().length === 0 && !Q.inCheck()) return mk('stalemate', 'Stalemate!', `${cap1(w.T)} have no legal move left and are not in check, so it is a draw. ${cap1(w.U)} were winning, so always leave ${w.Tm} one move.`, { skill: 'stalemate', sq: [Q.king(T)] });
@@ -553,15 +575,15 @@ export function badWhy(P, m, reply, { me = P.turn, best = null, bestFacts = [], 
   if (missMate && (judged && judged.after > .45)) return mk('missMate', missed.k === 'mate' ? 'You missed checkmate'.replace('You', cap1(w.U)) : `${cap1(w.U)} missed a forced checkmate`, missed.k === 'mate' ? `${capT(piece(P, best.from, w.Ur))} could give checkmate right there. ${missed.text}` : `${cap1(w.U)} could force checkmate. It starts with ${piece(P, best.from, w.Ur)}${CODE ? '' : ', the green arrow'}.`, { ar: [[best.uci.slice(0, 2), best.uci.slice(2, 4), 'green']], skill: 'mates' });
 
   if (r.cap && (reply.mate > 0 || sw.net >= 1 || Q.seeMove(r) >= 1)) {
-    const f2 = V(r.cap) < 2 && facts(Q, r, { pv: reply.pv, me, line: reply, last: m }).find(f => f.k === 'fork'), more = f2 ? ` Next, ${lower(f2.text)}` : '';
+    const f2 = V(r.cap) < 2 && facts(Q, r, { pv: reply.pv, me, line: reply, last: m }).find(f => f.k === 'fork'), bh = R.inCheck() ? R.attackers(R.king(S), T).find(x => x !== r.to) : undefined, more = `${bh !== undefined ? ` And behind it, ${piece(R, bh, w.Tr)} gives check.` : ''}${f2 ? ` Next, ${lower(f2.text)}` : ''}`;
     const v = r.to, victim = Q.b[v] ? typeOf(Q.b[v]) : 'p', nm = NAME[victim], before = P.hanging(S).find(h => h.sq === v), free = R.attackers(v, S).length === 0, realLoss = Q.see(v, T) > 0 && Q.seeMove(r) > 0; // a plain trade is not a loss
     if (!realLoss) { /* only a trade here, the real reason comes later in the line */ } else if (v === m.to) {
       if (m.cap && V(m.cap) >= VAL[t] - .5 && sw.net - V(m.cap) < 1) { /* just a trade, look further */ } else {
-        const text = m.cap ? `${cap1(w.U)} took ${an(NAME[typeOf(m.cap)])}, but now ${rs} takes ${piece(Q, v, w.Ur)}${VAL[t] > V(m.cap) + .4 ? `. ${cap1(an(nm))} is worth more than ${an(NAME[typeOf(m.cap)])}.` : `, and in the end ${w.T} win more.`}` : free ? `Nothing protects ${piece(Q, v, w.Ur)} there. ${Rs} just takes it.` : Q.see(v, T) >= VAL[victim] && Q.attackers(v, S).length && Q.attackers(v, T).length > Q.attackers(v, S).length ? `${cap1(w.T)} attack ${piece(Q, v, w.Ur)} with ${withN(Q.attackers(v, T).length)}, and ${w.U} protect it with only ${withN(Q.attackers(v, S).length)}. So it falls.` : Q.see(v, T) >= VAL[victim] ? `${capT(piece(Q, v, w.Ur))} looks protected, but ${R.moves().some(z => z.to === v) ? `when everything gets traded there, ${w.T} come out ahead` : `${rs} takes it and nothing can really take back`}.` : r.promo ? `${Rs} takes the ${nm} and becomes ${an(NAME[r.promo])} in the same move. ${cap1(w.U)} can take that ${NAME[r.promo]}, but the ${nm} is gone for a pawn.` : `${Rs} takes ${piece(Q, v, w.Ur)}, and that is worth more than what ${w.U} get back.`;
+        const text = m.cap ? `${cap1(w.U)} took ${an(NAME[typeOf(m.cap)])}, but now ${rs} takes ${piece(Q, v, w.Ur)}${VAL[t] > V(m.cap) + .4 ? `. ${cap1(an(nm))} is worth more than ${an(NAME[typeOf(m.cap)])}.` : f2 ? `. And then: ${f2.text}` : `, and in the end ${w.T} win more.`}` : free ? `Nothing protects ${piece(Q, v, w.Ur)} there. ${Rs} just takes it.` : Q.see(v, T) >= VAL[victim] && Q.attackers(v, S).length && Q.attackers(v, T).length > Q.attackers(v, S).length ? `${cap1(w.T)} attack ${piece(Q, v, w.Ur)} with ${withN(Q.attackers(v, T).length)}, and ${w.U} protect it with only ${withN(Q.attackers(v, S).length)}. So it falls.` : Q.see(v, T) >= VAL[victim] ? `${capT(piece(Q, v, w.Ur))} looks protected, but ${R.moves().some(z => z.to === v) ? `when everything gets traded there, ${w.T} come out ahead` : `${rs} takes it and nothing can really take back`}.` : r.promo ? `${Rs} takes the ${nm} and becomes ${an(NAME[r.promo])} in the same move. ${cap1(w.U)} can take that ${NAME[r.promo]}, but the ${nm} is gone for a pawn.` : `${Rs} takes ${piece(Q, v, w.Ur)}, and that is worth more than what ${w.U} get back.`;
         return mk('hangMoved', m.cap ? 'Bad trade' : `That square isn't safe`, text, { v: nm, sq: [v], ar: arrow, skill: m.cap ? 'trades' : 'safety' });
       }
     } else {
-      if (before && before.by.includes(r.from)) return mk('ignored', `The ${nm} was under attack`, `${capT(piece(Q, v, w.Ur))} was already attacked by ${rs}. This move doesn't help it, so it gets taken.${more}`, { v: nm, sq: [v], ar: arrow, skill: 'threats' });
+      if (before && before.by.includes(r.from)) return mk('ignored', `The ${nm} was under attack`, bh !== undefined ? `${Rs} takes ${piece(Q, v, w.Ur)}.${more}` : `${capT(piece(Q, v, w.Ur))} was already attacked by ${rs}. This move doesn't help it, so it gets taken.${more}`, { v: nm, sq: [v], ar: arrow, skill: 'threats' });
       if (P.attackers(v, S).includes(m.from) && !Q.attackers(v, S).includes(m.to)) return mk('leftGuard', `The ${nm} lost its guard`, `${capT(piece(Q, m.to, w.Ur))} was protecting ${piece(Q, v, w.Ur)}. Now that it moved, ${rs} takes it.${more}`, { v: nm, sq: [v, m.from], ar: arrow, skill: 'safety' });
       const g = between(r.from, v); if (g && g.includes(m.from)) return mk('openLine', 'That opened a line', `${capT(piece(Q, m.to, w.Ur))} was standing in the way. Now ${rs} takes ${piece(Q, v, w.Ur)}.${more}`, { v: nm, sq: [v, m.from], ar: arrow, skill: 'safety' });
       if (sw.net >= 1) return mk('hang', `The ${nm} falls`, `${Rs} takes ${piece(Q, v, w.Ur)}${free ? ', which nothing protects' : ''}.${more}`, { v: nm, sq: [v], ar: arrow, skill: 'safety' });
@@ -573,6 +595,13 @@ export function badWhy(P, m, reply, { me = P.turn, best = null, bestFacts = [], 
     return mk('allow_' + rf.k, h, rf.k === 'mateN' ? `Whatever ${w.U} do now, ${w.T} give checkmate.` : rf.k === 'removeDef' ? `${Rs} takes a guard: ${lower(rf.text)}` : `Next, ${lower(rf.text)}`, { sq: rf.sq, ar: arrow, skill: rf.k === 'mateN' ? 'defence' : 'tacticsD', deep: rf.k === 'mateN' ? 0 : 1 });
   }
   if (reply.mate > 0) return mk('allowMateN', 'The king is in danger', `Now ${w.T} can force checkmate. It starts with ${rs}.`, { ar: arrow, sq: [Q.king(S)], skill: 'kingsafety' });
+  const tale = best && bpv.length > 2 ? story(P, bpv, me) : null;
+  if (tale && bpv.slice(2, 5).some((u, i) => i % 2 === 0 && u === m.uci)) { // the same move, only later: first the forcing one
+    let p = P, v = -1; for (let i = 0; i < Math.min(bpv.length, tale.at + 4) && v < 0; i++) { const x = p.find(bpv[i]); if (!x) break; if (i > tale.at && i % 2 === 0 && x.cap) v = x.to; p = p.play(x); }
+    const runs = v >= 0 && Q.b[v] && P.b[v] === Q.b[v] && (reply.pv || []).slice(0, 4).some((u, i) => i % 2 === 0 && u.slice(0, 2) === nameOf(v));
+    return mk('order', 'Right idea, wrong order', `Right idea, but one move too early! ${runs ? `Like this, ${piece(Q, v, w.Tr)} gets away. ` : ''}${tale.text}`, { ar: [[best.uci.slice(0, 2), best.uci.slice(2, 4), 'green']], skill: tale.f.skill || 'combos' });
+  }
+  if (missed && missed.k === 'wins' && tale) return mk('missed', `${cap1(w.U)} missed something`, `${judged && judged.after >= .45 && judged.before >= .6 ? 'That move is not bad. ' : ''}There was something much better${CODE ? '' : ', the green arrow'}. ${tale.text}`, { ar: [[best.uci.slice(0, 2), best.uci.slice(2, 4), 'green']], sq: missed.sq, skill: missed.skill || 'combos' });
   if (missed) return mk('missed', `${cap1(w.U)} missed something`, missed.k === 'mate' ? `There was checkmate${CODE ? '' : ', the green arrow'}! ${missed.text}` : `${judged && judged.after >= .45 && judged.before >= .6 ? 'That move is not bad. ' : ''}There was something much better${CODE ? '' : ', the green arrow'}: ${lower(missed.text)}`, { ar: [[best.uci.slice(0, 2), best.uci.slice(2, 4), 'green']], sq: missed.sq, skill: missed.skill || 'combos' });
   if (sw.net >= 1) {
     const g = set.steps.findIndex((z, i) => i % 2 === 0 && swing(Q, z.next, T).net >= sw.net - .1);
