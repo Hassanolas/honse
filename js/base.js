@@ -9,6 +9,17 @@ const D4 = [[0, -1], [1, 0], [0, 1], [-1, 0]], X4 = [[1, -1], [1, 1], [-1, 1], [
 export const KIND = {
   p: ['Pawn', 1, 'one step up, or takes diagonally up'], n: ['Knight', 2, 'like a horse, again'], b: ['Bishop', 2, 'diagonally, as far as you like'], r: ['Rook', 3, 'straight, as far as you like'], q: ['Queen', 5, 'every way, as far as you like'], k: ['King', 4, 'one step, every way'],
   d: ['Doll', 2, 'one step, every way'], s: ['Spider', 3, 'every way, two squares far'], C: ['The Caretaker', 12, 'straight, as far as you like'], S: ['A sister', 9, 'every way, as far as you like'], H: ['Your shadow', 14, 'like a horse, again'],
+  w: ['Candle', 2, 'one step, every way'], x: ['Chest', 0, 'one step, every way'],
+};
+/** candles and chests only stand there. they don't look, don't walk, and nobody has to take them */
+export const thing = f => f.t === 'w' || f.t === 'x';
+export const real = R => R.foes.filter(f => !thing(f)).length;
+/** spikes come out of the floor every second turn. right now? */
+export const spiked = R => !!R.spikes && R.turn % 2 === 0;
+/** who goes down there. every horse is another way to play: [name, what is different, what opens it, how deep] */
+export const HORSES = {
+  '': ['Wooden horse', 'Three hearts. Nothing special, but everybody likes him.', '', 0], paper: ['Paper horse', 'Only two hearts. The first move in every room goes like a queen.', 'Get to room 6', 6], iron: ['Iron horse', 'Four hearts, but room for only one small thing.', 'Get to room 9', 9],
+  shadow: ['Shadow horse', 'Two hearts. After you took somebody, you can always jump like a horse too.', 'Get to room 12', 12], merry: ['Carousel horse', 'Jumps twice once per room, and finds more coins.', 'Get back up once', 99],
 };
 
 // ---------- things that stay with you
@@ -42,25 +53,27 @@ export function eyes(G, R, f) {
   return o;
 }
 /** who can hit this square */
-export function hitters(G, R, x, y) { if (has(G, 'chalk') && R.start && R.start[0] === x && R.start[1] === y) return []; const here = at(R, x, y); return R.foes.filter(f => f !== here && !(f.t === 'p' && has(G, 'salt')) && !(has(G, 'feather') && R.foes.length - (here ? 1 : 0) === 1 && !f.hp) && eyes(G, R, f).some(e => e[0] === x && e[1] === y)); }
+export function hitters(G, R, x, y) { if (has(G, 'chalk') && R.start && R.start[0] === x && R.start[1] === y) return []; const here = at(R, x, y); return R.foes.filter(f => f !== here && !(f.t === 'p' && has(G, 'salt')) && !(has(G, 'feather') && real(R) - (here && !thing(here) ? 1 : 0) === 1 && !f.hp) && eyes(G, R, f).some(e => e[0] === x && e[1] === y)); }
 /** all red squares as numbers */
-export function red(G, R) { const s = new Set(); for (let y = 0; y < R.h; y++) for (let x = 0; x < R.w; x++) if (!hole(R, x, y) && hitters(G, R, x, y).length) s.add(y * R.w + x); return s; }
+export function red(G, R) { const s = new Set(); for (let y = 0; y < R.h; y++) for (let x = 0; x < R.w; x++) if (!hole(R, x, y) && hitters(G, R, x, y).length) s.add(y * R.w + x); if (spiked(R)) for (const i of R.spikes) s.add(i); return s; }
 
 /** where he can go now: [[x, y, foe or null]] */
 export function moves(G, R) {
   const me = R.me, o = [], seen = new Set(), add = (x, y) => { const k = y * R.w + x; if (seen.has(k) || (x === me.x && y === me.y)) return; seen.add(k); o.push([x, y, at(R, x, y) || null]); }, ok = (x, y) => inn(R, x, y) && (!hole(R, x, y) || has(G, 'tape')), J = l => { for (const [a, b] of l) if (ok(me.x + a, me.y + b)) add(me.x + a, me.y + b); }, L = (d, n) => line({ ...R, holes: has(G, 'tape') ? [] : R.holes }, me.x, me.y, d, n, null, []).forEach(([x, y]) => add(x, y));
-  const go = t => { if (t === 'n' || t === 'H') J(N8); else if (t === 'b') L(X4, 9); else if (t === 'r' || t === 'C') L(D4, 9); else if (t === 'q' || t === 'S') L(D8, 9); else if (t === 'k' || t === 'd') L(D8, 1); else if (t === 's') L(D8, 2); else if (t === 'p') { if (ok(me.x, me.y - 1) && !at(R, me.x, me.y - 1)) add(me.x, me.y - 1); for (const a of [-1, 1]) if (ok(me.x + a, me.y - 1) && at(R, me.x + a, me.y - 1)) add(me.x + a, me.y - 1); } };
+  const go = t => { if (t === 'n' || t === 'H') J(N8); else if (t === 'b') L(X4, 9); else if (t === 'r' || t === 'C') L(D4, 9); else if (t === 'q' || t === 'S') L(D8, 9); else if (t === 'k' || t === 'd' || t === 'w' || t === 'x') L(D8, 1); else if (t === 's') L(D8, 2); else if (t === 'p') { if (ok(me.x, me.y - 1) && !at(R, me.x, me.y - 1)) add(me.x, me.y - 1); for (const a of [-1, 1]) if (ok(me.x + a, me.y - 1) && at(R, me.x + a, me.y - 1)) add(me.x + a, me.y - 1); } };
   if (R.as) { go(R.as); if (has(G, 'thread')) J(N8); return o; }
   J(N8); if (has(G, 'slip')) J(D4); if (has(G, 'scarf')) J(X4); if (has(G, 'boots')) J(leap(1, 3)); if (has(G, 'stilts')) J(leap(2, 3)); if (R.queenly || (has(G, 'crown') && !R.moved)) go('q'); return o;
 }
 /** may he stop where he is? only in the middle of a chain, or when nothing can be moved */
 export const canStay = (G, R) => !!R.as || !!R.again || !moves(G, R).length;
-export const done = (G, R) => (R.goal === 'exit' ? !!R.out : R.goal === 'hold' ? R.turn >= R.need || (!R.foes.length && !R.more) : R.foes.length <= (has(G, 'ladder') && !R.boss ? 1 : 0));
+export const done = (G, R) => (R.goal === 'exit' ? !!R.out : R.goal === 'hold' ? R.turn >= R.need || (!real(R) && !R.more) : R.goal === 'lamps' ? !R.lamps.length : real(R) <= (has(G, 'ladder') && !R.boss ? 1 : 0));
 
 const heal = (G, n, ev) => { const a = G.hp; G.hp = Math.min(G.max, G.hp + n); if (G.hp > a) ev.push({ k: 'heal', n: G.hp - a }); };
 /** somebody is gone. gives coins and points */
 function gone(G, R, f, ev, how = 'take') {
-  R.calm = 0; R.foes = R.foes.filter(x => x !== f); const w = KIND[f.t][1]; G.taken++; R.chain = (R.chain || 0) + (how === 'take' ? 1 : 0); G.best = Math.max(G.best || 0, R.chain); const c = w + (has(G, 'coin') ? 1 : 0) + (R.chain > 2 ? 1 : 0); R.pot = (R.pot || 0) + c; if (how === 'take') R.cpot = (R.cpot || 0) + c; G.pts += w * 5 * Math.max(1, R.chain); ev.push({ k: 'gone', f, how, c, chain: R.chain });
+  R.calm = 0; R.foes = R.foes.filter(x => x !== f); const w = KIND[f.t][1]; G.taken++; R.chain = (R.chain || 0) + (how === 'take' || how === 'boom' ? 1 : 0); G.best = Math.max(G.best || 0, R.chain); const c = w + (has(G, 'coin') ? 1 : 0) + (R.chain > 2 ? 1 : 0); R.pot = (R.pot || 0) + c; if (how === 'take') R.cpot = (R.cpot || 0) + c; G.pts += w * 5 * Math.max(1, R.chain); ev.push({ k: 'gone', f, how, c, chain: R.chain });
+  if (f.t === 'x') { const n = 4 + Math.floor(roll(G) * 4) + Math.floor(G.deep / 3), q = roll(G) < .4 && G.pocket.length < slots(G) ? small(G) : ''; if (q) G.pocket.push(q); else R.pot += n; ev.push({ k: 'chest', f, n: q ? 0 : n, q }); }
+  if (f.t === 'w') { ev.push({ k: 'boom', x: f.x, y: f.y }); for (const x of [...R.foes]) if (x !== f && R.foes.includes(x) && x.x - f.x <= 1 && f.x - x.x <= (x.big ? 2 : 1) && x.y - f.y <= 1 && f.y - x.y <= (x.big ? 2 : 1)) { if (x.hp) hurt(G, R, x, ev); else { x.helm = 0; gone(G, R, x, ev, 'boom'); } } }
   if (has(G, 'tooth') && G.taken % 8 === 0) heal(G, 1, ev); if (f.t === 'k') { for (const x of R.foes) if (!x.hp) x.zz = Math.max(x.zz || 0, 2); ev.push({ k: 'king' }); }
   if (how === 'take' && has(G, 'domino') && f.t === 'p') for (const x of R.foes.filter(z => z.t === 'p' && Math.max(Math.abs(z.x - f.x), Math.abs(z.y - f.y)) === 1)) gone(G, R, x, ev, 'domino');
   if (how === 'take' && has(G, 'loud')) for (const x of R.foes) if (Math.max(Math.abs(x.x - f.x), Math.abs(x.y - f.y)) === 1) { x.zz = Math.max(x.zz || 0, 1); ev.push({ k: 'zz', f: x }); }
@@ -75,22 +88,25 @@ function hurt(G, R, f, ev) {
 const foe = (G, t, x, y, o = {}) => ({ id: (G.ids = (G.ids || 0) + 1), t, x, y, zz: 0, ...o });
 const spots = (G, R, ok = () => true) => { const o = []; for (let y = 0; y < R.h; y++) for (let x = 0; x < R.w; x++) if (!hole(R, x, y) && !at(R, x, y) && !(R.me.x === x && R.me.y === y) && ok(x, y)) o.push([x, y]); return o; };
 
+/** would he still get around in this room without that board? otherwise it holds */
+function open1(R, gap) { const S = new Set([R.me.y * R.w + R.me.x]), Q = [...S]; while (Q.length) { const k = Q.pop(), x = k % R.w, y = (k - x) / R.w; for (const [a, b] of N8) { const u = x + a, v = y + b, q = v * R.w + u; if (inn(R, u, v) && q !== gap && !S.has(q) && !R.holes.includes(q)) { S.add(q); Q.push(q); } } } return S.size >= .72 * (R.w * R.h - R.holes.length - 1) && R.foes.every(f => S.has(f.y * R.w + f.x)); }
 /** he goes there. returns what happened, in order. after it either he goes again (R.as) or everybody else has moved */
 export function step(G, R, x, y) {
   const ev = [], f = at(R, x, y), me = R.me, from = [me.x, me.y]; keepTurn(G, R); R.again = 0; const as = R.as; R.as = ''; R.queenly = 0;
   if (f && f.helm && !has(G, 'glove')) { f.helm = 0; ev.push({ k: 'clang', from, to: [x, y], f }); R.moved = 1; return ev.concat(rest(G, R)); }
   if (f && f.hp) { ev.push({ k: 'bump', from, to: [x, y], f }); R.moved = 1; const t = f.t; hurt(G, R, f, ev); R.as = t; if (done(G, R)) return ev.concat(finish(G, R)); if (!moves(G, R).length) return ev.concat(rest(G, R)); return ev; }
-  me.x = x; me.y = y; ev.push({ k: 'go', from, to: [x, y], as, take: !!f }); if (R.goal === 'exit' && R.exit[0] === x && R.exit[1] === y) { if (f) gone(G, R, f, ev); R.out = 1; return ev.concat(finish(G, R)); }
+  me.x = x; me.y = y; ev.push({ k: 'go', from, to: [x, y], as, take: !!f }); { const a = from[1] * R.w + from[0], b = y * R.w + x; if (R.crack && R.crack.includes(a)) { R.crack = R.crack.filter(i => i !== a); if (open1(R, a)) { R.holes.push(a); ev.push({ k: 'fall', i: a }); } } if (R.lamps && R.lamps.includes(b)) { R.lamps = R.lamps.filter(i => i !== b); ev.push({ k: 'lamp', i: b, left: R.lamps.length }); } } if (R.goal === 'exit' && R.exit[0] === x && R.exit[1] === y) { if (f) gone(G, R, f, ev); R.out = 1; return ev.concat(finish(G, R)); }
   if (f) { gone(G, R, f, ev); R.moved = 1; if (done(G, R)) return ev.concat(finish(G, R)); R.as = f.t; if (moves(G, R).length) return ev; R.as = ''; return ev.concat(rest(G, R)); }
-  if (!R.as && !as && has(G, 'spring') && !R.sprung) { R.sprung = 1; R.moved = 1; R.again = 1; ev.push({ k: 'again' }); return ev; } R.moved = 1; return ev.concat(rest(G, R));
+  if (!R.as && !as && has(G, 'spring') && !R.sprung) { R.sprung = 1; R.moved = 1; R.again = 1; ev.push({ k: 'again' }); return ev; } R.moved = 1; if (R.goal === 'lamps' && done(G, R)) return ev.concat(finish(G, R)); return ev.concat(rest(G, R));
 }
 /** he stays where he is */
 export function stay(G, R) { keepTurn(G, R); R.as = ''; R.again = 0; R.moved = 1; return rest(G, R); }
 
 /** the others move */
 function rest(G, R) {
-  const ev = [], me = R.me; if (R.chain >= 3 && has(G, 'echo') && !R.echoed) { R.echoed = 1; heal(G, 1, ev); } if (R.chain >= 4 && has(G, 'record')) { R.pot += R.cpot || 0; ev.push({ k: 'record' }); } R.chain = R.cpot = 0; R.turn++;
+  const ev = [], me = R.me; if (R.chain >= 3 && has(G, 'echo') && !R.echoed) { R.echoed = 1; heal(G, 1, ev); } if (R.chain >= 4 && has(G, 'record')) { R.pot += R.cpot || 0; ev.push({ k: 'record' }); } R.chain = R.cpot = 0; const pricked = spiked(R) && R.spikes.includes(me.y * R.w + me.x) && !(has(G, 'chalk') && R.start[0] === me.x && R.start[1] === me.y); R.turn++; if (R.spikes) ev.push({ k: 'spikes' });
   if (R.goal === 'hold' && done(G, R)) return ev.concat(finish(G, R));
+  if (pricked) { if (has(G, 'shoe') && !R.shoed) { R.shoed = 1; ev.push({ k: 'prick', how: 'shoe' }); } else if (G.hp === 1 && has(G, 'pin') && !G.pinned) { G.pinned = 1; ev.push({ k: 'prick', how: 'pin' }); } else { G.hp--; G.hurt = (G.hurt || 0) + 1; ev.push({ k: 'prick', how: '' }); } if (G.hp <= 0) { ev.push({ k: 'dead' }); G.over = 1; return ev; } }
   if (R.still > 0) { R.still--; ev.push({ k: 'still' }); return ev; }
   const H = hitters(G, R, me.x, me.y); let n = R.pace;
   if (H.length) { const f = H.sort((a, b) => KIND[a.t][1] - KIND[b.t][1])[0]; n = 0; if (has(G, 'shoe') && !R.shoed) { R.shoed = 1; ev.push({ k: 'hit', f, how: 'shoe' }); } else if (G.friend) { G.friend = 0; ev.push({ k: 'hit', f, how: 'friend' }); } else if (has(G, 'pdoll') && roll(G) < .3) ev.push({ k: 'hit', f, how: 'doll' }); else { G.hp--; if (G.hp <= 0 && has(G, 'pin') && !G.pinned) { G.pinned = 1; G.hp = 1; ev.push({ k: 'hit', f, how: 'pin' }); } else ev.push({ k: 'hit', f, how: '' }); G.hurt = (G.hurt || 0) + 1; }
@@ -99,20 +115,20 @@ function rest(G, R) {
   for (const f of R.foes) if (f.zz > 0) { f.zz--; if (!f.zz) ev.push({ k: 'wake', f }); }
   for (const f of R.foes) if (f.doze && Math.max(Math.abs(f.x - me.x), Math.abs(f.y - me.y)) <= 1) { f.doze = 0; f.zz = 1; ev.push({ k: 'wake', f }); }
   // everybody gets tired when nothing happens for a while
-  if (++R.calm > (R.boss ? 6 : 5) && R.goal !== 'hold') { const L = R.foes.filter(f => (R.boss ? f.hp : !f.zz && !f.doze)).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)); R.calm = 0; for (const f of R.boss ? L : L.slice(0, 1)) { f.zz = 2; ev.push({ k: 'zz', f }); } }
+  if (++R.calm > (R.boss ? 6 : 5) && R.goal !== 'hold') { const L = R.foes.filter(f => (R.boss ? f.hp : !f.zz && !f.doze && !thing(f))).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)); R.calm = 0; for (const f of R.boss ? L : L.slice(0, 1)) { f.zz = 2; ev.push({ k: 'zz', f }); } }
   // a room that takes too long fills up again
   R.slow = (R.slow || 0) + 1; if (R.goal === 'hold' ? R.turn % 2 === 0 && R.more > 0 : !R.boss && R.slow > 13 + (has(G, 'moon') ? 5 : 0) && R.slow % 4 === 0 && (R.extra || 0) < 4 && R.foes.length < 9) { const s = spots(G, R, (x, y) => y < 2 && Math.max(Math.abs(x - me.x), Math.abs(y - me.y)) > 1); if (s.length) { const [x, y] = s[Math.floor(roll(G) * s.length)], t = R.goal === 'hold' ? R.mix[Math.floor(roll(G) * R.mix.length)] : 'p', nf = foe(G, t, x, y, { zz: 1 }); R.foes.push(nf); if (R.more) R.more--; else R.extra = (R.extra || 0) + 1; ev.push({ k: 'come', f: nf }); } }
   if (R.goal === 'clear' && done(G, R)) return ev.concat(finish(G, R)); return ev;
 }
 /** the best move for one of them: look at the horse, come closer, don't stand where he takes you for free. cleverer the deeper you are */
 function plan(G, R, used) {
-  const me = R.me, L = []; for (const f of R.foes) { if (f.zz > 0 || f.doze || used.includes(f.id) || f.t === 'd') continue; const T = goes(G, R, f); if (!T.length) continue; const ox = f.x, oy = f.y, was = Math.hypot(ox - me.x, oy - me.y);
+  const me = R.me, L = []; for (const f of R.foes) { if (f.zz > 0 || f.doze || used.includes(f.id) || f.t === 'd' || thing(f)) continue; const T = goes(G, R, f); if (!T.length) continue; const ox = f.x, oy = f.y, was = Math.hypot(ox - me.x, oy - me.y);
     for (const [x, y] of T) { f.x = x; f.y = y; const see = eyes(G, R, f).some(e => e[0] === me.x && e[1] === me.y), cover = hitters(G, R, x, y).length > 0, jump = N8.some(([a, b]) => me.x + a === x && me.y + b === y), d = Math.hypot(x - me.x, y - me.y); let v = (see ? 5 : 0) + (was - d) * .5 + (jump && !cover && !f.hp && R.foes.length > 2 ? -4 : 0) + (f.t === 'p' ? .9 + (y === R.h - 1 ? 3 : 0) : 0) + (f.hp ? 1.5 : 0) + (f.mad ? 2 : 0) + roll(G) * (4.5 - Math.min(3.4, G.deep * .32)); L.push({ f, x, y, v }); } f.x = ox; f.y = oy; }
   if (!L.length) return null; let b = L[0]; for (const m of L) if (m.v > b.v) b = m; return b;
 }
 /** where one of them can walk */
 function goes(G, R, f) {
-  const me = R.me, free = (x, y) => inn(R, x, y) && !hole(R, x, y) && !at(R, x, y) && !(me.x === x && me.y === y); if (f.t === 'p') return free(f.x, f.y + 1) ? [[f.x, f.y + 1]] : [];
+  if (thing(f)) return []; const me = R.me, free = (x, y) => inn(R, x, y) && !hole(R, x, y) && !at(R, x, y) && !(me.x === x && me.y === y); if (f.t === 'p') return free(f.x, f.y + 1) ? [[f.x, f.y + 1]] : [];
   if (f.t === 'C') { const o = []; for (const [a, b] of D4) for (let i = 1; i <= 2; i++) { const x = f.x + a * i, y = f.y + b * i; if (![[0, 0], [1, 0], [0, 1], [1, 1]].every(([u, v]) => inn(R, x + u, y + v) && !hole(R, x + u, y + v) && (!at(R, x + u, y + v) || at(R, x + u, y + v) === f) && !(me.x === x + u && me.y === y + v))) break; o.push([x, y]); } return o; }
   if (f.t === 'n' || f.t === 'H') return N8.map(([a, b]) => [f.x + a, f.y + b]).filter(([x, y]) => free(x, y)); const [d, n] = { b: [X4, 4], r: [D4, 4], q: [D8, 3], S: [D8, f.mad ? 3 : 2], k: [D8, 1], s: [D8, 2] }[f.t]; return line(R, f.x, f.y, d, n, me, []).filter(([x, y]) => free(x, y));
 }
@@ -138,12 +154,17 @@ export function room(G, kind) {
   const R = { w, h, holes, foes: [], me: { x: Math.floor(w / 2), y: h - 1 }, turn: 0, chain: 0, as: '', goal: 'clear', kind, calm: 0, pace: fl < 1 ? 1 : fl < 2 ? (hard ? 2 : 1) : 2, still: has(G, 'clock') ? 2 : 0, moved: 0 }; if (G.night > 3) R.pace++; while (holes.includes(R.me.y * w + R.me.x)) R.me.x--; R.start = [R.me.x, R.me.y];
   const top = (min = 3) => spots(G, R, (x, y) => R.me.y - y >= min && Math.max(Math.abs(x - R.me.x), Math.abs(y - R.me.y)) > 2), put = (t, o) => { const s = top(t === 'p' ? 3 : 2); if (!s.length) return null; const [x, y] = s[Math.floor(roll(G) * s.length)], f = foe(G, t, x, y, o); R.foes.push(f); return f; };
   if (kind === 'boss') return boss(G, R, fl);
-  const goal = d < 3 ? 'clear' : roll(G) < .16 ? 'exit' : roll(G) < .16 ? 'hold' : 'clear'; let budget = 4 + d * 1.1 + hard * 3 + (G.night || 0) * .8; const mix = MIX[Math.min(fl, 3)], cost = { p: 1, n: 1.7, b: 1.7, r: 2.4, q: 4, k: 1.4, d: 1, s: 2.2 }; if (goal === 'hold') budget *= .6; if (G.curse) { budget += 2.2; G.curse = 0; }
+  const goal = d < 3 ? 'clear' : roll(G) < .14 ? 'exit' : roll(G) < .15 ? 'hold' : roll(G) < .17 ? 'lamps' : 'clear'; let budget = 4 + d * 1.1 + hard * 3 + (G.night || 0) * .8; const mix = MIX[Math.min(fl, 3)], cost = { p: 1, n: 1.7, b: 1.7, r: 2.4, q: 4, k: 1.4, d: 1, s: 2.2 }; if (goal === 'hold') budget *= .6; if (G.curse) { budget += 2.2; G.curse = 0; }
   if (d === 1) { put('p'); put('p'); put(roll(G) < .5 ? 'n' : 'b'); budget = 0; } let guard = 30; while (budget > .8 && guard--) { const t = mix[Math.floor(roll(G) * mix.length)]; if (cost[t] > budget + .6 || R.foes.length > 10 || (t === 'k' && R.foes.some(f => f.t === 'k'))) continue; budget -= cost[t]; put(t, { helm: d > 5 && 'nbr'.includes(t) && roll(G) < .12 + fl * .07 ? 1 : 0, doze: roll(G) < .16 ? 1 : 0 }); }
   if (goal === 'exit') { R.goal = 'exit'; const s = spots(G, R, (x, y) => y === 0); if (s.length) R.exit = s[Math.floor(roll(G) * s.length)]; else R.goal = 'clear'; } if (goal === 'hold') { R.goal = 'hold'; R.need = 7 + fl; R.more = 6 + fl * 2; R.mix = mix; }
-  if (has(G, 'match') && R.foes.length > 2) R.foes.splice(Math.floor(roll(G) * R.foes.length), 1); if (G.calm) { for (const f of R.foes) f.zz = 2; G.calm = 0; }
+  // things that stand around, and floors one has to watch
+  const any = (ok = () => true) => spots(G, R, (x, y) => !(R.exit && R.exit[0] === x && R.exit[1] === y) && Math.max(Math.abs(x - R.me.x), Math.abs(y - R.me.y)) > 1 && ok(x, y)), some = (n, ok) => { const s = any(ok), o = []; while (o.length < n && s.length) { const [x, y] = s.splice(Math.floor(roll(G) * s.length), 1)[0]; o.push(y * R.w + x); } return o; };
+  if (d > 1 && roll(G) < .42) for (let i = 0, n = 1 + (roll(G) < .35 ? 1 : 0); i < n; i++) { const s = any((x, y) => R.foes.some(f => !thing(f) && Math.max(Math.abs(f.x - x), Math.abs(f.y - y)) === 1)); if (s.length) { const [x, y] = s[Math.floor(roll(G) * s.length)]; R.foes.push(foe(G, 'w', x, y)); } }
+  if (d > 2 && roll(G) < .3) { const s = any(); if (s.length) { const [x, y] = s[Math.floor(roll(G) * s.length)]; R.foes.push(foe(G, 'x', x, y)); } }
+  if (d > 3 && roll(G) < .34) R.spikes = some(4 + Math.floor(roll(G) * 4)); else if (d > 5 && roll(G) < .34) R.crack = some(7 + Math.floor(roll(G) * 5)); if (goal === 'lamps') { R.goal = 'lamps'; R.lamps = some(3, (x, y) => y < R.h - 1 && !(R.spikes || []).includes(y * R.w + x)); if (R.lamps.length < 3) R.goal = 'clear'; }
+  if (has(G, 'match') && real(R) > 2) { const L = R.foes.filter(f => !thing(f)); R.foes = R.foes.filter(f => f !== L[Math.floor(roll(G) * L.length)]); } if (G.calm) { for (const f of R.foes) f.zz = 2; G.calm = 0; }
   // nobody is hit before the first move
-  for (let i = 0; i < 12; i++) { const H = hitters(G, R, R.me.x, R.me.y); if (!H.length) break; const f = H[0], s = top(2).filter(([x, y]) => { const a = f.x, b = f.y; f.x = x; f.y = y; const k = eyes(G, R, f).some(e => e[0] === R.me.x && e[1] === R.me.y); f.x = a; f.y = b; return !k; }); if (s.length) [f.x, f.y] = s[Math.floor(roll(G) * s.length)]; else R.foes = R.foes.filter(z => z !== f); } if (!R.foes.length) R.foes.push(foe(G, 'p', 0, 0)); return R;
+  for (let i = 0; i < 12; i++) { const H = hitters(G, R, R.me.x, R.me.y); if (!H.length) break; const f = H[0], s = top(2).filter(([x, y]) => { const a = f.x, b = f.y; f.x = x; f.y = y; const k = eyes(G, R, f).some(e => e[0] === R.me.x && e[1] === R.me.y); f.x = a; f.y = b; return !k; }); if (s.length) [f.x, f.y] = s[Math.floor(roll(G) * s.length)]; else R.foes = R.foes.filter(z => z !== f); } if (!real(R)) { const s = top(2); R.foes.push(foe(G, 'p', ...(s[0] || [0, 0]))); } return R;
 }
 /** three people nobody wants to meet down here */
 function boss(G, R, fl) {
@@ -155,7 +176,7 @@ function boss(G, R, fl) {
 // ---------- the way down
 export const FLOORS = ['The cellar', 'The long hallway', 'The deepest room']; export const LAST = 15;
 export const DOORS = { fight: ['swords', 'A room', 'Somebody is in there'], hard: ['skull', 'A bad room', 'More of them, and something good behind it'], who: ['circle-question-mark', 'Somebody', 'You hear a voice'], shop: ['store', 'A shop', 'It is still open'], rest: ['bed', 'A warm room', 'A heart back, or something useful'], boss: ['door-closed', 'The big door', 'You can\'t go around this one'] };
-export function start(seed, night = 0, meta = {}) { const G = { v: 1, seed, s: seedOf(seed), hp: 3, max: 3, coins: 0, pts: 0, deep: 1, things: [], pocket: [], taken: 0, rooms: 0, best: 0, night, met: [], at: 'room', ids: 0 }; if (meta.locker) { G.things.push(meta.locker); if (meta.locker === 'heart') { G.max++; G.hp++; } } if (meta.gift) G.pocket.push(meta.gift); G.room = room(G, 'fight'); return G; }
+export function start(seed, night = 0, meta = {}) { const G = { v: 1, seed, s: seedOf(seed), hp: 3, max: 3, coins: 0, pts: 0, deep: 1, things: [], pocket: [], taken: 0, rooms: 0, best: 0, night, met: [], at: 'room', ids: 0 }; if (meta.locker) { G.things.push(meta.locker); if (meta.locker === 'heart') { G.max++; G.hp++; } } if (meta.gift) G.pocket.push(meta.gift); const H = meta.horse || ''; if (H) { G.horse = H; if (H === 'paper' || H === 'shadow') { G.max--; G.hp--; } if (H === 'iron') { G.max++; G.hp++; G.small = 1; } for (const k of { paper: ['crown'], shadow: ['thread'], merry: ['spring', 'coin'], iron: [] }[H]) if (!G.things.includes(k)) G.things.push(k); } G.room = room(G, 'fight'); return G; }
 /** which doors there are now */
 export function doors(G) {
   const d = G.deep; if (d % 5 === 0) return ['boss']; const n = Math.min(4, (d % 5 === 1 ? 2 : 2 + (roll(G) < .45 ? 1 : 0)) + (has(G, 'key') ? 1 : 0)), pool = [['fight', 4], ['hard', d > 2 ? 2 : 0], ['who', 3], ['shop', G.coins > 6 ? 2.4 : 1], ['rest', d % 5 === 4 ? 4 : 1.6]], o = []; if (d % 5 === 2) o.push('fight'); let g = 40; while (o.length < n && g--) { let r = roll(G) * pool.reduce((a, x) => a + x[1], 0); const k = pool.find(x => (r -= x[1]) < 0)[0]; if (!o.includes(k)) o.push(k); } return o;
@@ -163,7 +184,7 @@ export function doors(G) {
 /** some things to choose from. good: how many of the rarer ones */
 export function finds(G, n = 3, good = 0) { const L = Object.keys(THINGS).filter(k => !G.things.includes(k)), o = []; let g = 60; while (o.length < n && L.length && g--) { const k = L[Math.floor(roll(G) * L.length)]; if (o.includes(k) || (THINGS[k][2] === 2 && roll(G) > .45 + good * .4) || (good && THINGS[k][2] === 1 && roll(G) < .3)) continue; o.push(k); } return o; }
 export const small = G => { const L = Object.keys(SMALL); return L[Math.floor(roll(G) * L.length)]; };
-export const slots = G => 2 + (has(G, 'bag') ? 2 : 0);
+export const slots = G => (G.small ? 1 : 2) + (has(G, 'bag') ? 2 : 0);
 export function take(G, k) { if (THINGS[k]) { G.things.push(k); if (k === 'heart') { G.max++; G.hp++; } } else if (SMALL[k] && G.pocket.length < slots(G)) G.pocket.push(k); else return false; return true; }
 export const price = (G, k) => Math.max(1, Math.round((THINGS[k] ? (THINGS[k][2] === 2 ? 15 : 10) : k === 'life' ? 7 : 5) * (has(G, 'ticket') ? .5 : 1)));
 

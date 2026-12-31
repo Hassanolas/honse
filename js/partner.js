@@ -17,9 +17,9 @@ export function partner(host, o, nav) {
     <button class="b p big wide pmg">${icon('swords')}<span>Play</span></button></div>`;
   const R = $('.pmr input', host); let shown = '';
   const draw = () => { const l = mkLevel(s); $('.pmn', host).textContent = l; $('.pmw', host).textContent = inWords(l); R.value = l; R.style.setProperty('--p', (100 * (l - LOW) / (HIGH - LOW)).toFixed(1) + '%'); $$('[data-st]', host).forEach(b => b.setAttribute('aria-pressed', b.dataset.st === s.st)); const f = l >= 3200 ? 'mind' : FACE[s.st] || 'happy'; if (f !== shown) { shown = f; $('.pmf', host).innerHTML = coachImg('', f); } $('.pmg span', host).textContent = `Play Miku, level ${l}`; };
-  segs(host, (id, v) => { if (id === 'ma') { if (!v) s.lv = mkLevel(s); s.auto = v; if (v === 'grow' && !s.grow) s.grow = state.elo || 400; } if (id === 'mc') L.col = v; if (id === 'mt') L.clk = v; save(); draw(); });
+  const page = $('.pmp', host); segs(page, (id, v) => { if (id === 'ma') { if (!v) s.lv = mkLevel(s); s.auto = v; if (v === 'grow' && !s.grow) s.grow = state.elo || 400; } if (id === 'mc') L.col = v; if (id === 'mt') L.clk = v; save(); draw(); });
   R.oninput = () => { s.auto = ''; s.lv = +R.value; $$('#ma [data-x]', host).forEach(b => { for (const k of ['aria-pressed', 'aria-checked', 'aria-selected']) if (b.hasAttribute(k)) b.setAttribute(k, b.dataset.x === ''); b.classList.toggle('on', b.dataset.x === '' && b.classList.length > 0 && b.parentNode.querySelector('.on') !== null); }); draw(); }; R.onchange = () => { save(); snd('select'); };
-  host.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) { s.st = b.dataset.st; save(); snd('select'); draw(); } }); draw();
+  page.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) { s.st = b.dataset.st; save(); snd('select'); draw(); } }); draw();
   $('.pmg', host).onclick = () => { const c = segVal($('#mt', host)), k = segVal($('#mc', host)); save(); nav('game', { bot: mkId(s), me: k === 'r' ? pick(['w', 'b']) : k, clock: c === '0' ? null : { base: +c.split('+')[0], inc: +c.split('+')[1] }, coach: true }); };
   return { destroy() {} };
 }
