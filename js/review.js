@@ -2,7 +2,7 @@
 // and a summary of what went right and wrong.
 import { Pos, START, typeOf, other, VAL, colorOf } from './chess.js';
 import { win } from './engine.js';
-import { facts, sayFacts, judge, badWhy, plainReply, gameAccuracy, walk, honest } from './coach.js';
+import { facts, sayFacts, judge, badWhy, plainReply, gameAccuracy, walk, honest, costly } from './coach.js';
 
 let BOOK = null; // Map: position key -> [eco, name] ; positions along the way have name of the last named one
 function* reading(rows) {
@@ -49,7 +49,7 @@ export async function explainMove(P, m, before, after, { me, last = null, engine
   const bf = best ? facts(P, best, { pv: before[0].pv, me, last, threat, line: before[0] }) : [];
   const out = { bestSan: best ? P.san(best) : null, bestUci: best ? best.uci : null, bestSay: sayFacts(bf) };
   if (bad) { const y = await whyBad(P, m, plainReply(P, m, after), { me, best, bestFacts: bf, threat, last, judged }, engine, { prio, tag }); if (y.reply) out.reply = (y.reply.pv || [y.reply.uci]).slice(0, 8); out.why = y.why; }
-  else { const l = before.find(x => x.uci === m.uci), f = l && best && m.uci === best.uci ? bf : facts(P, m, { pv: l ? l.pv : [m.uci, ...((after && after[0] && after[0].pv) || [])], me, last, threat, line: l || null }); out.why = sayFacts(f); const h = P.turn === me ? honest(P, m, before, after) : null; if (h && h.honest) out.why = h; else if (h) { const y = out.why, t = y && !/^(quiet|safe)/.test((y.kinds || [])[0] || '') && !/in danger/.test(y.text); out.why = { kinds: [], sq: [], ar: [], ...(t ? y : {}), head: y ? y.head : '', gone: 1, kinds: [], lead: `${h.text}${t ? ` ${y.lead}` : ''}`, text: `${h.text}${t ? ` ${y.text}` : ''}` }; } }
+  else { const l = before.find(x => x.uci === m.uci), f = l && best && m.uci === best.uci ? bf : facts(P, m, { pv: l ? l.pv : [m.uci, ...((after && after[0] && after[0].pv) || [])], me, last, threat, line: l || null }); out.why = sayFacts(f); const h = P.turn === me ? honest(P, m, before, after) : null; if (h && h.honest) out.why = h; else if (h) { const y = out.why, t = y && !/^(quiet|safe)/.test((y.kinds || [])[0] || '') && !/in danger/.test(y.text); out.why = { sq: [], ar: [], ...(t ? y : {}), kinds: [], head: y ? y.head : '', gone: 1, lead: `${h.text}${t ? ` ${y.lead}` : ''}`, text: `${h.text}${t ? ` ${y.text}` : ''}` }; }  else if (P.turn === me && out.why && /Nothing of yours is in danger/.test(out.why.text) && costly(P, m, after)) { const cutt = x => String(x || '').replace(/\s*Nothing of yours is in danger(?: after it)?\./g, '').trim() || 'A quiet move.'; out.why = { ...out.why, lead: cutt(out.why.lead), text: cutt(out.why.text) }; } }
   return out;
 }
 

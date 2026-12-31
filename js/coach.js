@@ -576,7 +576,8 @@ export function badWhy(P, m, reply, { me = P.turn, best = null, bestFacts = [], 
   if (sw.net >= 1) {
     const g = set.steps.findIndex((z, i) => i % 2 === 0 && swing(Q, z.next, T).net >= sw.net - .1);
     const fits = reply.cp === undefined || reply.cp / 100 >= Q.balance(T) + sw.net * .6; // the score has to say so too
-    if (fits && (sw.net >= 2 || (g >= 0 && g <= 2))) return mk('loses', `This loses ${things(sw.won)}`, `Now ${newQueen(set.steps, sw) >= 0 ? `one of ${w.Tr} pawns can become a queen` : `${w.T} can win ${swingText(sw)}`}. It starts with ${rs}.`, { ar: arrow, skill: 'combos', deep: 1 });
+    const had = m.cap ? V(m.cap) : 0; // what was taken with this move counts, too: a trade is not a loss
+    if (fits && sw.net - had >= 1 && (sw.net >= 2 || (g >= 0 && g <= 2))) return mk('loses', `This loses ${things(sw.won)}`, `${had ? `${cap1(w.U)} took ${an(NAME[typeOf(m.cap)])}, but it doesn't last. ` : ''}Now ${newQueen(set.steps, sw) >= 0 ? `one of ${w.Tr} pawns can become a queen` : `${w.T} can win ${swingText(sw)}`}. It starts with ${rs}.`, { ar: arrow, skill: 'combos', deep: 1 });
   }
 
   // slower mistakes
@@ -585,13 +586,15 @@ export function badWhy(P, m, reply, { me = P.turn, best = null, bestFacts = [], 
   if (t === 'k' && !m.castle && /[KQkq]/.test(P.castle) && !P.inCheck() && (S === 'w' ? /[KQ]/ : /[kq]/).test(P.castle)) return mk('kingMove', 'No more castling', `The king moved, so ${w.U} can't castle any more, and he is stuck in the middle.`, { sq: [m.to], skill: 'opening' });
   if (t === 'p' && phase !== 'endgame') { const k = P.king(S); if (dist(m.from, k) <= 1 && rel(k, S) === 0 && [0, 1, 2, 5, 6, 7].includes(file(k)) && full > 4) return mk('weakKing', 'Careful with the king\'s pawns', `Pawns can't go back. This one was protecting ${w.Ur} king.`, { sq: [m.to, k], skill: 'kingsafety' }); }
   const bf = bestFacts.find(f => f.k !== 'earlyQ') || null, solid = bf && bf.k !== 'quiet' && bf.w >= 26, good = best ? [[best.uci.slice(0, 2), best.uci.slice(2, 4), 'green']] : [];
-  if (solid) return mk('betterPlan', 'There was a better move', CODE ? `Better was ${piece(P, best.from, w.Ur)}. ${bf.text}` : `Better was the green arrow: ${lower(bf.text)}`, { ar: good, sq: bf.sq, skill: bf.skill || 'plans' });
+  if (solid) return mk('betterPlan', 'There was a better move', CODE ? `Better was ${piece(P, best.from, w.Ur)}. ${bf.text}` : `Better was the green arrow: ${lower(bf.text).replace(/\. Now it is protected\.$/, ', and that move protects it.')}`, { ar: good, sq: bf.sq, skill: bf.skill || 'plans' });
   if (rf && /^save(Guard|Move|Block)$/.test(rf.k)) return mk('worse', 'There was better', `${cap1(w.T)} just ${rf.k === 'saveMove' ? 'move away' : 'protect it'}, and nothing is won. The green arrow was stronger.`, { ar: good, skill: 'plans' });
   if (rf && rf.w >= 30 && /^(attack|threatens|pin|mateThreat|free|up|count|wins|passed|promo|kingatt|seventh|tradeUp|disc|fork|skewer|trap|removeDef|pinnedDef|enp)$/.test(rf.k)) return mk('worse', `${cap1(w.T)} get a good answer`, `Now ${w.T} have a good answer: ${lower(rf.text)}`, { ar: arrow, sq: rf.sq, skill: 'plans' });
   return mk('worse', 'There was better', `${judged && judged.loss >= .1 ? 'The green arrow was clearly stronger here' : 'Not terrible, but the green arrow was a bit stronger'}${bf && bf.head === 'Useful square' ? `: ${lower(bf.text.split('. ')[0]).replace(/\.$/, '')}` : ''}.`, { ar: good, skill: 'plans' });
 }
 
 // ---------- the honest part ------------------------------------------------------------------------------------------
+/** something falls a few moves later, even though the move was fine as such (mostly in games that are decided). then nobody says that all is well */
+export const costly = (P, m, after) => { const a = after && after[0]; return !!a && swing(P, settle(P, [m.uci, ...a.pv]).end, P.turn).net <= -1.9; };
 /**
  * a move that was judged as fine, because the game is decided anyway, or because it made no difference any more. nobody gets praised for giving something away,
  * and what can't be saved any more is called that. before, after: engine lines. gives back {honest, head, text, …}, {gone, text} or nothing
