@@ -1,5 +1,5 @@
 // The fight at the end of a lesson: Honse against somebody from the tower. Every right move is a hit, every wrong one costs a heart.
-import { el, $, wait, calm, icon, pick, esc } from './ui.js';
+import { el, $, wait, calm, icon, pick, esc, hearts } from './ui.js';
 import { botById } from './bots.js';
 import { pic, stage } from './cast.js';
 import { play as snd, babble } from './sound.js';
@@ -8,7 +8,6 @@ import { sayAs } from './voice.js';
 
 const POW = ['BONK!', 'POW!', 'KICK!', 'BAM!', 'THWACK!', 'NEIGH!'], AU = ['OUCH!', 'OOF!', 'AU!', 'CRUNCH!'];
 /** three hearts in a row. n: how many are still there */
-const hearts = (n, all) => `<span class="hps" aria-label="${n} of ${all} hearts">${Array.from({ length: all }, (_, i) => `<i class="${i < n ? 'on' : ''}">${icon(i < n ? 'heart' : 'heart-crack')}</i>`).join('')}</span>`;
 
 export class Fight {
   constructor(st, who, { hp = 3, me = 3 } = {}) { this.st = st; this.bot = botById(who) || botById('pip'); this.who = this.bot.id; this.hp = hp; this.me = me; this.all = 3; this.top = Math.max(3, hp); this.k = Math.floor(Math.random() * POW.length); this.lines = {}; }

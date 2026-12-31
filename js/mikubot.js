@@ -14,9 +14,14 @@ const made = new Map();
 /** the opponent that belongs to such an id */
 export function mikuBot(id) {
   if (made.has(id)) return made.get(id); const [, l, st = ''] = id.split('-'), lvl = Math.max(LOW, Math.min(HIGH, +l || 400)), b = { id, pic: 'miku', name: 'Miku', lvl, col: '#1f9d94', job: 'Your training partner', about: 'Your coach, with one hand behind her back.', train: 'Whatever you like', say: SAY, mk: st };
-  if (lvl > 2280) { const d = 8 + (Math.min(lvl, 3200) - 2300) / 112 + Math.max(0, lvl - 3200) / 40; b.engine = { get depth() { return Math.max(7, Math.floor(d + Math.random())); }, time: lvl > 3200 ? 700 + (lvl - 3200) * 5 : 700 }; }
-  else { const i = Math.max(0, STEP.findIndex(s => s[0] >= lvl) - 1), a = STEP[i], c = STEP[Math.min(STEP.length - 1, i + 1)], t = c[0] === a[0] ? 0 : Math.max(0, Math.min(1, (lvl - a[0]) / (c[0] - a[0]))), mix = k => a[k] + (c[k] - a[k]) * t; Object.assign(b, { m: Math.round(mix(1)), temp: mix(2), slip: mix(3) }); if (c[4]) b.care = [a[4] ? mix(4) : c[4], mix(5)]; }
+  Object.assign(b, power(lvl));
   const real = st === 'rnd' ? ['', 'attack', 'solid', 'knights', 'trade'][Math.floor(Math.random() * 5)] : st; if (real && real !== '') b.style = real; made.set(id, b); return b;
+}
+/** how somebody of this level plays */
+export function power(lvl) {
+  const b = {}; if (lvl > 2280) { const d = 8 + (Math.min(lvl, 3200) - 2300) / 112 + Math.max(0, lvl - 3200) / 40; b.engine = { get depth() { return Math.max(7, Math.floor(d + Math.random())); }, time: lvl > 3200 ? 700 + (lvl - 3200) * 5 : 700 }; }
+  else { const i = Math.max(0, STEP.findIndex(s => s[0] >= lvl) - 1), a = STEP[i], c = STEP[Math.min(STEP.length - 1, i + 1)], t = c[0] === a[0] ? 0 : Math.max(0, Math.min(1, (lvl - a[0]) / (c[0] - a[0]))), mix = k => a[k] + (c[k] - a[k]) * t; Object.assign(b, { m: Math.round(mix(1)), temp: mix(2), slip: mix(3) }); if (c[4]) b.care = [a[4] ? mix(4) : c[4], mix(5)]; }
+  return b;
 }
 
 // ---------- playing like the player, and against them

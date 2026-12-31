@@ -3,7 +3,7 @@ import { FRIENDS } from './build.js';
 import { state } from './store.js';
 import { FACES, md, hi1 } from './persona.js';
 
-export const CAST = { miku: { name: 'Miku', col: '#1a9c92' }, honse: { name: 'Honse', col: '#2b5f86' }, kevin: { name: 'King Kevin', col: '#8a2433' } };
+export const CAST = { miku: { name: 'Miku', col: '#1a9c92' }, honse: { name: 'Honse', col: '#2b5f86' }, kevin: { name: 'King Kevin', col: '#8a2433' }, rv: { name: 'Esnoh', col: '#5c0d18' } };
 // every feeling the app knows, and the picture each of them has for it
 const AS = {
   miku: { neutral: 'neutral', happy: 'happy', talk: 'neutral', point: 'point', think: 'think', shock: 'shock', scream: 'shock', facepalm: 'angry', sad: 'sad', cry: 'sad', sus: 'think', angry: 'angry', hype: 'hype', mind: 'hype', thumb: 'proud', oops: 'shock', wow: 'hype', snap: 'snap' },
@@ -81,7 +81,7 @@ export const growth = () => { const g = stage(), nx = STAGES[g + 1], from = g ||
 export const stage = () => { const p = peak(); let i = 0; STAGES.forEach((s, k) => { if (p >= s.at) i = k; }); return i; };
 
 /** path of a picture. who: one of CAST, m: a feeling, st: Honse's age */
-export const pic = (who, m, st) => (who === 'honse' ? `img/honse/${st ?? stage()}_${moodOf('honse', m)}.webp` : `img/cast/${who}_${moodOf(who, m)}.webp`);
+export const pic = (who, m, st) => (who === 'rv' ? `img/bots/rv_${m}.webp` : who === 'honse' ? `img/honse/${st ?? stage()}_${moodOf('honse', m)}.webp` : `img/cast/${who}_${moodOf(who, m)}.webp`);
 
 /** a line King Kevin shouts in after her words */
 export const shout = (who, mood, text) => (text ? `<span class="aside kv"><img src="${pic(who, mood)}" alt=""><span>${text}</span></span>` : '');

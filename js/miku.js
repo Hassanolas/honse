@@ -23,6 +23,12 @@ export const PACE = { slow: 190, normal: 125, fast: 70 }; const pace = () => PAC
 /** the same setting for everything that moves by itself: beat(1500) waits longer for somebody who likes it slow */
 export const tempo = () => ({ slow: 1.4, fast: .65 })[state.set.pace] || 1; export const beat = ms => wait(ms * tempo());
 
+const LIVE = new Set();
+/** a painting that is not needed any more gives its memory back at once. phones have very little for them, and when it is full, pictures flicker or stay empty */
+export const drain = r => { for (const c of r.querySelectorAll('canvas')) c.width = c.height = 0; };
+/** boxes that left the page let go of everything */
+export const sweep = () => { for (const r of LIVE) { if (r.root.isConnected) r.was = 1; else if (r.was || Date.now() - r.t0 > 5000) { LIVE.delete(r); r.gone(); } } };
+addEventListener('coach', () => { sweep(); for (const r of LIVE) r.again(); });
 /** her box. say({mood, badge, head, text, big, loud, line, hon, extra, instant}) resolves when everybody could read it (true) or when something else came (false) */
 export class Miku {
   constructor(host) {
@@ -30,11 +36,15 @@ export class Miku {
     host.append(this.root); const $1 = s => $(s, this.root); this.cam = $1('.cam'); this.bod = $1('.bod'); this.img = $1('.fim'); this.im2 = $1('.fm2'); paint(this.img, co(), this.key = face(co(), 'neutral')); this.lips(); this.box = $1('.say'); this.sc = $1('.txs'); this.slot = $1('.slot'); this.pb = $1('.pgb'); this.tops = [0]; this.pg = 0; this.h = $1('h2'); this.p = $1('.say p'); this.xt = $1('.xt'); this.mt = $1('.mute'); this.jd = $1('.jd'); this.pv = $1('.prv'); this.n = 0; this.pv.addEventListener('click', e => { e.stopPropagation(); this.before(); }); this.cur = Promise.resolve(true); preload(); this.sound(); rookOn(this.root); load().then(() => { this.sound(); warm(QUIPS); });
     this.cam.addEventListener('click', e => { if (!e.target.closest('.mute')) this.poke(); }); this.mt.addEventListener('click', () => { wake(); state.set.vo = state.set.vo === 0 ? 1 : 0; save(); if (!state.set.vo) hush(); else if (this.last) speak(this.last); this.sound(); });
     this.box.addEventListener('click', e => { const w = e.target.closest('.pw'); if (w && w.dataset.sq) return void this.ping([w.dataset.sq]); if (e.target.closest('button,a,.ftr')) return; if (this.tops.length > 1) return this.flip(); if (!this.over) this.skip(); }); this.pb.addEventListener('click', e => { e.stopPropagation(); this.flip(); });
-    const F = $1('.ftr'); new MutationObserver(() => { cancelAnimationFrame(this.tr); this.tr = requestAnimationFrame(() => this.tight()); }).observe(F, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    const F = $1('.ftr'); (this.mo = new MutationObserver(() => { cancelAnimationFrame(this.tr); this.tr = requestAnimationFrame(() => this.tight()); })).observe(F, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
     // more buttons under her box, a turned phone, another window size: fit again
-    if (window.ResizeObserver) { const ro = new ResizeObserver(() => { cancelAnimationFrame(this.fr); this.fr = requestAnimationFrame(() => { if (this.root.isConnected) this.fit(); else ro.disconnect(); }); }); ro.observe(this.sc); ro.observe(host); }
-    this.blink(); const cc = () => { if (!this.root.isConnected) return removeEventListener('coach', cc); this.now = ''; this.mood('happy'); const t = moodHi() || hello(); if (this.over !== false) this.say({ mood: 'happy', head: t, loud: true, instant: true, hon: false }); }; addEventListener('coach', cc); this.off = onTalk(t => { if (!this.root.isConnected) return this.off(); this.cam.classList.toggle('talking', t); this.flap(t); this.sound(); });
+    if (window.ResizeObserver) { const ro = this.ro = new ResizeObserver(() => { cancelAnimationFrame(this.fr); this.fr = requestAnimationFrame(() => { if (this.root.isConnected) this.fit(); else ro.disconnect(); }); }); ro.observe(this.sc); ro.observe(host); }
+    this.blink(); this.t0 = Date.now(); this.off = onTalk(t => { if (!this.root.isConnected) return; this.cam.classList.toggle('talking', t); this.flap(t); this.sound(); }); sweep(); LIVE.add(this);
   }
+  /** somebody else is the coach now, or in another mood */
+  again() { this.now = ''; this.mood('happy'); const t = moodHi() || hello(); if (this.over !== false) this.say({ mood: 'happy', head: t, loud: true, instant: true, hon: false }); }
+  /** the box is not on the page any more: nothing may hold on to it */
+  gone() { this.off(); clearTimeout(this.bkT); clearTimeout(this.bt); clearInterval(this.fl); cancelAnimationFrame(this.tr); cancelAnimationFrame(this.fr); if (this.ro) this.ro.disconnect(); if (this.mo) this.mo.disconnect(); drain(this.root); }
   sound() { this.mt.hidden = !canSpeak(); const v = voiceOn(); this.mt.innerHTML = icon(v ? 'volume-2' : 'volume-x'); this.mt.setAttribute('aria-label', v ? 'Turn her voice off' : 'Turn her voice on'); this.mt.classList.toggle('off', !v); }
   /** the same face with an open mouth, painted before it is needed. it lies on top all the time and is only shown or hidden */
   lips() { const c = co(), k = this.key; this.im2.style.opacity = 0; if (flaps(c, k)) paint(this.im2, c, k, 1); }

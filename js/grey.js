@@ -1,7 +1,7 @@
 // The MARETU looks have no colours. Every picture is turned grey once and then kept: a filter in the style sheet would be worked out again in every frame, and that stutters on phones.
 import { state } from './store.js';
 
-const WANT = /(^|\/)img\/(bots|room|land|honse|hero|fun)\/[\w-]+\.webp$/, made = new Map(), run = new Map(); let eye = null, bad = false, W = null, n = 0; const back = new Map();
+const WANT = /(^|\/)img\/(bots|room|land|honse|hero|fun)\/(?!rv_)[\w-]+\.webp$/, made = new Map(), run = new Map(); let eye = null, bad = false, W = null, n = 0; const back = new Map();
 export const greyOn = () => !bad && /^gry/.test(state.set.look || '') && state.set.gall !== 0;
 /** the same sum in the worker and on the page: grey, a bit more contrast */
 const SUM = 'p => { for (let k = 0; k < p.length; k += 4) { if (!p[k + 3]) continue; const v = (.299 * p[k] + .587 * p[k + 1] + .114 * p[k + 2] - 128) * 1.17 + 121; p[k] = p[k + 1] = p[k + 2] = v; } }';
@@ -26,5 +26,6 @@ export function grey() {
   if (!on) { if (eye) { eye.disconnect(); eye = null; } for (const i of document.querySelectorAll('img[data-col0]')) { i.src = i.dataset.col0; delete i.dataset.col0; i.classList.remove('gwt'); } return; }
   all(document.body); if (eye) return; eye = new MutationObserver(L => { for (const m of L) if (m.type === 'attributes') fix(m.target); else m.addedNodes.forEach(all); }); eye.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
 }
-/** pictures that will be needed soon */
-export function greySoon(L) { if (greyOn()) for (const u of L) if (WANT.test(u)) make(u); }
+/** pictures that will be needed soon: one by one, and only while nobody waits for a picture that is on the screen */
+let soon = []; const step = () => { if (!soon.length || !greyOn()) return; if (!back.size) { const u = soon.shift(); if (!run.has(u)) make(u); } setTimeout(step, 40); };
+export function greySoon(L) { if (!greyOn()) return; const idle = !soon.length; soon.push(...L.filter(u => WANT.test(u))); if (idle) step(); }

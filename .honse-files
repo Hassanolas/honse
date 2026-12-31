@@ -111,6 +111,9 @@ img/bots/pip_sad.webp
 img/bots/rook_happy.webp
 img/bots/rook_neutral.webp
 img/bots/rook_sad.webp
+img/bots/rv_happy.webp
+img/bots/rv_neutral.webp
+img/bots/rv_sad.webp
 img/bots/sable_happy.webp
 img/bots/sable_neutral.webp
 img/bots/sable_sad.webp
@@ -475,6 +478,7 @@ js/maia-worker.js
 js/match.js
 js/miku.js
 js/mikubot.js
+js/mirror.js
 js/moments.js
 js/moods.js
 js/move.js
@@ -499,6 +503,7 @@ js/resume.js
 js/review.js
 js/ride.js
 js/ridefx.js
+js/rival.js
 js/road.js
 js/rooktalk.js
 js/rude.js
@@ -682,6 +687,7 @@ voice/99.mp3
 voice/B0.mp3
 voice/B1.mp3
 voice/B10.mp3
+voice/B11.mp3
 voice/B2.mp3
 voice/B3.mp3
 voice/B4.mp3

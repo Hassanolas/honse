@@ -1,5 +1,6 @@
 // "Play Miku": how strong she is, how she plays, and off you go.
-import { $, $$, esc, icon, seg, segs, segVal, pick } from './ui.js';
+import { ARMS, rv, rvOn } from './rival.js';
+import { $, $$, esc, icon, seg, segs, segVal, pick, hearts } from './ui.js';
 import { state, save } from './store.js';
 import { STYLES, LOW, HIGH, mkSet, mkLevel, mkId, inWords } from './mikubot.js';
 import { coachImg } from './cast.js';
@@ -25,3 +26,5 @@ export function partner(host, o, nav) {
 }
 /** the way in, for other pages */
 export const mkCard = () => { const s = mkSet(); return `<button class="pmb" data-do="mk"><span class="pmbf">${coachImg('', 'happy')}</span><span><b>Play Miku</b><small>Any level from ${LOW} to ${HIGH}${s.st && STYLES[s.st] ? `. Last time: ${esc(STYLES[s.st][0].toLowerCase())}` : ''}</small></span>${icon('chevron-right')}</button>`; };
+/** and the way to the one in the mirror */
+export const rvCard = () => { if (!rvOn()) return ''; const r = rv(); return `<button class="pmb rvb5" data-do="rvl"><span class="pmbf"><img src="img/bots/rv_neutral.webp" alt=""></span><span><b>${r.met ? 'Esnoh' : 'Who is that?'}</b><small>${r.met ? `Your rival. He goes for ${esc(ARMS[r.a].p)}` : 'Somebody in the mirror looks like you'}</small></span>${r.met ? `<span class="hrt5">${hearts(r.hp, 3)}</span>` : icon('chevron-right')}</button>`; };

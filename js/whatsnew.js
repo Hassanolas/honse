@@ -3,7 +3,8 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
-  { id: '2026-12-31', t: 'Who took the queen?', items: [
+  { id: '2026-12-31b', t: 'Who took the queen?', items: [
+    ['eye', 'Somebody in the mirror', 'A rival who is always a little stronger, and knows what you miss the most', ['rival']],
     ['clapperboard', 'Who took the queen?', 'The lessons are one story now: twenty episodes, twenty clues', ['learn']],
     ['crown', 'The last fight', 'Everybody you beat in the tower wants one more, with a trick of their own', ['play']],
     ['music-4', 'Night Ride', 'Four lands, and somebody very big at the end of each', ['ride']],
@@ -14,8 +15,8 @@ const NEWS = [
     ['brain', 'So that it sticks', 'Some days after a lesson its fight comes back, a bit harder', ['learn']],
   ] },
 ];
-/** something nobody looked at yet. people who are new here don't need to know what is new */
-export const fresh = () => (state.wn !== NEWS[0].id && (state.games.length || Object.keys(state.done).length || state.check) ? NEWS[0] : null);
+/** something nobody looked at yet. on the first day everything is new, so nothing is */
+export const fresh = () => { if (state.wn === NEWS[0].id) return null; if (Object.keys(state.days || {}).length < 2 && !state.wn) { state.wn = NEWS[0].id; save(); return null; } return NEWS[0]; };
 /** the line on Home */
 export const newsLine = () => { const n = fresh(); return n ? `<button class="lstg" data-do="wnew">${icon('sparkles')}<span><b>New in Honse</b><small>${esc(n.items.slice(0, 3).map(x => x[1]).join(', ').replace(/\?,/g, '?'))} and more</small></span>${icon('chevron-right')}</button>` : ''; };
 /** the list. every line leads there */

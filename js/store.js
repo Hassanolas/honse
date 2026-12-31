@@ -67,7 +67,7 @@ function merge(a, b) { // b: what the database has
   if ((older.set || {}).v9 && !(newer.set || {}).v9) o.set.vm = older.set.vm;
   // the Path: what was done on either device counts, as long as it is the same road
   const same = (x, y) => x.t === y.t && x.s.length === y.s.length && x.s.every((z, i) => z.k === y.s[i].k && z.id === y.s[i].id); if (a.road && b.road && a.road.ch && b.road.ch) { const hi = (b.road.pts || 0) > (a.road.pts || 0) ? b.road : a.road, lo = hi === a.road ? b.road : a.road, r = JSON.parse(JSON.stringify(hi)); r.ch.forEach((c, i) => { const l = lo.ch[i]; if (l && same(c, l)) c.d = { ...l.d, ...c.d }; }); r.pts = Math.max(hi.pts || 0, r.ch.reduce((n, c) => n + 10 * Object.keys(c.d).length, 0)); o.road = r; } else o.road = a.road || b.road;
-  if (a.fun || b.fun) o.fun = fuse(newer.fun, older.fun);
+  if (a.fun || b.fun) o.fun = fuse(newer.fun, older.fun); if (a.rv || b.rv) { const x = a.rv || {}, y = b.rv || {}, h = (x.n || 0) > (y.n || 0) ? x : (y.n || 0) > (x.n || 0) ? y : newer.rv || older.rv; o.rv = { ...h, met: x.met || y.met || 0 }; }
   if (a.album || b.album) { const m = new Map(); for (const x of [...(a.album || []), ...(b.album || [])]) m.set(x.f + x.u, x); o.album = [...m.values()].sort((x, y) => x.at - y.at).slice(-60); } return o;
 }
 export let refGames = []; // newer chess.com games, added by Claude on request

@@ -1,4 +1,5 @@
 // The opponents. Each one plays human-like moves from the Maia network, bent a little by their character.
+import { rival, arm } from './rival.js';
 import { mikuBot, MINE } from './mikubot.js';
 import { FRIENDS } from './build.js';
 import { MORE, AGAIN } from './botsay.js';
@@ -51,10 +52,15 @@ export const BOTS = [
     say: { hi: ['Let me show you something.', 'Are you ready? I am always ready!'], take: ['Thank you! Hehe.', 'I saw that a long time ago.'], lost: ['You can have that one!', 'That was a present.'], check: ['Check! Is this not fun?', 'Miku miku ni shite ageru!'], win: ['Good game! You lasted long! Leek?'], lose: ['You... beat me? For real? ...39.'] } },
 ];
 for (const b of BOTS) Object.assign(b.say, MORE[b.id], AGAIN[b.id]);
-export const botById = id => BOTS.find(b => b.id === id) || (/^mk-/.test(id || '') ? mikuBot(id) : undefined);
+export const botById = id => BOTS.find(b => b.id === id) || (id === 'rv' ? rival() : /^mk-/.test(id || '') ? mikuBot(id) : undefined);
 
 const bend = {
   ...MINE,
+  /** Esnoh: whatever he is after right now */
+  rv(pos, m, w) {
+    const a = arm(); if (a === 'king') return bend.attack(pos, m, w) * (m.castle ? 1.5 : pos.play(m).inCheck() ? 1.7 : 1); if (a === 'end') { const t = bend.trade(pos, m, w); return t > w ? t * 1.9 : t; } if (a === 'open') return MINE.against(pos, m, w) * (pos.full < 9 && typeOf(m.piece) === 'q' ? 1.4 : 1);
+    const q = pos.play(m), hang = q.hanging(other(pos.turn)).filter(x => x.gain >= .9 && x.by.includes(m.to)), hit = hang.reduce((s, x) => s + VAL[typeOf(x.piece)], 0); return a === 'fork' ? w * (typeOf(m.piece) === 'n' ? 1.5 : 1) * (hang.length > 1 ? 5 : hang.length ? 1.5 : 1) : w * (hang.length ? 1.9 + Math.min(2.6, hit * .4) : 1);
+  },
   scholar(pos, m, w) { // queen and bishop at f7, again and again
     if (pos.full > 6) return w; const W = pos.turn === 'w', f = nameOf(m.from), t = nameOf(m.to), y = s => (W ? s : s[0] + (9 - +s[1])), k = y(f) + y(t), hit = y(t) === 'f7' && typeOf(m.piece) === 'q', n = pos.play(m);
     if (hit && n.inCheck() && !n.moves().length) return 1e6;

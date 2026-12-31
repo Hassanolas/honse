@@ -59,3 +59,5 @@ export async function copy(t, done = 'Copied') {
   try { await navigator.clipboard.writeText(t); toast(done); return true; } catch (e) { /* not allowed here */ }
   const d = sheet(`<h2 class="h">Copy it by hand</h2><p class="sub">Copying with one tap is not allowed here. The text is marked already.</p><textarea class="cpy" readonly rows="3"></textarea>`), a = d.root.querySelector('.cpy'); a.value = t; const mark = () => { a.focus(); a.select(); try { a.setSelectionRange(0, t.length); } catch (e) { /* old browser */ } }; a.onclick = mark; setTimeout(mark, 260); return false;
 }
+/** hearts in a row, the lost ones broken */
+export const hearts = (n, all) => `<span class="hps" aria-label="${n} of ${all} hearts">${Array.from({ length: all }, (_, i) => `<i class="${i < n ? 'on' : ''}">${icon(i < n ? 'heart' : 'heart-crack')}</i>`).join('')}</span>`;

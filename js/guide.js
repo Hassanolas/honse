@@ -1,5 +1,6 @@
 // What should I play now? One thing first, two smaller ones, and one line why. The Path leads, everything else helps.
 // Every number in a reason is counted in the player's own games (insights.js). Without games there is no number.
+import { rv, rvOn, rvGame, ARMS } from './rival.js';
 import { WENT } from '../data/season.js';
 import { LAST, lastFight, canLast, crowned } from './boss.js';
 import { state, save, day } from './store.js';
@@ -68,6 +69,8 @@ export { LEAVE };
 // ---------- the two smaller choices on the first page
 /** a real game: the next one in the tower */
 export function gamePick(nav) {
+  // now and then the one in the mirror
+  if (rvOn() && state.games.length % 3 === 2) { const r = rv(); return r.met ? { t: 'Play Esnoh', s: `He goes for ${ARMS[r.a].p}`, ic: 'swords', col: '#ff8b7a', min: 10, img: 'img/bots/rv_happy.webp', f: () => nav('game', rvGame()) } : { t: 'Who is that?', s: 'Somebody in the mirror looks like you', ic: 'eye', col: '#ff8b7a', min: 10, img: 'img/bots/rv_neutral.webp', f: () => nav('rival') }; }
   // every other time somebody who was beaten already wants a last fight
   const F = BOTS.filter(b => canLast(b.id) && !crowned(b.id) && b.id !== 'miku'), f = F[F.length - 1]; if (f && state.games.length % 2) return { t: `The last fight: ${f.name}`, s: LAST[f.id].how, ic: 'crown', col: '#ff8b7a', min: 10, img: `img/bots/${f.id}_happy.webp`, f: () => nav('game', lastFight(f.id)) };
   const b = nextBot(), secret = b.id === 'miku' && !(state.secret && state.secret.queen), t = state.tower[b.id] || {}; if (secret) return { t: 'The top floor', s: 'Somebody is humming in there', ic: 'swords', col: '#ffc94d', min: 10, f: () => nav('play') };
