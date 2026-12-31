@@ -35,7 +35,7 @@ const once = () => { let said = ''; return t => { const o = String(t).split(/(?<
  */
 export function long(P, m, { me, last = null, why = null, c = '', pv = [m.uci], line = null, next = null, best = null, plan = '' } = {}) {
   const mine = P.turn === me, Q = P.play(m), bad = ['inaccuracy', 'mistake', 'miss', 'blunder'].includes(c), F = facts(P, m, { pv, me, last, line }), fresh = once(), out = []; out.push(P_(mine ? 'You:' : 'They:', `${esc(did(P, m, me))}.`));
-  if (bad && why) out.push(P_(mine ? 'What went wrong:' : 'Their mistake:', esc(fresh(why.text)))); else { const T = [why && why.text, ...F.filter(f => f.w >= 24).map(f => f.text)].filter(Boolean).map(fresh).filter(Boolean).slice(0, 4); out.push(P_('What it does:', T.map(esc).join(' '))); }
+  if (bad && why) out.push(P_(mine ? 'What went wrong:' : 'Their mistake:', esc(fresh(why.text)))); else { const own = why && (why.honest || why.gone); if (own) out.push(P_(why.honest ? 'Careful:' : 'Already lost:', esc(fresh(why.text)))); const T = [own ? '' : why && why.text, ...F.filter(f => f.w >= 24).map(f => f.text)].filter(Boolean).map(fresh).filter(Boolean).slice(0, 4); if (T.length || !own) out.push(P_('What it does:', T.map(esc).join(' '))); }
   if (bad && mine && best && best.text) out.push(P_('Better:', esc(fresh(best.text))));
   if (Q.moves().length) {
     const r = next && Q.find(next.uci), a = [loose(Q, me, me), loose(Q, other(me), me)].filter(Boolean); out.push(P_('On the board:', `${count(Q, me)} ${esc(a.join(' ')) || 'Nobody can take anything for free.'}`));

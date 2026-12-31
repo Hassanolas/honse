@@ -8,9 +8,9 @@ import { $, $$, el, esc, icon, clicks, wait, pick, sheet, toast, seg, segVal, se
 import { big, foe } from './guide.js';
 import { Pos, START, readPgn, typeOf, onward } from './chess.js';
 import { Stage, Explorer, badge, taken, BAD, mineGreen } from './stage.js';
-import { CLASS, headline, did, reach, facts, sayFacts, badWhy, plainReply } from './coach.js';
+import { CLASS, headline, did, reach, facts, sayFacts, plainReply } from './coach.js';
 import { win } from './engine.js';
-import { reviewGame } from './review.js';
+import { reviewGame, whyBad } from './review.js';
 import { engine, book } from './brain.js';
 import { SKILLS } from './insights.js';
 import { profile, YOU } from './you.js';
@@ -119,7 +119,7 @@ class Review {
     const T = this.tr, g = this.g; if (!T) return; const i = T.i, s = g.steps[i - 1], P = this.pos[i - 1], Q = P.play(m), ok = () => this.on && this.tr === T && this.i === i, over = !Q.moves().length, mate = over && Q.inCheck(); T.n++; this.b.enable(null); this.b.marks({ arrows: [], lit: [] }); this.b.set(Q, { move: m, dropped: how.dropped }); let good = mate || m.uci === s.bestUci;
     if (!good && !over) { const r = await engine().look(P.fen(), { depth: 14, multipv: 5, prio: 7, tag: 'xpl' }), l = r && r.lines.find(x => x.uci === m.uci); if (!ok()) return; good = !!l && win(r.lines[0]) - win(l) < .05; }
     if (good) { const y = m.uci === s.bestUci && s.bestSay ? s.bestSay : sayFacts(facts(P, m, { pv: [m.uci], me: g.me, last: this.mv[i - 2] || null, line: { cp: 300 } })); (state.mineDone = state.mineDone || {})[`${g.date || g.at}-${i - 1}`] = Date.now(); save(); xp(3); this.b.judge(m.to, 'best'); const more = g.steps.some((x, k) => k >= i && x.turn === g.me && ['blunder', 'mistake', 'miss'].includes(x.c)); return this.st.say({ mood: 'hype', badge: 'best', loud: true, head: mate ? 'Checkmate!' : pick(SEEK.yes), text: esc(y ? y.text : ''), extra: more ? `<button class="b p" data-do="bad">Next mistake${icon('arrow-right')}</button>` : '' }); }
-    const a = over ? null : await engine().look(Q.fen(), { depth: 13, multipv: 3, prio: 7, tag: 'xpl' }); if (!ok()) return; const l0 = a && plainReply(P, m, a.lines), w = a ? badWhy(P, m, l0, { me: g.me, last: this.mv[i - 2] || null }) : null, real = w && !/^(miss|better|worse|early|king|weak)/.test(w.k); if (real) this.b.marks({ arrows: (w.ar || []).filter(x => x[2] === 'red') }); snd('mistake');
+    const a = over ? null : await engine().look(Q.fen(), { depth: 13, multipv: 3, prio: 7, tag: 'xpl' }); if (!ok()) return; const y0 = a ? await whyBad(P, m, plainReply(P, m, a.lines), { me: g.me, last: this.mv[i - 2] || null }, engine(), { prio: 7, tag: 'xpl' }) : null; if (!ok()) return; const l0 = y0 && y0.reply, w = y0 ? y0.why : null, real = w && !/^(miss|better|worse|early|king|weak)/.test(w.k); if (real) this.b.marks({ arrows: (w.ar || []).filter(x => x[2] === 'red') }); snd('mistake');
     const said = await this.st.say({ mood: 'sus', loud: true, head: pick(SEEK.no), text: real ? esc(w.text) : over ? 'That is stalemate. A draw!' : pick(SEEK.more) }); if (!ok()) return; await wait(said === false ? 0 : 900); if (ok()) this.tryit();
   }
   /** the ends of the game */

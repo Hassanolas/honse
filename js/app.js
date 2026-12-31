@@ -48,6 +48,7 @@ import { evolve, me } from './honse.js';
 import { setup, badge } from './chesscom.js';
 import { pic, rename } from './cast.js';
 import { mirror } from './mirror.js';
+import './strip.js';
 
 const view = $('#view'), NAV = { fun: 'gamepad-2', home: 'house', path: 'map', play: 'swords', learn: 'graduation-cap', puzzles: 'puzzle', gotham: 'play', games: 'chart-no-axes-column-increasing', settings: 'settings' };
 $$('nav [data-go]').forEach(b => { const v = b.dataset.go; b.innerHTML = `${v === 'path' ? '<i class="hcn"><img alt=""></i>' : ''}${icon(NAV[v])}<span>${b.textContent}</span>`; b.addEventListener('click', () => { if (name === v) return view.scrollTo({ top: 0, behavior: 'smooth' }); play('tab'); nav(v); }); });

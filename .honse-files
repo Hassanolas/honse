@@ -521,6 +521,7 @@ js/starts.js
 js/stats.js
 js/store.js
 js/story.js
+js/strip.js
 js/talk.js
 js/talklevel.js
 js/team.js
@@ -592,6 +593,7 @@ voice/148.mp3
 voice/149.mp3
 voice/15.mp3
 voice/150.mp3
+voice/151.mp3
 voice/16.mp3
 voice/17.mp3
 voice/18.mp3

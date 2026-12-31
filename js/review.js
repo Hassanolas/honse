@@ -2,7 +2,7 @@
 // and a summary of what went right and wrong.
 import { Pos, START, typeOf, other, VAL, colorOf } from './chess.js';
 import { win } from './engine.js';
-import { facts, sayFacts, judge, badWhy, plainReply, gameAccuracy, walk } from './coach.js';
+import { facts, sayFacts, judge, badWhy, plainReply, gameAccuracy, walk, honest } from './coach.js';
 
 let BOOK = null; // Map: position key -> [eco, name] ; positions along the way have name of the last named one
 function* reading(rows) {
@@ -37,13 +37,19 @@ export async function threatOf(pos, engine, { depth = 9, prio = 0, tag, me } = {
 }
 
 /** full reasons for one judged move */
+/** why a move was bad. "they win something" is only said when nobody gets away in a second, deeper look at the position where they would have to. {why, reply} */
+export async function whyBad(P, m, r, opt, engine, { prio = 0, tag } = {}) {
+  const w = badWhy(P, m, r, opt); if (!r || !w || !w.deep || !engine) return { why: w, reply: r };
+  const q = P.play(m), x = q.find(r.uci), R = x && q.play(x), d = R && R.moves().length ? await engine.look(R.fen(), { depth: 15, time: 600, multipv: 1, prio, tag }) : null, l = d && d.lines[0]; if (!l) return { why: w, reply: r };
+  const r2 = { uci: r.uci, depth: l.depth, pv: [r.uci, ...l.pv], ...(l.mate !== undefined ? { mate: -l.mate } : { cp: -l.cp }) }; return { why: badWhy(P, m, r2, opt), reply: r2 };
+}
 export async function explainMove(P, m, before, after, { me, last = null, engine, judged, prio = 0, tag } = {}) {
   const best = before[0] && P.find(before[0].uci), bad = ['inaccuracy', 'mistake', 'miss', 'blunder'].includes(judged.c);
   const threat = bad || judged.isBest ? await threatOf(P, engine, { prio, tag, me }) : null;
   const bf = best ? facts(P, best, { pv: before[0].pv, me, last, threat, line: before[0] }) : [];
   const out = { bestSan: best ? P.san(best) : null, bestUci: best ? best.uci : null, bestSay: sayFacts(bf) };
-  if (bad) { const r = plainReply(P, m, after); if (r) out.reply = (r.pv || [r.uci]).slice(0, 8); out.why = badWhy(P, m, r, { me, best, bestFacts: bf, threat, last, judged }); }
-  else { const l = before.find(x => x.uci === m.uci), f = l && best && m.uci === best.uci ? bf : facts(P, m, { pv: l ? l.pv : [m.uci, ...((after && after[0] && after[0].pv) || [])], me, last, threat, line: l || null }); out.why = sayFacts(f); }
+  if (bad) { const y = await whyBad(P, m, plainReply(P, m, after), { me, best, bestFacts: bf, threat, last, judged }, engine, { prio, tag }); if (y.reply) out.reply = (y.reply.pv || [y.reply.uci]).slice(0, 8); out.why = y.why; }
+  else { const l = before.find(x => x.uci === m.uci), f = l && best && m.uci === best.uci ? bf : facts(P, m, { pv: l ? l.pv : [m.uci, ...((after && after[0] && after[0].pv) || [])], me, last, threat, line: l || null }); out.why = sayFacts(f); const h = P.turn === me ? honest(P, m, before, after) : null; if (h && h.honest) out.why = h; else if (h) { const y = out.why, t = y && !/^(quiet|safe)/.test((y.kinds || [])[0] || '') && !/in danger/.test(y.text); out.why = { kinds: [], sq: [], ar: [], ...(t ? y : {}), head: y ? y.head : '', gone: 1, kinds: [], lead: `${h.text}${t ? ` ${y.lead}` : ''}`, text: `${h.text}${t ? ` ${y.text}` : ''}` }; } }
   return out;
 }
 
