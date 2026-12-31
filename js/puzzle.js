@@ -1,6 +1,6 @@
 // Doing puzzles. Every puzzle of a round stays open: back, forward, undo, redo, skip. Leaving saves everything, and it goes on in exactly the same position.
 import { now as lesNow } from './learn.js';
-import { $, $$, esc, icon, wait, toast, clamp, sheet, clicks } from './ui.js';
+import { $, $$, esc, icon, wait, toast, clamp, sheet, clicks, copy } from './ui.js';
 import { Pos, other } from './chess.js';
 import { Stage, Explorer, BAD } from './stage.js';
 import { mini } from './board.js';
@@ -222,7 +222,7 @@ class Puzzle {
   }
   /** how hard the next puzzle of the check-up is. for friends it follows them, because nobody knows yet how good they are */
   aim(k = this.log.length) { if (!FRIENDS) return 565 + k * 45; if (k) { const s = k < 5 ? 1 : k < 9 ? .75 : .5; this.cr = clamp(this.cr + (this.good > this.g0 ? 150 : -115) * s, 380, 1650); } else this.cr = 650; this.g0 = this.good; return Math.min(1520, this.cr); }
-  share() { const t = `Honse puzzle of the day ♞ ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} ${this.log[0] && this.log[0].dot === 'ok' ? '🟩' : '🟥'}`; navigator.clipboard.writeText(t).then(() => toast('Copied')).catch(() => toast(t)); }
+  share() { const t = `Honse puzzle of the day ♞ ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} ${this.log[0] && this.log[0].dot === 'ok' ? '🟩' : '🟥'}`; copy(t); }
 
   // ---------- the end of a round
   /** the end of an after-match round: what to take away */

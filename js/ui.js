@@ -54,3 +54,8 @@ export function sheet(html, { cls = '', onClose } = {}) {
 export const seg = (id, opts, val) => `<div class="seg" role="radiogroup" id="${id}">${opts.map(([v, t]) => `<button role="radio" aria-checked="${String(v) === String(val)}" data-do="seg" data-x="${esc(v)}">${t}</button>`).join('')}</div>`;
 export const segVal = r => $('[aria-checked="true"]', r)?.dataset.x;
 export function segs(root, on) { const had = SEGS.has(root); SEGS.set(root, on || null); if (had) return; root.addEventListener('click', e => { const b = e.target.closest('.seg [data-x]'); if (!b) return; const s = b.closest('.seg'); $$('button', s).forEach(x => x.setAttribute('aria-checked', x === b)); const f = SEGS.get(root); if (f) f(s.id, b.dataset.x); }); }
+/** into the clipboard. where that is not allowed, a small field with the text in it, already marked */
+export async function copy(t, done = 'Copied') {
+  try { await navigator.clipboard.writeText(t); toast(done); return true; } catch (e) { /* not allowed here */ }
+  const d = sheet(`<h2 class="h">Copy it by hand</h2><p class="sub">Copying with one tap is not allowed here. The text is marked already.</p><textarea class="cpy" readonly rows="3"></textarea>`), a = d.root.querySelector('.cpy'); a.value = t; const mark = () => { a.focus(); a.select(); try { a.setSelectionRange(0, t.length); } catch (e) { /* old browser */ } }; a.onclick = mark; setTimeout(mark, 260); return false;
+}

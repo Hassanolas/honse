@@ -1,4 +1,5 @@
 // Start of the app: views, navigation, settings that affect the whole page.
+import { greySoon } from './grey.js';
 import { partner } from './partner.js';
 import { book } from './brain.js';
 import { $, $$, icon, toast, sheet, esc, forget, untoast } from './ui.js';
@@ -83,7 +84,7 @@ const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.sna
 const there = () => Promise.race([Promise.all([document.fonts ? document.fonts.ready : 0, new Promise(r => { const f = () => (document.querySelector('.wtg') ? setTimeout(f, 80) : r()); f(); }), ...$$('.hsc img').map(i => (i.complete ? 0 : new Promise(r => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); })))]), new Promise(r => setTimeout(r, 2800))]);
 const unveil = async () => { const b = document.getElementById('boot'); if (!b || b.dataset.go) return; b.dataset.go = 1; await there(); b.classList.add('off'); setTimeout(() => b.remove(), 400); };
 // pictures of the places people go next, one after the other, when nothing else is going on
-setTimeout(() => { if (navigator.connection && navigator.connection.saveData) return; const L = [...rooms(), ...['play', 'puzzle', 'lessons', 'mistakes', 'openings', 'review'].map(k => `img/board/${k}.webp`)]; let k = 0; const nx = () => { const u = L[k++]; if (!u) return; const i = new Image(); i.onload = i.onerror = () => setTimeout(nx, 30); i.src = u; }; nx(); }, 6500);
+setTimeout(() => { if (navigator.connection && navigator.connection.saveData) return; const L = [...rooms(), ...['play', 'puzzle', 'lessons', 'mistakes', 'openings', 'review'].map(k => `img/board/${k}.webp`)]; let k = 0; const nx = () => { const u = L[k++]; if (!u) return; const i = new Image(); i.onload = i.onerror = () => setTimeout(nx, 30); i.src = u; }; nx(); }, 6500); setTimeout(() => greySoon(rooms()), 1200);
 let greeted = false; const greet = async () => { if (greeted || name !== 'home') return; greeted = true; if ((state.hello || 0) < 3) { await intro(); state.hello = 3; save(); if (name === 'home') nav('home', {}, true); } unveil(); if (state.grown === undefined) { state.grown = stage(); save(); } else if (stage() > state.grown) { await evolve(state.grown, stage()); if (name === 'home') nav('home', {}, true); } };
 const news = () => { apply(); if (['home', 'play', 'learn', 'puzzles', 'openings', 'games', 'mistakes', 'me'].includes(name) && !document.querySelector('.scrim,.scene,.evo')) { const y = view.scrollTop; nav(name, { keep: y }, true); view.scrollTop = y; } }, con = connect(news); if (SITE && user()) link(news); else if (SITE) link(news).catch(() => {});
 if (/nohello/.test(location.search)) unveil(); else Promise.race([con, new Promise(ok => setTimeout(ok, 5000))]).then(() => { if (name === 'home') greet(); else unveil(); }); setTimeout(unveil, 7000);

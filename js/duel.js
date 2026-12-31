@@ -1,5 +1,5 @@
 // Puzzle duel: the same ten puzzles for two people, against the clock. The code carries the puzzles and the result, so no server is needed.
-import { $, icon, clicks, wait, toast, esc, seg, segs, segVal } from './ui.js';
+import { $, icon, clicks, wait, toast, esc, seg, segs, segVal, copy } from './ui.js';
 import { Stage } from './stage.js';
 import { Pos } from './chess.js';
 import { puzzleData, asPz } from './pzdata.js';
@@ -45,7 +45,7 @@ export function duel(host, o, nav) {
       const link = SITE ? `${location.origin}${location.pathname}#duel=${code}` : '', msg = `I got ${right} of ${N} puzzles right in ${fmt(secs)}. The same ones for you: ${link || 'code ' + code}`;
       host.className = ''; document.body.dataset.view = 'duel';
       host.innerHTML = `<div class="page slim duel1"><section class="sec dres">${hasFoe ? `<h1>${win ? 'You win!' : same ? 'Exactly the same!' : 'They win this one.'}</h1><div class="dvs"><span class="${win ? 'w' : ''}"><small>You</small><b>${right}</b>${fmt(secs)}</span><span class="${!win && !same ? 'w' : ''}"><small>Your friend</small><b>${vs.right}</b>${fmt(vs.secs)}</span></div>` : `<h1>${right === N ? 'All of them!' : right > 6 ? 'Strong!' : right > 3 ? 'Not bad!' : 'Tough ones.'}</h1><div class="dvs"><span class="w"><small>You</small><b>${right}</b>${fmt(secs)}</span></div>`}<div class="dcode"><small>Your code</small><b>${code}</b></div><button class="b p big wide" data-do="send">${icon('send')}${hasFoe ? 'Send my result back' : 'Send it to a friend'}</button><button class="b wide" data-do="again">${icon('repeat')}New duel</button><button class="b wide" data-do="out">${icon('gamepad-2')}Other games</button></section></div>`;
-      clicks(host, { send: async () => { try { if (navigator.share) await navigator.share({ text: msg }); else { await navigator.clipboard.writeText(msg); toast('Copied. Paste it into your chat'); } } catch (e) { try { await navigator.clipboard.writeText(msg); toast('Copied. Paste it into your chat'); } catch (x) { toast(code); } } }, again: () => nav('duel'), out: () => nav('fun') });
+      clicks(host, { send: async () => { try { if (navigator.share) await navigator.share({ text: msg }); else await copy(msg, 'Copied. Paste it into your chat'); } catch (e) { if (e.name !== 'AbortError') copy(msg, 'Copied. Paste it into your chat'); } }, again: () => nav('duel'), out: () => nav('fun') });
     }
   }
   function move(m, how) { if (run.mv) run.mv(m, how); }

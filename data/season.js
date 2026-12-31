@@ -28,7 +28,7 @@ export const SEASON = [
     out: [['b', 'happy', 'My sunglasses! I looked for them for two years!'], ['b', 'neutral', 'Oh, and nobody borrowed two deck chairs. He wants to bring them back today.'], ['h', 'think', 'Two candles, two chairs...']],
     clue: ['umbrella', 'Nobody borrowed two deck chairs.'],
     steps: [...p('free', 0, 1), ...p('loose', 0, 2, 3), M('free', 2), X('basil', ['hangingPiece', 'fork'])] },
-  { id: 'e4', act: 0, ch: 'safety', t: 'Under attack', s: 'Five ways to save somebody', skill: 'defence', was: ['protect', 'defend'], who: 'boris',
+  { id: 'e4', act: 0, ch: 'safety', t: 'Stay calm', s: 'Five ways to save somebody', skill: 'defence', was: ['protect', 'defend'], who: 'boris',
     in: [['b', 'neutral', 'Stop. Nobody gets past me.'], ['h', 'cool', 'We only want to go upstairs.'], ['b', 'neutral', 'First show me that you stay calm when somebody attacks you.']],
     out: [['b', 'happy', 'Solid. You may pass.'], ['c', 'think', 'Did anybody come through last night?'], ['b', 'neutral', 'I told you already. Nobody gets past me.']],
     clue: ['brick-wall', 'Nobody got past Boris.'],

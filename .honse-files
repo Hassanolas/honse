@@ -460,6 +460,7 @@ js/fun.js
 js/fx.js
 js/goal.js
 js/gotham.js
+js/grey.js
 js/guide.js
 js/home.js
 js/honse.js
@@ -524,6 +525,7 @@ js/trail.js
 js/ui.js
 js/variants.js
 js/voice.js
+js/whatsnew.js
 js/year.js
 js/yearmath.js
 js/yeartalk.js

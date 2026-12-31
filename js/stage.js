@@ -1,6 +1,6 @@
 // The screen every board activity uses: a line on top that says what to do, the board, Miku, the buttons and the box to ask her.
 // Plus "Show me" (the pieces really move) and the free board where every idea can be tried.
-import { $, $$, el, esc, icon, clicks, wait, sheet, toast } from './ui.js';
+import { $, $$, el, esc, icon, clicks, wait, sheet, toast, copy } from './ui.js';
 import { Board, pieceImg } from './board.js';
 import { Miku, moodFor, quip, tempo, beat } from './miku.js';
 import { typeOf, colorOf, other, NAME } from './chess.js';
@@ -57,7 +57,7 @@ export class Stage {
   }
   /** for every board */
   common() {
-    const B = this.board; return [['refresh-cw', 'Turn the board around', '', () => { B.turn(!B.flip); if (this.turned) this.turned(); }], ...(Stage.extra ? Stage.extra(this) : []), ['copy', 'Copy this position', 'For chess.com or anywhere else', () => { const f = B.pos && B.pos.fen(); if (f) navigator.clipboard.writeText(f).then(() => toast('Copied')).catch(() => toast(f)); }]];
+    const B = this.board; return [['refresh-cw', 'Turn the board around', '', () => { B.turn(!B.flip); if (this.turned) this.turned(); }], ...(Stage.extra ? Stage.extra(this) : []), ['copy', 'Copy this position', 'For chess.com or anywhere else', () => { const f = B.pos && B.pos.fen(); if (f) copy(f); }]];
   }
   strip(where, html) { $('.strip.' + where, this.root).innerHTML = html; }
   score(l, turn) { if (!this.ev) return; const w = l ? (turn === 'w' ? win(l) : 1 - win(l)) : .5; this.ev.style.setProperty('--v', (Math.max(.03, Math.min(.97, w)) * 100).toFixed(1) + '%'); this.ev.classList.toggle('flip', this.board.flip); }
