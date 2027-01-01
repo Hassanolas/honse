@@ -1,12 +1,13 @@
 // Who is talking, in which mood, and how rude. Every short line of a coach is chosen here, so a new mood or a new coach is only one more table.
 // Miku's own cheerful lines live in miku.js and talk.js, The Rook's in rooktalk.js: they are used when this file has nothing better.
+import { PLUSH } from './plushie.js';
 import { fresh as one } from './said.js';
 import { state } from './store.js';
 import { MOODS } from './moods.js';
 import { NOBODY, SARGE, WISP } from './crew.js';
 import { MX, RX } from './rude.js';
 
-const CREW = { nobody: NOBODY, sarge: SARGE, wisp: WISP };
+const CREW = { nobody: NOBODY, sarge: SARGE, wisp: WISP, plush: PLUSH };
 export { MOODS };
 /** the mood that is switched on, '' is the cheerful one */
 export const md = () => (state.set.md && MOODS[state.set.md] ? state.set.md : '');

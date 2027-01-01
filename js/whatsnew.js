@@ -3,6 +3,9 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01d', t: 'Squeak!', items: [
+    ['heart', 'A plushie as a coach', 'Miku, but soft: button eyes, stitches, and very afraid of the washing machine', ['settings', { tab: 'miku' }]],
+  ] },
   { id: '2027-01-01c', t: 'Beat the clock', items: [
     ['timer', 'Beat the clock', 'For everybody who runs out of time: three exercises, and a look at where your time goes', ['clock']],
     ['message-circle', 'Miku has 400 new lines', 'She does not repeat herself any more, and sometimes she just stays quiet', ['settings', { tab: 'miku' }]],

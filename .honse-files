@@ -184,6 +184,8 @@ img/co/miku_witch.webp
 img/co/miku_witch_t.webp
 img/co/nobody.webp
 img/co/nobody_t.webp
+img/co/plush.webp
+img/co/plush_t.webp
 img/co/rook.webp
 img/co/rook_t.webp
 img/co/sarge.webp
@@ -517,6 +519,7 @@ js/pass.js
 js/path.js
 js/persona.js
 js/play.js
+js/plushie.js
 js/poster.js
 js/puzzle.js
 js/puzzles.js
@@ -652,6 +655,10 @@ voice/180.mp3
 voice/181.mp3
 voice/182.mp3
 voice/183.mp3
+voice/184.mp3
+voice/185.mp3
+voice/186.mp3
+voice/187.mp3
 voice/19.mp3
 voice/2.mp3
 voice/20.mp3
