@@ -53,6 +53,11 @@ export async function explainMove(P, m, before, after, { me, last = null, engine
   return out;
 }
 
+/** is a move really clearly worse than the best one? a long second look, so a busy or slow device doesn't change the answer. null: no */
+export async function clearly(P, m, engine, { prio = 5, tag } = {}) {
+  const a = await engine.look(P.fen(), { depth: 18, time: 3500, multipv: 2, prio, tag }), b = a && await engine.look(P.play(m).fen(), { depth: 18, time: 3500, multipv: 2, prio, tag }); if (!a || !b || !a.lines.length || !b.lines.length) return null;
+  const loss = win(a.lines[0]) - (1 - win(b.lines[0])); return a.lines[0].uci !== m.uci && loss >= .1 ? { before: a.lines, after: b.lines, loss } : null;
+}
 export const STRONG = ['inaccuracy', 'mistake', 'miss', 'blunder', 'brilliant', 'great'];
 /**
  * a verdict. anything strong gets a second and much deeper look first, and only that one counts. {j, before, after}

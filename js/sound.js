@@ -39,6 +39,9 @@ const S = {
   lose() { [[392, 0], [349, .17], [311, .34], [247, .52]].forEach(([f, t]) => tone(f, t, .42, { g: .15, type: 'triangle' })); },
   start() { chord([392, 523, 659], .08, .25, { g: .12, type: 'triangle' }); },
   rewind() { for (let i = 0; i < 7; i++) tone(900 - i * 90, i * .035, .05, { g: .07, type: 'sawtooth', to: 1500 - i * 120 }); noise(0, .4, { g: .16, f: 3000, to: 500, q: 2 }); },
+  /** a pen on wood: every arrow of a plan is a step higher */
+  ink(n = 0) { const f = 392 * 2 ** ([0, 0, 2, 4, 7, 9, 12, 14, 16, 19, 21][Math.min(10, n)] / 12); tone(f, 0, .13, { g: .055, type: 'triangle' }); tone(f * 2, .008, .09, { g: .022 }); },
+  wipe() { tone(330, 0, .09, { g: .03, type: 'triangle', to: 220 }); },
   combo(n) { const f = 440 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24][Math.min(10, n - 3)] / 12); tone(f, .02, .16, { g: .1, type: 'triangle' }); tone(f * 1.5, .07, .2, { g: .07, type: 'triangle' }); },
   tick() { tone(1200, 0, .03, { g: .06, type: 'square' }); },
   star() { chord([1047, 1319, 1568], .05, .25, { g: .1 }); },

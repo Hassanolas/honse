@@ -3,6 +3,12 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01zr', t: 'Arrows that think with you', items: [
+    ['pencil', 'New arrows', 'Right mouse button. On the phone: the three dots, then Draw on the board. The colour shows what the move does', ['play']],
+    ['list', 'Draw a whole plan', 'Your move, their answer, your next move. It gets numbers and stays while it comes true', ['play']],
+    ['eye', 'Hold to see it', 'The board as it would be after your plan. On a laptop the space bar does it too', ['play']],
+    ['message-circle-question-mark', 'Does it work?', 'The coach goes through your plan and stops where it breaks', ['play']],
+  ] },
   { id: '2027-01-01zq', t: 'Everybody speaks again', items: [
     ['volume-2', '1,210 new recordings', 'All coaches and opponents say their newer lines out loud', ['play']],
   ] },
