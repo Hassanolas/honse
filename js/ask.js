@@ -59,7 +59,7 @@ export class AskBar {
     this.st = st; this.ctx = ctx; this.chat = []; this.busy = null; const tryit = () => { const c = this.ctx(); if (c && c.tryit) c.tryit(); };
     if (FRIENDS) { host.classList.add('solo'); host.innerHTML = `<button class="b tryb" type="button" aria-label="Show a move">${icon('hand')}<span>Show Miku a move</span></button>`; $('.tryb', host).onclick = tryit; return; } ready();
     host.innerHTML = `<form class="askl"><input type="text" maxlength="400" placeholder="Ask Miku anything…" aria-label="Ask Miku anything" autocomplete="off" enterkeyhint="send"><button class="sn" aria-label="Send">${icon('send')}</button></form><button class="b tryb" type="button" aria-label="Show a move">${icon('hand')}<span>Show a move</span></button>`;
-    this.input = $('input', host); $('form', host).onsubmit = e => { e.preventDefault(); wake(); const q = this.input.value.trim(); if (!q) return this.input.focus(); this.input.value = ''; if (innerWidth <= 860) this.input.blur(); this.ask(q); };
+    this.input = $('input', host); { const I = $('input', host), fit = () => { I.placeholder = I.clientWidth < 165 ? 'Ask Miku…' : 'Ask Miku anything…'; }; if (globalThis.ResizeObserver) new ResizeObserver(fit).observe(I); } $('form', host).onsubmit = e => { e.preventDefault(); wake(); const q = this.input.value.trim(); if (!q) return this.input.focus(); this.input.value = ''; if (innerWidth <= 860) this.input.blur(); this.ask(q); };
     $('.tryb', host).onclick = tryit;
   }
   /** she really does it. null when that is not possible here */

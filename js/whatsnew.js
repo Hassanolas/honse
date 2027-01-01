@@ -3,7 +3,10 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
-  { id: '2027-01-01', t: 'She shows you why', items: [
+  { id: '2027-01-01b', t: 'She shows you why', items: [
+    ['shirt', 'Eight new outfits for Miku', 'A horse hat, a witch, a night runner, pyjamas and more. In Settings, under Coach', ['settings', { tab: 'miku' }]],
+    ['palette', 'Four new complete looks', 'And three boards: cherry petals, laboratory, lamplight', ['settings', { tab: 'look' }]],
+    ['hand', 'No more shaking', 'The screen stays still now. Who misses it finds it in Settings, under Design', ['settings', { tab: 'look' }]],
     ['lightbulb', 'She shows you why', 'First this, then that: when a trick takes a few moves, she tells it step by step', ['play']],
     ['triangle-alert', 'What went wrong', 'After a blunder you see first what they do to you. The better move you find yourself', ['play']],
   ] },
@@ -21,10 +24,8 @@ const NEWS = [
 ];
 /** something nobody looked at yet. on the first day everything is new, so nothing is */
 export const fresh = () => { if (state.wn === NEWS[0].id) return null; if (Object.keys(state.days || {}).length < 2 && !state.wn) { state.wn = NEWS[0].id; save(); return null; } return NEWS[0]; };
-/** the line on Home */
-export const newsLine = () => { const n = fresh(); return n ? `<button class="lstg" data-do="wnew">${icon('sparkles')}<span><b>New in Honse</b><small>${esc(n.items.slice(0, 3).map(x => x[1]).join(', ').replace(/\?,/g, '?'))} and more</small></span>${icon('chevron-right')}</button>` : ''; };
 /** the list. every line leads there */
 export function whatsNew(nav) {
-  state.wn = NEWS[0].id; save(); const L = NEWS.flatMap(n => n.items), d = sheet(`<h2 class="h">New in Honse</h2><div class="mnu">${L.map(([i, t, s], k) => `<button data-n="${k}">${icon(i)}<span><b>${esc(t)}</b><small>${esc(s)}</small></span></button>`).join('')}</div>`);
+  state.wn = NEWS[0].id; save(); document.querySelectorAll('.nwb').forEach(b => b.classList.remove('unr')); const L = NEWS.flatMap(n => n.items), d = sheet(`<h2 class="h">New in Honse</h2><div class="mnu">${L.map(([i, t, s], k) => `<button data-n="${k}">${icon(i)}<span><b>${esc(t)}</b><small>${esc(s)}</small></span></button>`).join('')}</div>`);
   d.root.addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) { d.close(); nav(...L[+b.dataset.n][3]); } });
 }

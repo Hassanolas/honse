@@ -38,6 +38,7 @@ img/board/drill.webp
 img/board/grain.webp
 img/board/hall.webp
 img/board/ice2.webp
+img/board/lamp.webp
 img/board/lessons.webp
 img/board/marble.webp
 img/board/meadow.webp
@@ -47,6 +48,7 @@ img/board/moss.webp
 img/board/night.webp
 img/board/noise.webp
 img/board/openings.webp
+img/board/petals.webp
 img/board/play.webp
 img/board/playroom.webp
 img/board/poster.webp
@@ -56,6 +58,7 @@ img/board/snow.webp
 img/board/stars.webp
 img/board/storm.webp
 img/board/street.webp
+img/board/tiles.webp
 img/board/walnut.webp
 img/bots/basil_happy.webp
 img/bots/basil_neutral.webp
@@ -153,8 +156,22 @@ img/co/miku_dark.webp
 img/co/miku_dark_t.webp
 img/co/miku_gry.webp
 img/co/miku_gry_t.webp
+img/co/miku_honse.webp
+img/co/miku_honse_t.webp
+img/co/miku_lab.webp
+img/co/miku_lab_t.webp
+img/co/miku_moth.webp
+img/co/miku_moth_t.webp
+img/co/miku_neon.webp
+img/co/miku_neon_t.webp
+img/co/miku_rain.webp
+img/co/miku_rain_t.webp
+img/co/miku_sakura.webp
+img/co/miku_sakura_t.webp
 img/co/miku_sea.webp
 img/co/miku_sea_t.webp
+img/co/miku_sleep.webp
+img/co/miku_sleep_t.webp
 img/co/miku_space.webp
 img/co/miku_space_t.webp
 img/co/miku_stream.webp
@@ -162,6 +179,8 @@ img/co/miku_stream_t.webp
 img/co/miku_t.webp
 img/co/miku_win.webp
 img/co/miku_win_t.webp
+img/co/miku_witch.webp
+img/co/miku_witch_t.webp
 img/co/nobody.webp
 img/co/nobody_t.webp
 img/co/rook.webp
@@ -620,6 +639,7 @@ voice/172.mp3
 voice/173.mp3
 voice/174.mp3
 voice/175.mp3
+voice/176.mp3
 voice/18.mp3
 voice/19.mp3
 voice/2.mp3

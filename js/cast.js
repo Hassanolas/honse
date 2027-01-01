@@ -36,7 +36,9 @@ const TALKS = ['b_neutral', 'b_happy'];
 /** can this face talk? */
 export const flaps = (c, k) => TALKS.includes(k) || (LT.includes(k) && k !== 'blink');
 /** what they wear: Miku and Lumi each have a wardrobe of their own */
-export const wears = c => (c === 'lumi' ? state.set.fit : c === '' ? state.set.mfit : '') || '';
+const EVERY = ['', 'honse', 'win', 'neon', 'sea', 'witch', 'space', 'sakura', 'stream', 'moth', 'rain', 'lab', 'dark', 'sleep', 'gry'];
+/** what she wears. 'day': something else every day, the same on the phone and on the laptop */
+export const wears = c => { const f = (c === 'lumi' ? state.set.fit : c === '' ? state.set.mfit : '') || ''; if (f !== 'day') return f; const d = new Date(); return EVERY[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % EVERY.length]; };
 export const sheetOf = (c, t, f = wears(c)) => (c === 'lumi' ? `img/lumi/${f || 'n'}` : `img/co/${c || 'miku'}${f ? '_' + f : ''}`) + (t ? '_t' : '') + '.webp';
 const BL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 /** [picture, style] of a face. t: with an open mouth, f: other clothes than now */
@@ -60,8 +62,8 @@ export function paint(cv, c, k, t) {
   return cv._p = cell(u, i, n).then(p => { if (!p || cv._f !== id) { if (!p && cv._f === id) cv._f = ''; return false; } if (cv.width !== p.width || cv.height !== p.height) { cv.width = p.width; cv.height = p.height; } const g = cv.getContext('2d'); g.globalCompositeOperation = 'copy'; g.drawImage(p, 0, 0); return cv._ok = true; });
 }
 /** small pictures for lists: everybody in every outfit on one sheet, six in a row, so no list has to load the big ones */
-const SMALL = ['lumi', 'lumi_win', 'lumi_dark', 'lumi_space', 'lumi_stream', 'lumi_gry', 'miku', 'miku_win', 'miku_dark', 'miku_space', 'miku_stream', 'miku_gry', 'miku_sea', 'rook', 'nobody', 'sarge', 'wisp'];
-export const coachSmall = (c, f = wears(c)) => { const i = Math.max(0, SMALL.indexOf((c || 'miku') + (f ? '_' + f : ''))); return `<i class="cim lsm" role="img" aria-label="${COACHES[c].name}" style="background:url(img/co/small.webp) ${(i % 6) * 20}% ${Math.floor(i / 6) * 50}%/600% 300%"></i>`; };
+const SMALL = ['lumi', 'lumi_win', 'lumi_dark', 'lumi_space', 'lumi_stream', 'lumi_gry', 'miku', 'miku_win', 'miku_dark', 'miku_space', 'miku_stream', 'miku_gry', 'miku_sea', 'rook', 'nobody', 'sarge', 'wisp', 'miku_honse', 'miku_sakura', 'miku_witch', 'miku_neon', 'miku_lab', 'miku_moth', 'miku_rain', 'miku_sleep'];
+export const coachSmall = (c, f = wears(c)) => { const i = Math.max(0, SMALL.indexOf((c || 'miku') + (f ? '_' + f : ''))); return `<i class="cim lsm" role="img" aria-label="${COACHES[c].name}" style="background:url(img/co/small.webp) ${(i % 6) * 20}% ${Math.floor(i / 6) * 25}%/600% 500%"></i>`; };
 export const coachImg = (c, m, cls = '', f) => { const [u, s] = look(c, face(c, m), 0, f); return `<img class="${cls} cim" src="${u}" style="${s}" alt="" draggable="false" decoding="sync">`; };
 
 // ---------- Honse grows with the best level you ever had

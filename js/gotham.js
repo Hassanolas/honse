@@ -28,7 +28,7 @@ export const shot = id => { if (!globalThis.__yt) return `src="https://i.ytimg.c
 /** a small one that pops up next to an explanation: his real video about exactly this. seldom, and never the same twice in a game */
 export function popUp(G, n) {
   if (state.set.gvid === 0 || !n.why || !['mistake', 'miss', 'blunder'].includes(n.c)) return ''; const id = videoFor(n.why.skill), S = (G.gv = G.gv || []); if (!id || S.includes(id) || S.length >= 3 || (G.gvAt && G.nodes.length - G.gvAt < 8)) return ''; S.push(id); G.gvAt = G.nodes.length;
-  return gvCard(id, 'GothamChess has a video on this');
+  return gvCard(id, 'GothamChess on this');
 }
 /** the small card itself: his picture, one line, and the title */
 export const gvCard = (id, text) => (VID[id] ? `<a class="gvp" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><img ${shot(id)} alt=""><span><b>${text}</b><small>${esc(VID[id][0])}, ${VID[id][1]} min</small></span></a>` : '');

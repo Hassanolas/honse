@@ -5,7 +5,7 @@ import { Floor, fun } from './basement.js';
 import { CH } from './chains.js';
 import { save, spot, xp } from './store.js';
 import { play as snd } from './sound.js';
-import { burst, ring, shake, confetti, fxOn } from './fx.js';
+import { burst, ring, confetti, fxOn } from './fx.js';
 import { music } from './music.js';
 import { roadDone } from './road.js';
 
@@ -38,7 +38,7 @@ export function solo(host, o, nav) {
       if (!i) say(n < 3 ? 'Jump like a knight, and take one.' : `${R.foes.length} of them, one go.`, n < 3 ? 'Then you go on, moving like that one.' : ''); else if (!C.length) say('Nobody to take from here.', `${R.foes.length} left. Go a step back and try another way.`); else say(`You move ${KIND[R.as][2]}.`, `${R.foes.length} left.`);
     }
     async function tap(x, y) {
-      if (busy || won) return; const R = log[i], f = at(R, x, y); if (!caps(R).some(m => m[0] === x && m[1] === y)) { if (f) { snd('bad'); const e = F.map.get(f.id); if (e && !calm()) e.animate([0, 5, -5, 3, 0].map(d => ({ transform: `translateX(${d}%)` })), { duration: 220 }); } return; } busy = true; log = [...log.slice(0, i + 1), take(R, x, y)]; i++; F.paint({}); snd(R.as && !'nkdp'.includes(R.as) ? 'whoosh' : 'move'); await F.jump([R.me.x, R.me.y], [x, y], R.as, true); if (!alive) return; const [a, b, w] = F.mid(x, y); snd('capture'); snd('combo', Math.min(12, i)); shake(F.root, .2 + i * .06); burst(a, b, ['#f3f1ec', '#8b8b92', '#fff'], 12 + i * 2, { v: w / 13, z: w / 9, kind: 'tri' }); F.crack(f); F.pop(x, y, i, i > 5 ? 'hot' : ''); busy = false; if (!log[i].foes.length) return done(); keep(); draw();
+      if (busy || won) return; const R = log[i], f = at(R, x, y); if (!caps(R).some(m => m[0] === x && m[1] === y)) { if (f) { snd('bad'); const e = F.map.get(f.id); if (e && !calm()) e.animate([0, 5, -5, 3, 0].map(d => ({ transform: `translateX(${d}%)` })), { duration: 220 }); } return; } busy = true; log = [...log.slice(0, i + 1), take(R, x, y)]; i++; F.paint({}); snd(R.as && !'nkdp'.includes(R.as) ? 'whoosh' : 'move'); await F.jump([R.me.x, R.me.y], [x, y], R.as, true); if (!alive) return; const [a, b, w] = F.mid(x, y); snd('capture'); snd('combo', Math.min(12, i)); burst(a, b, ['#f3f1ec', '#8b8b92', '#fff'], 12 + i * 2, { v: w / 13, z: w / 9, kind: 'tri' }); F.crack(f); F.pop(x, y, i, i > 5 ? 'hot' : ''); busy = false; if (!log[i].foes.length) return done(); keep(); draw();
     }
     async function done() { won = true; const z = S(), s = hints ? (hints > 2 ? 1 : 2) : 3, first = !z.st[n]; z.st[n] = Math.max(z.st[n] || 0, s); if (first) xp(5, 'solo'); if (left === 1) roadDone(o.road, s); save(); spot.drop(KEY); const [a, b, w] = F.mid(log[i].me.x, log[i].me.y); ring(a, b, '#d3202a', w * 5, 12, .9); if (fxOn()) confetti(i > 8 ? 90 : 40); snd('win'); draw(); say(i > 9 ? `${i} in one go!` : 'All of them.', s === 3 ? 'Three stars.' : 'Without a hint you get three stars.'); }
     const jumpTo = k => { i = k; won = false; F.load(log[i]); snd('undo'); keep(); draw(); };

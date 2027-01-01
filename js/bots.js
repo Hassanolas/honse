@@ -80,13 +80,13 @@ const bend = {
 };
 
 /** engines have a way of playing too: among moves that are nearly as good as the best one. L: engine lines */
-export const styled = (bot, pos, L, win) => { const P = L.filter(l => win(L[0]) - win(l) <= .03).map(l => pos.find(l.uci)).filter(Boolean); return P.length ? P.map(m => [bend[bot.style](pos, m, 1), m]).sort((a, b) => b[0] - a[0])[0][1] : null; };
+export const styled = (bot, pos, L, win) => { const P = L.filter(l => win(L[0]) - win(l) <= .03).map(l => pos.find(l.uci)).filter(Boolean); return P.length ? P.map(m => [(bend[bot.style] || (() => 1))(pos, m, 1), m]).sort((a, b) => b[0] - a[0])[0][1] : null; };
 /** list: [{m, p}] from the network. Returns the move this character plays */
 export function pickMove(bot, pos, list, rnd = Math.random) {
   if (list.length === 1) return list[0].m;
   if (bot.slip && rnd() < bot.slip) { const l = list.map(x => x.m); return l[Math.floor(rnd() * l.length)]; }
   let w = list.map(({ m, p }) => ({ m, w: Math.pow(Math.max(p, 1e-7), 1 / (bot.temp || 1)) }));
-  if (bot.style) w = w.map(x => ({ m: x.m, w: bend[bot.style](pos, x.m, x.w) }));
+  if (bend[bot.style]) w = w.map(x => ({ m: x.m, w: bend[bot.style](pos, x.m, x.w) }));
   w.sort((a, b) => b.w - a.w); const s = w.reduce((a, x) => a + x.w, 0); let acc = 0; const keep = [];
   for (const x of w) { keep.push(x); acc += x.w; if (acc >= s * .965) break; } // leave out moves nobody would play
   let r = rnd() * acc; for (const x of keep) { r -= x.w; if (r <= 0) return x.m; } return keep[0].m;

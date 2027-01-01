@@ -33,11 +33,12 @@ export class Stage {
   say(o) { return this.ro.say(o); }
   /** wait until she is done and everybody could read it */
   async done() { for (;;) { const c = this.ro.cur; await c; if (this.showing) { await this.showing; await wait(1500); } if (c === this.ro.cur && !this.showing) return; } }
-  /** the game waits while she talks. one button, always at the same place, goes on at once. tap: nothing goes on without it */
+  /** the game waits while she talks. one button, always at the same place, goes on at once. tap: nothing goes on without it. and when somebody presses anything in her box, they want to know more: then it waits for the button, too */
   async pause(ok, tap = false) {
-    let go; const hit = new Promise(r => { go = r; }), t = setInterval(() => { if (!ok()) go(); }, 250), id = this.pz = (this.pz || 0) + 1;
+    let go; const hit = new Promise(r => { go = r; }), t = setInterval(() => { if (!ok()) go(); }, 250), id = this.pz = (this.pz || 0) + 1; this.stay = false; const box = $('.coach', this.root), more = e => { const b = e.target.closest('button'); if (b && !b.matches('.goon,[data-do=again],.mute,.prv')) this.stay = true; }; if (box) box.addEventListener('click', more, true);
+    const soft = async () => { await this.done(); if (this.root.classList.contains('sk')) await wait(2600); /* she asked something */ while (this.stay && this.pz === id) await wait(150); };
     this.controls(`<button class="b p goon" data-do="goon">Go on${icon('arrow-right')}</button>`, { goon: () => { if (this.showing) this.stopShow(); this.ro.skip(); go(); } });
-    await Promise.race([hit, tap ? new Promise(() => {}) : this.done()]); clearInterval(t); if (this.pz === id && $('.goon', this.ctl)) this.controls('');
+    await Promise.race([hit, tap ? new Promise(() => {}) : soft()]); clearInterval(t); if (box) box.removeEventListener('click', more, true); this.stay = false; if (this.pz === id && $('.goon', this.ctl)) this.controls('');
   }
   /** something from outside slides in for a while: a video that fits. it covers nothing that is needed */
   card(html, ms = 18000) { $$('.vcd', this.root).forEach(c => c.remove()); if (!html) return; const c = el(`<div class="vcd">${html}<button class="crx" aria-label="Close">${icon('x')}</button></div>`), bye = () => { c.classList.add('out'); setTimeout(() => c.remove(), 300); }; $('.crx', c).addEventListener('click', bye); this.root.append(c); setTimeout(bye, ms); }
