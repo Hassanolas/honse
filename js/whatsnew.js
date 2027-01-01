@@ -3,6 +3,11 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01z', t: 'One Chain, from the ground up', items: [
+    ['link', 'One Chain is new', 'Forty rooms instead of 120. No two are the same', ['solo']],
+    ['users', 'Two horses', 'In some rooms there are two of you', ['solo']],
+    ['calendar-days', 'A room every day', 'The same one for everybody', ['solo', { n: -1 }]],
+  ] },
   { id: '2027-01-01y', t: 'The Basement sleeps badly', items: [
     ['moon', 'Dreams', 'On the stairs between two floors. One after the other', ['basement']],
     ['users', 'Six new people down there', 'Somebody writes letters', ['basement']],

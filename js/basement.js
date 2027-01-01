@@ -12,14 +12,14 @@ import { fun } from './basefloor.js';
 import { oldBasement } from './oldbasement.js';
 
 let KIT = null; /** the 3D part is only loaded when somebody goes down */
-const load3 = () => { globalThis.__b3k = { ui: { icon, el, calm }, B, snd3 }; return (KIT = KIT || import('./b3sets.js').then(async M => ({ M, K: await M.kit3() })).catch(e => { KIT = null; throw e; })); };
+export const load3 = () => { globalThis.__b3k = { ui: { icon, el, calm }, B, snd3 }; return (KIT = KIT || import('./b3sets.js').then(async M => ({ M, K: await M.kit3() })).catch(e => { KIT = null; throw e; })); };
 const SPD = { s: .72, n: 1, f: 1.6 }, KEY = 'base:run', plur = (n, a, b) => `${n} ${n === 1 ? a : b || a + 's'}`, FIGHT = ['fight', 'hard', 'boss', 'puz'];
 /** the bishop, a sister, your shadow */
 const one = t => { const n = B.KIND[t][0]; return /^(The|A|Your) /.test(n) ? n : 'The ' + n.toLowerCase(); };
 const AFTER = { p: 'You took a pawn.', n: 'You took a knight.', b: 'You took a bishop.', r: 'You took a rook.', q: 'You took a queen!', k: 'You took the king!', d: 'You took a doll.', s: 'You took a spider.', m: 'You took a moth.', g: 'You took a ghost.', j: 'You took the jack.', t: 'You took a television.', e: 'You took a twin.', o: 'The nest is gone.', u: 'You took a mannequin.', y: 'You got the thief!', w: 'Boom!', x: 'You opened the chest.', c: 'You broke the crate.', z: 'You opened the cage.', C: 'That one hurt him.', B: 'That was loud.', S: 'She screams.', M: 'Dust everywhere.', H: 'Your shadow gets thinner.', F: 'The hand lets go.', K: 'He puts down the pen.' };
 
 /** can this device do 3D? */
-const can3 = () => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; const l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return true; } catch (e) { return false; } };
+export const can3 = () => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; const l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return true; } catch (e) { return false; } };
 
 export function basement(host, o, nav) {
   { const m = fun().base, c = cfgOf(m), ok = can3(); if (c.pic === 'flat' || !ok) return oldBasement(host, o, nav, ok && (() => { c.pic = '3d'; save(); nav('basement', o); })); }

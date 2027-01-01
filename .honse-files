@@ -504,7 +504,8 @@ js/botsay.js
 js/brain.js
 js/build.js
 js/cast.js
-js/chains.js
+js/chain.js
+js/chainlv.js
 js/charts.js
 js/chess.js
 js/chesscom.js
