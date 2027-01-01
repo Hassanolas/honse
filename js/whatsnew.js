@@ -3,6 +3,12 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01y', t: 'The Basement sleeps badly', items: [
+    ['moon', 'Dreams', 'On the stairs between two floors. One after the other', ['basement']],
+    ['users', 'Six new people down there', 'Somebody writes letters', ['basement']],
+    ['door-open', 'Three more ways out', 'Twelve now', ['basement']],
+    ['swords', 'The big ones make an entrance', 'And they don\'t fall quietly any more', ['basement']],
+  ] },
   { id: '2027-01-01x', t: 'Strings and stones', items: [
     ['spline', 'Red Thread', 'Two dolls, one thread. 40 riddles', ['thread']],
     ['flower-2', 'The graves', 'Everybody who fell for you. After a lost match, and in My games', ['games']],
