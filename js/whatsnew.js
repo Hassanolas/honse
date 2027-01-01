@@ -3,6 +3,9 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01zq', t: 'Everybody speaks again', items: [
+    ['volume-2', '1,210 new recordings', 'All coaches and opponents say their newer lines out loud', ['play']],
+  ] },
   { id: '2027-01-01zp', t: 'The four big games, one step further', items: [
     ['door-open', 'The Basement: three new places', 'Winter garden, department store and tram station. Each has its own rule and its own boss', ['basement']],
     ['link', 'One Chain: warnings', 'It tells you when a room can\'t be finished any more, and why', ['solo']],
