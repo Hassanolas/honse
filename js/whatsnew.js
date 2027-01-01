@@ -3,6 +3,14 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01zh', t: 'The whole match again', items: [
+    ['film', 'A new look back', 'Highlights, main mistakes or everything. Also every move you took back', ['games']],
+    ['trending-down', 'What it did later', 'Under every big moment: what came of it in the rest of the match', ['games']],
+    ['shield', 'Three warnings', 'In a match that counts Miku stops you three times. Then she is quiet until the end', ['settings']],
+    ['timer', 'Your time', 'The clock runs while she stops you, and every move gets its time in the look back', ['clock']],
+    ['hand', 'Your own clock', 'Your long thinks that still went wrong. Now in a fixed order: checks, captures, threats', ['clock']],
+    ['repeat', 'Until it sticks', 'Your own mistakes come back after one day, three days, eight days and three weeks', ['mistakes']],
+  ] },
   { id: '2027-01-01zg', t: 'Nobody hangs any more', items: [
     ['swords', 'Matches go on', 'After a slightly weak move the match could stop. Fixed', ['tower']],
     ['timer', 'They use their time', 'With a clock they think like people: fast when it is easy, slow when it is hard. Settings can make them quick again', ['settings']],

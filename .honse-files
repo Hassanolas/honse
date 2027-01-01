@@ -576,10 +576,6 @@ js/move.js
 js/mull.js
 js/music.js
 js/mygames.js
-js/ncart.js
-js/nccards.js
-js/ncrules.js
-js/ncstage.js
 js/neigh.js
 js/net.js
 js/oldbase.js
@@ -602,6 +598,8 @@ js/puzzles.js
 js/pzdata.js
 js/resume.js
 js/review.js
+js/revpage.js
+js/rewatch.js
 js/ride.js
 js/ridefx.js
 js/rival.js

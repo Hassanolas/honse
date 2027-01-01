@@ -1,6 +1,6 @@
 // The puzzles themselves: where they come from, the 120 levels, and the moments from the player's own games.
 import { Pos, onward } from './chess.js';
-import { state, getGame } from './store.js';
+import { state, getGame, save } from './store.js';
 import { YOU } from './you.js';
 import { botById } from './bots.js';
 
@@ -17,12 +17,16 @@ export const row = id => P.rows.find(r => r[0] === id);
 const TAG = { fork: /fork/i, pin: /\bpin\b|_pin/i, skewer: /skewer/i, disc: /discovered|_disc/i, guard: /removes the guard|removeDef/i, trap: /trap/i, road: /road for the rook|rook deep/i, pawns: /centre|passed pawn|catch this pawn/i }, about = (s, t) => TAG[t].test(`${s.bestSay ? s.bestSay.head : ''} ${s.why ? `${s.why.k} ${s.why.skill}` : ''}`);
 /** a good answer that nobody can explain well teaches little: those come last */
 const dull = (s, k) => (!s.bestSay || /^(Calm move|Useful square|Check$|Better square)/.test(s.bestSay.head) ? 2 : !['opening', 'plans'].includes(k) && /^(Brings out|A free road|Takes the centre)/.test(s.bestSay.head) ? 1 : 0);
+/** an own mistake comes back: after one day, three days, eight days and three weeks. solved at once four times: then it has stuck. wrong: tomorrow again */
+const DAY = 864e5, GAP = [1, 3, 8, 21];
+export function stuck(id, ok) { const R = (state.sr = state.sr || {}), n = ok ? ((R[id] || {}).n || 0) + 1 : 0; R[id] = { n, at: Date.now() + GAP[Math.min(n, 3)] * DAY }; const K = Object.keys(R); if (K.length > 400) for (const k of K.sort((a, b) => R[a].at - R[b].at).slice(0, K.length - 400)) delete R[k]; save(); }
+export const isDue = id => { const r = (state.sr || {})[id]; return !!r && r.n < 4 && r.at <= Date.now(); };
 /** positions from the player's own games where one move spoiled it. tag: only those about one trick */
 export function mine(skill, n = 2, phase = null, tag = '') {
   const G = [...((YOU && YOU.games) || []), ...state.games.slice(-25).map(g => getGame(g.id)).filter(g => g && !g.duo)], o = [];
   G.forEach((g, gi) => { let p = new Pos(g.fen || undefined); g.steps.forEach((s, i) => { if (s.turn === g.me && !s.lim && ['blunder', 'miss', 'mistake'].includes(s.c) && s.bestUci && s.pv && s.pv.length && (s.loss > .1 || (s.drop || 0) > 2.3) && (tag ? about(s, tag) : !skill || (s.why && s.why.skill === skill)) && (!phase || s.phase === phase)) o.push({ id: `${g.date || g.at}-${i}`, fen: p.fen(), g, i, s, mine: true, prev: i ? g.steps[i - 1].uci : null, w: s.loss * (1 + gi / G.length) }); p = onward(p, s) || p; }); });
-  (state.oops || []).forEach(x => { const s = x.s; if ((tag ? about(s, tag) : !skill || (s.why && s.why.skill === skill)) && (!phase || s.phase === phase)) o.push({ id: `u${x.at}`, fen: s.fen, g: { at: x.at, bot: x.bot, me: x.me, fen: s.fen, steps: [], res: '' }, i: 0, s, mine: true, prev: s.prev, w: (s.loss || .1) * 1.6 }); });
-  const done = state.mineDone || {}; return o.sort((a, b) => (done[a.id] || 0) - (done[b.id] || 0) || dull(a.s, skill) - dull(b.s, skill) || b.w - a.w).slice(0, n * 3).sort(() => Math.random() - .5).slice(0, n);
+  (state.oops || []).forEach(x => { const s = x.s; if ((tag ? about(s, tag) : !skill || (s.why && s.why.skill === skill)) && (!phase || s.phase === phase)) o.push({ id: `u${x.at}`, fen: s.fen, g: { at: x.at, bot: x.bot, me: x.me, fen: s.fen, steps: [], res: '' }, i: 0, s, mine: true, prev: s.prev, w: (s.loss || .1) * (x.wn ? 4 : 1.6) }); });
+  const done = state.mineDone || {}, D = o.filter(x => isDue(x.id)).sort((a, b) => state.sr[a.id].at - state.sr[b.id].at).slice(0, n); if (D.length >= n) return D; /* what wants to come back today comes first */ return [...D, ...rest()]; function rest() { const m = n - D.length; return o.filter(x => !D.includes(x)).sort((a, b) => (done[a.id] || 0) - (done[b.id] || 0) || dull(a.s, skill) - dull(b.s, skill) || b.w - a.w).slice(0, m * 3).sort(() => Math.random() - .5).slice(0, m); }
 }
 /** the other side of the board: what you allowed, and now it is you who does it. from your own matches */
 export function chair(n = 6) {
