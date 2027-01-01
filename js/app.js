@@ -69,7 +69,7 @@ export function nav(v, o = {}, quiet = false) {
 Stage.extra = () => quick(nav); awardsOn(); newYear();
 view.addEventListener('leave', () => { const v = name === 'year' && way.prev === 'games' ? 'games' : TAB[name] === 'fun' && way.prev === 'home' ? 'home' : from || BACK[name] || TAB[name] || 'home'; /* the games also have a door on Home */ nav(v, way.before(v)); });
 export function apply() {
-  migrate(); dress(); const s = state.set; setPieces(s.pieces, s.psty, s.pcol); setSound(s.sound, s.blips, s.vsnd ?? 1, !s.pack || s.pack === 'auto' ? packOf() : s.pack); setFx(s.fx);
+  migrate(); dress(); const s = state.set; document.body.classList.toggle('flk', !!s.flk); setPieces(s.pieces, s.psty, s.pcol); setSound(s.sound, s.blips, s.vsnd ?? 1, !s.pack || s.pack === 'auto' ? packOf() : s.pack); setFx(s.fx);
 }
 // somebody else may be the coach: her name goes away with her
 new MutationObserver(l => { if (!state.set.co) return; for (const m of l) for (const n of m.addedNodes) if (n.nodeType === 1) rename(n); else if (n.nodeType === 3 && n.parentElement && n.nodeValue.includes('Miku')) rename(n.parentElement); }).observe(document.body, { childList: true, subtree: true });

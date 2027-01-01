@@ -6,7 +6,7 @@ const NEWS = [
   { id: '2027-01-01b', t: 'She shows you why', items: [
     ['shirt', 'Eight new outfits for Miku', 'A horse hat, a witch, a night runner, pyjamas and more. In Settings, under Coach', ['settings', { tab: 'miku' }]],
     ['palette', 'Four new complete looks', 'And three boards: cherry petals, laboratory, lamplight', ['settings', { tab: 'look' }]],
-    ['hand', 'No more shaking', 'The screen stays still now. Who misses it finds it in Settings, under Design', ['settings', { tab: 'look' }]],
+    ['hand', 'No more shaking, no more flicker', 'Everything stays calm now. Who misses it finds two switches in Settings', ['settings', { tab: 'look' }]],
     ['lightbulb', 'She shows you why', 'First this, then that: when a trick takes a few moves, she tells it step by step', ['play']],
     ['triangle-alert', 'What went wrong', 'After a blunder you see first what they do to you. The better move you find yourself', ['play']],
   ] },
