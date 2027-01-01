@@ -266,6 +266,7 @@ img/land/block1.webp
 img/land/block2.webp
 img/land/bolt.webp
 img/land/bush.webp
+img/land/chest.webp
 img/land/cloud.webp
 img/land/cone.webp
 img/land/crystal.webp
@@ -567,6 +568,7 @@ js/stats.js
 js/store.js
 js/story.js
 js/strip.js
+js/tale.js
 js/talk.js
 js/talklevel.js
 js/team.js
