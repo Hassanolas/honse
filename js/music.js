@@ -1,4 +1,4 @@
-// Music for the six lands. Six small original pieces, played live with simple instruments, so nothing has to be downloaded.
+// Music for the lands. Small original pieces, played live with simple instruments, so nothing has to be downloaded.
 // full: at home and on the Path. quiet: only a few soft notes while somebody thinks. tense: the clock runs out.
 import { state, save } from './store.js';
 
@@ -35,6 +35,18 @@ Object.assign(SONGS, {
   cellar_deep: down(76, 'C2 G3 D#4 G4|C2 G3 D#4 G4|G#1 G#3 C4 D#4|G1 F3 B3 D4|C2 G3 D#4 G4|C#2 G#3 C#4 F4|F1 G#3 C4 D#4|G1 F3 B3 D4', ['soft', [0, 3, 6, 11], [0, 1, 2, 1], .05], { drums: { tom: [0, 10] } }), cellar_stage: down(92, 'A1 E3 A3 C4|E2 E3 G#3 D4|A1 E3 A3 C4|G2 F3 B3 D4|C2 E3 G3 C4|F1 F3 A3 C4|D2 F3 A3 D4|E2 E3 G#3 B3', ['box', [0, 4, 8, 12], [0, 1, 2, 1], .06], { drums: { tick: [4, 8, 12] } }), cellar_last: down(54, 'E2 G#3 B3 D#4|E2 G#3 B3 D#4|C#2 G#3 B3 E4|A1 G#3 C#4 E4|E2 G#3 B3 D#4|F#2 A3 C#4 E4|G#1 F#3 B3 D#4|A1 G#3 C#4 E4', ['keys', [0, 8], [1, 2], .05], { drums: {} }),
 });
 SONGS.cellar.hot = HOT;
+// the seven lands that came later
+Object.assign(SONGS, {
+  village: { bpm: 108, ch: chords('D3 A3 D4 F4|C3 G3 C4 E4|D3 A3 D4 F4|A2 A3 C4 E4|F2 A3 C4 F4|C3 G3 C4 E4|A#2 F3 A#3 D4|A2 G3 C#4 E4'), arp: ['pluck', [0, 3, 4, 6, 8, 11, 12, 14], [0, 2, 1, 2, 0, 2, 1, 2], .13], pad: .03, bass: ['round', [0, 8], .19], drums: { tom: [0, 8], shake: [4, 6, 12, 14] },
+    lead: ['whistle', .085, tune('D5 0 3,E5 3 1,F5 4 4,A5 8 6|G5 0 3,E5 4 3,C5 8 6|D5 0 3,F5 4 2,E5 6 2,D5 8 6|E5 0 8,A4 10 5|A5 0 3,G5 3 1,F5 4 4,C5 8 6|E5 0 3,G5 4 3,E5 8 6|F5 0 3,D5 4 3,A#4 8 6|C#5 0 4,E5 4 4,A4 8 7')] },
+  maretu: { bpm: 126, ch: chords('E2 G4 B4 D5|E2 G4 B4 D5|C3 G4 B4 E5|D3 F#4 A4 C5|E2 G4 B4 D5|A2 G4 C5 E5|F#2 E4 A4 C5|B2 D#4 A4 C5'), arp: ['keys', [0, 3, 5, 8, 11, 13], [2, 0, 1, 2, 1, 0], .062], pad: .02, bass: ['deep', [0, 3, 8, 10], .15], drums: { kick: [0, 8, 11], snare: [4, 12], hat: [2, 3, 6, 10, 14, 15], tick: [7] },
+    lead: ['keys', .07, tune('B4 0 2,D5 3 2,B4 6 2,G5 10 5|F#5 0 2,E5 3 2,B4 6 6|E5 0 2,G5 3 2,E5 6 2,B5 10 5|A5 0 3,F#5 4 3,D5 8 6|B4 0 2,D5 3 2,E5 6 2,G5 10 5|E5 0 3,C5 4 3,A4 8 6|C5 0 2,E5 3 2,A5 6 4,G5 11 4|F#5 0 4,D#5 5 9')] },
+  hollow: { bpm: 56, ch: chords('C2 G3 C4 D#4|C2 G3 C4 D#4|G#1 G#3 C4 D#4|G1 F3 B3 D4|C2 G3 C4 D#4|F1 G#3 C4 D#4|C#2 F3 G#3 C4|G1 F3 B3 D4'), arp: ['keys', [0, 10], [2, 1], .05], pad: .05, bass: ['round', [0], .22], drums: { tick: [8] }, lead: ['box', .07, tune('D#5 2 8|D5 0 4,C5 8 7|C5 2 8|B4 0 12|G5 2 6,F5 10 5|D#5 0 6,C5 10 5|C#5 2 8|D5 0 14')] },
+  sea: { bpm: 72, ch: chords('F2 C4 E4 A4|G2 B3 E4 G4|A2 C4 E4 G4|F2 C4 E4 A4|D2 C4 F4 A4|F2 C4 E4 G4|A#1 A#3 D4 A4|C2 A#3 E4 G4'), arp: ['soft', [0, 2, 4, 6, 8, 10, 12, 14], [0, 1, 2, 1, 2, 1, 0, 1], .05], pad: .07, bass: ['round', [0, 11], .2], drums: { bell: [6, 14] }, lead: ['box', .11, tune('A5 0 6,C6 8 6|B5 0 8,G5 10 5|E5 0 6,G5 8 6|A5 0 12|F5 0 6,A5 8 6|G5 0 6,E5 8 6|D5 0 6,F5 8 6|G5 0 14')] },
+  attic: { bpm: 90, ch: chords('G2 B3 D4 G4|D3 A3 D4 F#4|E2 B3 E4 G4|C3 G3 C4 E4|G2 B3 D4 G4|B2 F#3 B3 D4|A2 G3 C4 E4|D3 A3 C4 F#4'), arp: ['box', [0, 4, 8, 12], [0, 2, 1, 2], .1], pad: .03, bass: ['round', [0, 8], .16], drums: { tick: [4, 12] }, lead: ['box', .15, tune('D5 0 4,G5 4 4,B5 8 7|A5 0 6,F#5 8 6|G5 0 4,E5 4 4,B4 8 7|C5 0 4,E5 4 4,G5 8 7|B5 0 4,A5 4 4,G5 8 7|F#5 0 6,D5 8 6|E5 0 4,C5 4 4,A4 8 7|D5 0 14')] },
+  desert: { bpm: 112, ch: chords('E2 B3 E4 G#4|F2 C4 F4 A4|E2 B3 E4 G#4|D2 A3 D4 F4|A2 C4 E4 A4|G2 B3 D4 G4|F2 C4 F4 A4|E2 B3 E4 G#4'), arp: ['pluck', [0, 3, 6, 8, 11, 14], [0, 1, 2, 1, 0, 2], .11], pad: .035, bass: ['deep', [0, 6, 8, 14], .13], drums: { tick: [0, 4, 8, 12], tom: [0, 7, 10], shake: [2, 6, 10, 14] }, lead: ['whistle', .07, tune('G#5 0 4,A5 4 2,B5 6 8|C6 0 3,B5 3 3,A5 6 8|G#5 0 3,F5 3 3,E5 6 8|F5 0 3,E5 3 3,D5 6 8|E5 0 3,A5 3 3,C6 6 8|B5 0 3,G5 3 3,D5 6 8|A5 0 3,G5 3 3,F5 6 8|G#5 0 2,F5 2 2,E5 4 10')] },
+  clouds: { bpm: 84, ch: chords('Bb2 D4 F4 C5|F2 C4 F4 A4|G2 Bb3 D4 A4|Eb2 Bb3 Eb4 G4|Bb2 D4 F4 C5|D3 F4 A4 C5|Eb2 Bb3 G4 D5|F2 C4 Eb4 A4'), arp: ['pluck', [0, 2, 5, 8, 10, 13], [0, 1, 2, 2, 1, 0], .075], pad: .075, bass: ['round', [0, 8], .18], drums: { bell: [0, 8], shake: [4, 12] }, lead: ['soft', .1, tune('F5 0 6,D5 6 2,C6 8 7|A5 0 12|Bb5 0 4,A5 4 4,D5 8 7|G5 0 12|F5 0 6,Bb5 6 2,D6 8 7|C6 0 6,A5 8 6|Bb5 0 4,G5 4 4,Eb5 8 7|F5 0 14')] },
+});
 const LEVEL = { full: 1, menu: .6, quiet: .3, tense: .62 };
 
 let heatN = 0;
@@ -91,7 +103,7 @@ function start() {
   const [l, m] = want; if (song === l && band) { const same = mode === m; mode = m; if (!same) glide(band, level(), .8); } else { if (band) { const b = band; glide(b, 0, .9); setTimeout(() => { try { b.out.disconnect(); b.lp.disconnect(); } catch (e) { /* gone */ } }, 1600); } song = l; mode = m; band = new Band(ctx, ctx.destination); band.next = ctx.currentTime + .35; glide(band, level(), 1.4); } if (!timer) timer = setInterval(tick, 60); tick();
 }
 /** names for the settings */
-export const SONG_N = { meadow: ['Meadow', 'sprout'], city: ['City', 'building-2'], storm: ['Storm', 'zap'], concert: ['Concert', 'mic'], snow: ['Snow', 'snowflake'], castle: ['Castle', 'castle'], cellar: ['Basement', 'door-open'], cellarboss: ['Something is coming', 'skull'], ride: ['Night Ride', 'music-4'] };
+export const SONG_N = { meadow: ['Meadow', 'sprout'], city: ['City', 'building-2'], storm: ['Storm', 'zap'], concert: ['Concert', 'mic'], snow: ['Snow', 'snowflake'], castle: ['Castle', 'castle'], village: ['Village', 'house'], maretu: ['Grey place', 'square'], hollow: ['Black water', 'moon'], sea: ['Under the sea', 'waves'], attic: ['Attic', 'box'], desert: ['Clocks', 'clock'], clouds: ['Clouds', 'cloud'], cellar: ['Basement', 'door-open'], cellarboss: ['Something is coming', 'skull'], ride: ['Night Ride', 'music-4'] };
 let place = ['', 'full'];
 /** which land, and how much of the music. somebody can always want the same song */
 export function music(land, m = 'full') { place = [land, m]; const s = state.set.song; want = [land && s && SONGS[s] && !/^cellar/.test(land) ? s : land, m]; start(); }

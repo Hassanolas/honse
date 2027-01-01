@@ -1,49 +1,55 @@
-// The lands of the Path: colours, what stands beside the road, the gate. Pictures in img/land come from art/props.py.
-import { calm } from './ui.js';
+// The thirteen lands of the Path. Every land is one tall picture, made with art/lands3.py. The places of the steps in the pictures come from the same sum as here.
+import { state } from './store.js';
 
-/** size of a prop: how wide it is for one unit of height */
-const R = { banner: .468, bigcrown: 1.019, block1: .414, block2: .753, bolt: .425, bush: 1.609, cloud: 2.09, cone: .707, crystal: 1.022, daisy: .975, dcloud: 2.09, deadtree: .979, fence: 2.276, ice: 1.007, lamp: .525, leek: .582, mic: .421, neon39: .882, pine: .632, pine2: .786, shroom: 1.353, snowman: .75, speaker: .582, spire: .793, spot: 2.617, stick_p: .254, stick_t: .254, torch: .279, tree: .718, tree2: .575, turret: .511 };
-/** big: [name, height], small: the same, air: things in the sky, crowd: things that wave at the edge */
+/** the measures of the pictures. one unit is a square of the picture's own grid: 21 wide, H high. N steps and a gate, the first one LOW above the lower edge, GAP between them. the top FADE units melt into the next land */
+export const GEO = { W: 21, LOW: 2.6, GAP: 2.55, N: 11, TOP: 4.2, FADE: 2.4 }; GEO.H = GEO.LOW + GEO.N * GEO.GAP + GEO.TOP;
+/** n: number of its picture, bd: the board that belongs to it, sg: its music, sky: behind the picture from inside, lt and dk: symbols on light and on dark squares */
 export const LANDS = [
-  { id: 'meadow', t: 'The meadow', col: '#4f9f45', big: [['tree', 132], ['tree2', 122], ['tree', 112], ['bush', 58]], small: [['daisy', 56], ['shroom', 46], ['bush', 44], ['fence', 38], ['daisy', 46]], air: [['cloud', 46], ['cloud', 34]] },
-  { id: 'city', t: 'City at night', col: '#4b5fd0', big: [['block1', 176], ['block2', 122], ['block1', 150], ['neon39', 96]], small: [['lamp', 92], ['cone', 38], ['lamp', 84], ['cone', 32]], air: [] },
-  { id: 'storm', t: 'The storm', col: '#6b86ad', big: [['spire', 142], ['deadtree', 96], ['spire', 118], ['crystal', 84]], small: [['crystal', 54], ['spire', 62], ['deadtree', 62]], air: [['dcloud', 54], ['bolt', 74], ['dcloud', 44]] },
-  { id: 'concert', t: 'Concert road', col: '#c0479a', big: [['speaker', 138], ['mic', 118], ['speaker', 120], ['leek', 96]], small: [['leek', 58], ['mic', 74], ['stick_p', 62], ['stick_t', 62]], air: [['spot', 54]], crowd: ['stick_p', 'stick_t'] },
-  { id: 'snow', t: 'Snow', col: '#4f93c4', big: [['pine', 142], ['pine2', 106], ['pine', 120], ['ice', 86]], small: [['snowman', 74], ['ice', 50], ['pine2', 64], ['snowman', 62]], air: [] },
-  { id: 'castle', t: 'The castle', col: '#c77a3a', big: [['turret', 158], ['banner', 122], ['turret', 128], ['bigcrown', 74]], small: [['torch', 84], ['banner', 88], ['torch', 74], ['bigcrown', 46]], air: [['cloud', 50], ['cloud', 38], ['cloud', 44]] },
+  { id: 'meadow', n: 0, t: 'The meadow', col: '#4f9f45', bd: 'meadow', sg: 'meadow', sky: '#f6b27a,#f7d9a6 70%', bg: '#3c5a22', lt: '#5b3f38', dk: '#f3dccb' },
+  { id: 'village', n: 1, t: 'The village', col: '#c08a3e', bd: 'walnut', sg: 'village', sky: '#8a7fb0,#f2b88a 72%', bg: '#7d6b3f', lt: '#5a5047', dk: '#f6ead2' },
+  { id: 'storm', n: 5, t: 'The dark forest', col: '#5f86ad', bd: 'storm', sg: 'storm', sky: '#0b1018,#26344a 74%', bg: '#1f2a2c', lt: '#1d2530', dk: '#b9dcf5' },
+  { id: 'city', n: 3, t: 'City at night', col: '#4b5fd0', bd: 'city', sg: 'city', sky: '#0a0d24,#2a2c66 74%', bg: '#12162c', lt: '#0e1020', dk: '#8ff7ea' },
+  { id: 'maretu', n: 6, t: 'The grey place', col: '#8d8d93', bd: 'concrete', sg: 'maretu', sky: '#3a3a3f,#a3a3a8 74%', bg: '#58585d', lt: '#2a2a2e', dk: '#f3f1ec' },
+  { id: 'hollow', n: 7, t: 'The black water', col: '#b3162c', bd: 'hall', sg: 'hollow', sky: '#050506,#141418 74%', bg: '#0c0c0f', lt: '#1a1a1e', dk: '#ffffff' },
+  { id: 'sea', n: 4, t: 'Under the sea', col: '#2f9aa8', bd: 'ice2', sg: 'sea', sky: '#0f4a66,#3fa6b4 74%', bg: '#3f8a90', lt: '#1f5a66', dk: '#dff6f2' },
+  { id: 'attic', n: 2, t: 'The attic', col: '#b5683a', bd: 'playroom', sg: 'attic', sky: '#4a2f22,#9a6a44 74%', bg: '#5f3e29', lt: '#8c3b28', dk: '#ffe9c8' },
+  { id: 'concert', n: 8, t: 'Concert road', col: '#c0479a', bd: 'concert', sg: 'concert', sky: '#170a33,#5a2390 74%', bg: '#24103f', lt: '#3a1a66', dk: '#ffb9dc' },
+  { id: 'desert', n: 9, t: 'The desert of clocks', col: '#d08a3a', bd: 'beach', sg: 'desert', sky: '#f0a070,#ffdca4 74%', bg: '#c98a50', lt: '#7a4a34', dk: '#ffeccd' },
+  { id: 'snow', n: 10, t: 'Snow', col: '#4f93c4', bd: 'snow', sg: 'snow', sky: '#3c5f96,#a9c6ea 74%', bg: '#a9c2e2', lt: '#3a5474', dk: '#e9f4ff' },
+  { id: 'clouds', n: 11, t: 'Above the clouds', col: '#6f93e0', bd: 'play', sg: 'clouds', sky: '#4a7ad0,#cfe2fb 74%', bg: '#86a9df', lt: '#33487f', dk: '#fff3d4' },
+  { id: 'castle', n: 12, t: 'The castle', col: '#c77a3a', bd: 'castle', sg: 'castle', sky: '#d98a5c,#ffd9a0 74%', bg: '#b58f62', lt: '#6b2433', dk: '#ffe9bf' },
 ];
-export const landOf = c => LANDS[c % LANDS.length];
-const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
-const img = (n, x, y, h, cls = '', st = '', z = 1) => `<img class="prp ${cls}" src="img/land/${n}.webp" alt="" decoding="sync" style="left:${x.toFixed(0)}px;top:${(y - h).toFixed(0)}px;width:${(h * R[n]).toFixed(0)}px;height:${h.toFixed(0)}px;z-index:${z};${st}">`;
+export const landOf = c => LANDS[Math.max(0, c) % LANDS.length];
+/** how the lands are made: real things and light, drawn with ink, or little squares */
+export const STYLES = { '3d': ['3D', 'box'], ink: ['Drawn', 'pencil'], px: ['Pixels', 'grid-2x2'] };
+export const styleNow = () => (STYLES[state.set.lnd] ? state.set.lnd : '3d');
+/** the places in the picture of a land, in units: [from the middle, from the lower edge]. the last one is the gate */
+export const places = c => { const { n } = landOf(c), P = Array.from({ length: GEO.N }, (_, i) => [1.95 * Math.sin(i * 1.12 + 1.1 + n * 2.1) * (i === GEO.N - 1 ? .72 : 1), GEO.LOW + i * GEO.GAP]); return [...P, [0, GEO.LOW + GEO.N * GEO.GAP + .55]]; };
+const url = (n, k = 'w') => `img/land/${k}${n}.webp`;
 
-/** everything beside the road. mid(y): where the road is, free(y, side): how much room there is from the edge to the road or to a label */
-export function scenery(c, W, H, free, { step = 0, scale = 1 } = {}) {
-  const L = landOf(c), r = rnd(91 + c * 977), out = [], sh = [], /* a painted shadow under everything that stands on the ground. live ones (filter) make Safari stutter */ wide = W > 700, gap = step || (wide ? 104 : 92); let a = c, b = c + 1, k = 0;
-  for (let y = H - 34; y > 90; y -= gap * (.86 + r() * .3), k++) for (const side of [0, 1]) {
-    const F = free(y, side); if (F < 34) continue; const cols = wide ? Math.max(1, Math.floor(F / 135)) : 1;
-    for (let q = 0; q < cols; q++) {
-      const big = (k + side + q) % 2 === 0, [n, h0] = big ? L.big[a++ % L.big.length] : L.small[b++ % L.small.length], h = h0 * scale * (wide ? 1.12 : .86) * (.92 + r() * .18), w = h * R[n], yy = y - r() * gap * .4, off = wide ? (q + .2 + r() * .4) * F / cols : Math.min(F - w - 6, -w * .22 + r() * 16); if (wide && off + w > F + 14) continue;
-      const x = side ? W - off - w : off; sh.push(`<ellipse cx="${(x + w / 2).toFixed(0)}" cy="${(yy - h * .02).toFixed(0)}" rx="${(w * .56).toFixed(0)}" ry="${Math.max(6, h * .085).toFixed(0)}" fill="url(#gs${c})"/>`); out.push(img(n, x, yy, h, `${n}${r() < .5 ? ' mir' : ''}`, `animation-delay:${(-r() * 4).toFixed(1)}s`, Math.round(yy / 10)));
-    }
-  }
-  L.air.forEach((z, i) => { for (let y = 150 + i * 210; y < H - 200; y += 560) { const x = r() * (W - 60) - 20; out.push(img(z[0], x, y, z[1] * (wide ? 1.4 : 1), 'air ' + z[0], `animation-delay:${(-r() * 20).toFixed(1)}s`, 0)); } });
-  if (L.crowd) for (let y = H - 60; y > 200; y -= wide ? 180 : 150) for (const side of [0, 1]) for (let i = 0; i < (wide ? 6 : 3); i++) { const h = 40 + r() * 16, x = side ? W - 14 - i * 17 - r() * 8 : i * 17 - 2 + r() * 8; out.push(img(L.crowd[(i + side) % 2], x, y + r() * 26, h, 'wave', `animation-delay:${(-r() * 1.2).toFixed(2)}s`, 200)); }
-  return `<svg class="gsh" width="${W}" height="${H}" aria-hidden="true"><defs><radialGradient id="gs${c}"><stop stop-color="#000" stop-opacity=".42"/><stop offset=".55" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>${sh.join('')}</svg>` + out.join('');
+// ---------- the version made of little squares is not a file: it is painted once from the drawn picture, so everything keeps its outline
+const PX = new Map(), CELL = 18;
+/** the picture as a canvas with few colours and hard edges */
+async function pixels(n) {
+  const im = new Image(); im.src = url(n, 'i'); await im.decode(); const w = GEO.W * CELL, h = Math.round(GEO.H * CELL), cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h); const I = x.getImageData(0, 0, w, h), d = I.data;
+  /* a palette out of the picture itself: the fullest box of colours is cut in two, again and again */ let B = [[]]; for (let i = 0; i < d.length; i += 4 * 7) if (d[i + 3] > 200) B[0].push([d[i], d[i + 1], d[i + 2]]); const span = b => [0, 1, 2].map(k => { let a = 255, z = 0; for (const c of b) { if (c[k] < a) a = c[k]; if (c[k] > z) z = c[k]; } return z - a; });
+  while (B.length < 30) { let bi = -1, bs = 0, bk = 0; B.forEach((b, i) => { if (b.length < 2) return; const s = span(b), k = s.indexOf(Math.max(...s)), v = s[k] * Math.sqrt(b.length); if (v > bs) { bs = v; bi = i; bk = k; } }); if (bi < 0) break; const b = B[bi].sort((p, q) => p[bk] - q[bk]), m = b.length >> 1; B.splice(bi, 1, b.slice(0, m), b.slice(m)); }
+  const P = B.map(b => b.reduce((s, c) => [s[0] + c[0], s[1] + c[1], s[2] + c[2]], [0, 0, 0]).map(v => v / b.length)).map(c => { const l = (c[0] + c[1] + c[2]) / 3; return c.map(v => Math.max(0, Math.min(255, l + (v - l) * 1.16))); }), memo = new Map(), M = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  for (let j = 0, i = 0; j < h; j++) for (let q = 0; q < w; q++, i += 4) { const t = (M[(j & 3) * 4 + (q & 3)] / 16 - .47) * 7, r = d[i] + t, g = d[i + 1] + t, b = d[i + 2] + t, key = ((r >> 3) << 12) | ((g >> 3) << 6) | (b >> 3); let c = memo.get(key); if (!c) { let e = 1e9; for (const p of P) { const v = (p[0] - r) ** 2 * .9 + (p[1] - g) ** 2 * 1.3 + (p[2] - b) ** 2 * .7; if (v < e) { e = v; c = p; } } memo.set(key, c); } d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = d[i + 3] > 100 + t * 8 ? 255 : 0; }
+  x.putImageData(I, 0, 0); return cv;
 }
-/** weather: only where it is needed, and not for somebody who switched movement off */
-export const weather = c => { const id = landOf(c).id; if (calm()) return ''; if (id === 'snow') return `<div class="flk">${Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${-(i * 1.7) % 9}s;animation-duration:${7 + (i % 5)}s;scale:${.5 + (i % 4) * .28}"></i>`).join('')}</div>`; if (id === 'storm') return '<div class="rain"></div><div class="flash"></div>'; if (id === 'concert') return '<div class="beams"><i></i><i></i><i></i><i></i></div>'; if (id === 'city') return '<div class="glows"><i></i><i></i><i></i></div>'; return ''; };
+/** puts the picture of a land into a box, in the style of today. again and again is fine: it is only loaded once */
+export function paint(box, c) {
+  const { n } = landOf(c), s = styleNow(), k = `${s}${n}`; if (box.dataset.k === k) return; box.dataset.k = k;
+  if (s === 'px') { const go = cv => { if (box.dataset.k !== k) return; const o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height; o.getContext('2d').drawImage(cv, 0, 0); box.innerHTML = ''; box.append(o); box.classList.add('in'); }; if (PX.has(n)) return go(PX.get(n)); pixels(n).then(cv => { PX.set(n, cv); go(cv); }).catch(() => { box.dataset.k = ''; }); return; }
+  const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = url(n, s === 'ink' ? 'i' : 'w'); const go = () => { if (box.dataset.k !== k) return; box.innerHTML = ''; box.append(im); requestAnimationFrame(() => box.classList.add('in')); }; im.decode().then(go, () => { if (im.naturalWidth) go(); else box.dataset.k = ''; });
+}
+/** far away again: gives the memory back */
+export const unpaint = box => { if (!box.dataset.k) return; box.dataset.k = ''; box.innerHTML = ''; box.classList.remove('in'); };
+/** loads the picture of a land before somebody needs it */
+export const warm = c => { const i = new Image(); i.src = url(landOf(c).n, styleNow() === 'ink' ? 'i' : 'w'); };
 
-/** the same land seen from the side, for the stage on the home page: [name, left %, height, how far above the ground, mirrored] */
-const SIDE = {
-  meadow: [['cloud', 6, 46, 176], ['cloud', 60, 34, 204], ['tree2', 27, 92, 8], ['tree', -5, 148, 2], ['bush', 12, 50, -8], ['fence', 34, 36, 2], ['tree', 84, 112, 6, 1], ['daisy', 3, 50, -22], ['shroom', 88, 42, -16]],
-  city: [['block2', 24, 104, 8], ['block1', -3, 188, 4], ['block1', 40, 142, 10], ['block2', 80, 120, 6, 1], ['neon39', 12, 84, -6], ['lamp', 34, 96, -14], ['cone', 5, 32, -20]],
-  storm: [['dcloud', 4, 56, 170], ['dcloud', 54, 44, 196], ['bolt', 38, 78, 96], ['spire', -5, 150, 2], ['spire', 82, 120, 6, 1], ['deadtree', 22, 84, 0], ['crystal', 8, 56, -20]],
-  concert: [['spot', 2, 52, 190], ['spot', 52, 46, 200], ['speaker', -2, 146, 2], ['speaker', 84, 124, 6, 1], ['mic', 26, 96, -8], ['leek', 17, 66, -14]],
-  snow: [['pine2', 27, 92, 8], ['pine', -5, 156, 2], ['pine', 84, 128, 6, 1], ['snowman', 16, 78, -10], ['ice', 4, 48, -22]],
-  castle: [['cloud', 30, 42, 180], ['turret', -4, 168, 4], ['turret', 82, 134, 8, 1], ['banner', 24, 108, -4], ['torch', 15, 84, -12], ['cloud', 66, 32, 206]],
-};
-export function side(c) {
-  const L = landOf(c), S = SIDE[L.id].map(([n, x, h, up, m], i) => `${up > 40 ? '' : `<i class="gs ${x < 0 ? 'lf fst' : x < 45 ? 'lf' : 'rt'} ${n}" style="left:${x}%;bottom:calc(var(--gr) + ${(up - h * .055).toFixed(1)}px * var(--k));width:calc(${(h * R[n]).toFixed(0)}px * var(--k));height:calc(${(h * .13).toFixed(1)}px * var(--k));z-index:${59 - up}"></i>`}<img class="prp ${/cloud|spot/.test(n) ? (x < 45 ? 'air lw' : 'air') : x < 0 ? 'lf fst' : x < 45 ? 'lf' : 'rt'} ${n}${m ? ' mir' : ''}" src="img/land/${n}.webp" alt="" style="left:${x}%;bottom:calc(var(--gr) + ${up}px * var(--k));height:calc(${h}px * var(--k));width:auto;z-index:${up > 40 ? 0 : 60 - up}">`).join('');
-  const crowd = L.crowd ? `<div class="cwd">${Array.from({ length: 34 }, (_, i) => `<img class="prp wave" src="img/land/${L.crowd[i % 2]}.webp" alt="" style="left:${(i * 3.05 - 2).toFixed(1)}%;bottom:${(i * 7) % 13 - 8}px;height:${34 + (i * 5) % 14}px;animation-delay:${-((i * 13) % 12) / 10}s">`).join('')}</div>` : '';
-  return `<div class="sde ${L.id} vis">${L.id === 'concert' || L.id === 'snow' || L.id === 'storm' ? weather(c) : ''}<div class="hgr"></div>${S}${crowd}</div>`;
-}
+/** the same land seen from inside: for the stage on the home page and for the scenes of the story */
+export const side = c => { const L = landOf(c); return `<div class="sde v3" style="--sky:linear-gradient(${L.sky});--bg:${L.bg}"><img src="${url(L.n, 's')}" alt="" decoding="async"></div>`; };
+/** a small square of the land, for lists */
+export const chip = c => `<span class="lchp" style="--bg:${landOf(c).bg};background-image:url(${url(landOf(c).n, 's')}),linear-gradient(${landOf(c).sky})"></span>`;

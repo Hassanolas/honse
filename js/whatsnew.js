@@ -3,6 +3,17 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01m', t: 'Two small games', items: [
+    ['ban', 'Neigh or yeah?', 'The Neighsayer says no. Is he right?', ['neigh']],
+    ['shield', 'The Last Line', 'They come down. Hold the line', ['line']],
+  ] },
+  { id: '2027-01-01l', t: 'Thirteen lands', items: [
+    ['map', 'The road is new', 'Every land is a real place now. Scroll up and look', ['path']],
+    ['clapperboard', 'The story goes on', 'Thirteen acts. If you leave, it waits for you', ['path']],
+    ['mail', '26 letters', 'The ones you have are still yours', ['path']],
+    ['brush', 'Three styles', '3D, drawn or pixels. Settings, Design', ['settings', { tab: 'look' }]],
+    ['house', 'A new Home', 'Honse stands where you are. Tap him', ['home']],
+  ] },
   { id: '2027-01-01k', t: 'The road', items: [
     ['map', 'A new Path', 'Every step is a place now. Much less on a phone', ['path']],
     ['mail', 'Chests', 'Look inside', ['path']],

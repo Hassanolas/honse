@@ -1,5 +1,6 @@
 // What should I play now? One thing first, two smaller ones, and one line why. The Path leads, everything else helps.
 // Every number in a reason is counted in the player's own games (insights.js). Without games there is no number.
+import { src } from './board.js';
 import { rv, rvOn, rvGame, ARMS } from './rival.js';
 import { WENT } from '../data/season.js';
 import { LAST, lastFight, canLast, crowned } from './boss.js';
@@ -42,10 +43,14 @@ export const foe = () => [...BOTS].filter(b => !b.secret && b.id !== 'fish').sor
 /** somebody who is a lot stronger, but not a monster */
 const strong = () => [...BOTS].filter(b => !b.secret && b.id !== 'fish').sort((a, b) => Math.abs(a.lvl - state.elo - 500) - Math.abs(b.lvl - state.elo - 500))[0];
 /** every other game that is worth the time. gd: "Good for …", r: the reason on the Path, sk: the habits it repairs, go: how it starts */
+/** the picture of a game: painted, or somebody standing in one of the lands */
+export const poster = m => (m.pic ? `<img class="cv" src="img/fun/${m.pic}.webp" alt="">` : m.art ? `<img class="cv" src="img/land/s${m.art[0]}.webp" alt=""><img class="who${m.art[1].length < 2 ? ' pc3' : ''}" src="${m.art[1].length < 2 ? src(m.art[1]) : m.art[1]}" alt="">` : '');
 export const MODES = {
   ride: { t: 'Night Ride', s: 'Jump to the music, and stay away from red squares.', ic: 'music-4', col: '#8f7bff', min: 3, pic: 'ride', gd: 'seeing dangerous squares fast', r: 'Red squares are attacked. See them in time!', sk: ['safety', 'threats'], go: o => ['ride', o] },
   base: { t: 'The Basement', s: 'You are a horse, and it is dark. Take them all, one after the other.', ic: 'door-open', col: '#e6e1d6', min: 8, pic: 'base', gd: 'taking pieces and landing safely', r: 'Take somebody, but look where you land.', sk: ['combos', 'safety', 'free'], go: o => ['basement', o] },
   solo: { t: 'One Chain', s: 'Take everybody in one single go.', ic: 'link', col: '#ff7d74', min: 3, pic: 'solo', gd: 'thinking a few moves ahead', r: 'Three small riddles. Look ahead before you jump.', sk: ['combos', 'trades'], go: o => ['solo', { ...o, next: 1 }] },
+  neigh: { t: 'Neigh or yeah?', s: 'He holds up his sign. Is he right this time?', ic: 'ban', col: '#c99a62', min: 3, art: [1, 'img/bots/neigh_neutral.webp'], gd: 'looking before you move', r: 'Somebody wants to play a move. Say no when it loses something.', sk: ['threats', 'safety', 'count'], go: o => ['neigh', o] },
+  line: { t: 'The Last Line', s: 'They come down. Everybody shows where they go. Hold on!', ic: 'shield', col: '#e07a4a', min: 5, art: [12, 'R'], gd: 'seeing what they want next', r: 'Every arrow is a threat. Which one comes first?', sk: ['threats', 'combos', 'safety'], go: o => ['line', o] },
   rush: { t: 'Rush', s: 'Three minutes, three lives, as many puzzles as you can.', ic: 'timer', col: '#ffc94d', min: 3, gd: 'seeing tricks at first sight', r: 'Three minutes. How many do you see at once?', sk: ['mates', 'combos', 'forks'], go: o => ['puzzle', { mode: 'rush', ...o }] },
   horses: kind('horses', 'Six horses each. Nowhere can you practise forks better.', 'forks, yours and theirs', ['tacticsD', 'forks']),
   pawns: kind('pawns', 'Only pawns and kings: who gets a queen first?', 'making a new queen', ['promotion', 'pawnends', 'endgames']),
@@ -80,7 +85,7 @@ export function gamePick(nav) {
 /** something short or something different. another one every day, and after every tap on the arrows */
 export function funPick(nav) {
   const m = bestMinute(), L = []; if (state.puz.daily !== day()) L.push({ t: 'Puzzle of the day', s: 'A new one every day', ic: 'calendar', col: '#5fb7e8', min: 1, f: () => nav('puzzle', { mode: 'daily' }) });
-  const M = k => ({ t: MODES[k].t, s: `Good for ${MODES[k].gd}`, ic: MODES[k].ic, col: MODES[k].col, min: MODES[k].min, pic: MODES[k].pic, f: () => nav(...MODES[k].go({})) }); const by = Object.keys(MODES).sort((a, b) => helps(MODES[b].sk) - helps(MODES[a].sk));
+  const M = k => ({ t: MODES[k].t, s: `Good for ${MODES[k].gd}`, ic: MODES[k].ic, col: MODES[k].col, min: MODES[k].min, pic: MODES[k].pic, art: MODES[k].art, f: () => nav(...MODES[k].go({})) }); const by = Object.keys(MODES).sort((a, b) => helps(MODES[b].sk) - helps(MODES[a].sk));
   if (needsClock()) L.unshift({ t: 'Beat the clock', s: 'You lose games on time. Two minutes against that.', ic: 'timer', col: '#5fb7e8', min: 2, f: () => nav('clock', { m: (state.clk && state.clk.fastn || 0) <= (state.clk && state.clk.tenn || 0) ? 'fast' : 'ten' }) });
   L.push({ t: MINUTE[m][0], s: MINUTE[m][1], ic: MINUTE[m][2], col: '#ff8ac0', min: 1, f: () => nav('drill', { d: m }) }, ...by.map(M)); const P = state.pick && state.pick.d === day() ? state.pick : (state.pick = { d: day(), i: 0 }); return L[P.i % L.length];
 }

@@ -9,12 +9,14 @@ import { fun } from './basefloor.js';
 import { soloDone, N } from './solo.js';
 import { can, user } from './cloud.js';
 import { waits, waitRow, waitClicks } from './resume.js';
-import { MODES, big, bestMode, habit, worst, helps } from './guide.js';
+import { MODES, big, bestMode, habit, worst, helps, poster } from './guide.js';
 import { practice } from './starts.js';
 import { you } from './you.js';
 
 /** the three big ones, with the best result so far */
 export const covers = () => { const F = fun(), r = F.ride || {}, b = F.base || {}, s = soloDone(), one = (k, best) => { const M = MODES[k]; return `<button class="fnc" data-do="mode" data-x="${k}"><img src="img/fun/${M.pic}.webp" alt="">${best ? `<i class="rcd">${best}</i>` : ''}<span><b>${M.t}</b><small>Good for ${M.gd}</small></span></button>`; }; return `<div class="fng">${one('ride', r.pts ? `Best: ${r.pts}` : '')}${one('base', b.w ? `Back up ${b.w === 1 ? 'once' : b.w + ' times'}` : b.deep ? `Room ${b.deep}` : '')}${one('solo', s ? `${s} of ${N}` : '')}</div>`; };
+/** the small ones: a few minutes each */
+const SMALL = ['neigh', 'line', 'heist', 'trap', 'rush'];
 /** games that rest. they still work, but nobody has to look at them any more */
 const ASIDE = ['shuffle', 'queens', 'bishops'];
 /** who should play against you? */
@@ -29,6 +31,7 @@ export function games(host, o, nav) {
     host.innerHTML = `<div class="page funp"><header class="pt"><span class="sy" style="background:#b79cf2">${icon('gamepad-2')}</span><div><h1>Games</h1></div></header>${waitRow(W)}${mkCard()}${rvCard()}
     ${big({ k: 'Good for you right now', ki: 'target', ic: T.ic, col: T.col, t: T.t, s: habit(worst(T.sk)) || `Good for ${T.gd}.`, min: T.min }, 'mode', k0)}
     <section class="sec"><h2>Something completely different</h2>${covers()}</section>
+    <section class="sec"><h2>Small games</h2><div class="sml3">${SMALL.filter(k => MODES[k]).map(k => `<button class="tl3" style="--c:${MODES[k].col}" data-do="mode" data-x="${k}"><span class="tl3p">${poster(MODES[k]) || `<span class="ics">${icon(MODES[k].ic)}</span>`}</span><span class="tl3t"><b>${MODES[k].t}</b><small>${MODES[k].s}</small></span></button>`).join('')}</div></section>
     <section class="sec"><h2>And also</h2><div class="rows">${row('odd', 'shuffle', '#b79cf2', 'Chess with a strange rule', 'Six horses each, three checks win, only pawns, and more')}${row('skipo', 'swords', '#ffc94d', 'Skip the opening', 'Start right in the middle game, or in an endgame')}${row('two2', 'users', '#ff8ac0', 'With a friend', can() ? 'On one screen, or online' : 'On one screen, or the same puzzles')}${row('free', 'hand', '#8fca57', 'Free board', 'Move anything, set up anything, and see what is best')}</div></section></div>`; waitClicks(host, W, nav);
   };
   draw(); you().then(() => alive && draw());

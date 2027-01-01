@@ -68,3 +68,9 @@ export async function copy(t, done = 'Copied') {
 }
 /** hearts in a row, the lost ones broken */
 export const hearts = (n, all) => `<span class="hps" aria-label="${n} of ${all} hearts">${Array.from({ length: all }, (_, i) => `<i class="${i < n ? 'on' : ''}">${icon(i < n ? 'heart' : 'heart-crack')}</i>`).join('')}</span>`;
+
+/** small pictures that come in one file where a page may only have so many (globalThis.__pk = { folder: address of that file }). gives back the src of an <img>; what is not there yet is put in when it arrives */
+const PK = {}; const fillPk = () => document.querySelectorAll('img[data-pk]').forEach(x => { const [d, id] = x.dataset.pk.split('/'), p = PK[d] && PK[d][id]; if (p) { x.src = p; x.removeAttribute('data-pk'); } });
+export const packed = (d, id) => {
+  const at = globalThis.__pk && globalThis.__pk[d]; if (!at) return `src="img/${d}/${id}.webp"`; if (!PK[d]) { PK[d] = {}; fetch(at).then(r => r.json()).then(p => { PK[d] = p; fillPk(); if (!PK._) { PK._ = 1; new MutationObserver(fillPk).observe(document.body, { childList: true, subtree: true }); } }).catch(() => { delete PK[d]; }); } return PK[d][id] ? `src="${PK[d][id]}"` : `src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-pk="${d}/${id}"`;
+};
