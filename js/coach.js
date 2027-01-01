@@ -238,7 +238,7 @@ export function facts(P, m, { pv = [m.uci], me = P.turn, threat = null, last = n
     else if (v === VAL[t] || ('bn'.includes(typeOf(m.cap)) && 'bn'.includes(t))) {
       const b = P.balance(S);
       if (b >= 3) add('tradeUp', 46, 'Trade when ahead', `${cap1(w.U)} are already ahead, so every even trade helps ${w.U === 'you' ? 'you' : 'them'}.`, { sq: [x], skill: 'trades' });
-      else add('trade', 20, `Trade ${NAME[t]}s`, `An even trade: ${an(NAME[t])} for ${an(NAME[typeOf(m.cap)])}.`, { sq: [x] });
+      else add('trade', 23, `Trade ${NAME[t]}s`, `An even trade: ${an(NAME[t])} for ${an(NAME[typeOf(m.cap)])}.`, { sq: [x] });
     } else if (v < VAL[t] && sw.net >= 1.5) add('sac', dcEarly ? 60 : 80, 'A real sacrifice', `${cap1(w.U)} give up ${an(NAME[t])} for ${an(NAME[typeOf(m.cap)])}, ${newQueen(st, sw) > 0 ? `but then one of ${w.Ur} pawns becomes a queen` : `but get more back: ${w.U} end up winning ${swingText(sw)}`}.`, { sq: [x], skill: 'combos' });
   }
   if (m.promo) add('promo', 90, m.promo === 'q' ? 'New queen' : `Promote to ${an(NAME[m.promo])}`, m.promo === 'q' ? 'The pawn made it all the way and becomes a queen.' : `Not a queen this time: ${an(NAME[m.promo])} does the job better here.`, { sq: [x], skill: 'promotion' });
@@ -255,6 +255,8 @@ export function facts(P, m, { pv = [m.uci], me = P.turn, threat = null, last = n
     if (threat.mate === 1) { if (!tm || !(tq.inCheck() && !tq.moves().length)) add('stopMate', 93, 'Stops checkmate', `${capT(piece(P, sq(threat.uci.slice(0, 2)), w.Tr))} was about to give checkmate. ${stopHow(P, m, Q, threat, w)}`, { sq: [sq(threat.uci.slice(2, 4))], ar: [[threat.uci.slice(0, 2), threat.uci.slice(2, 4), 'red']], skill: 'defence' }); } else if (threat.fact && ['fork', 'skewer', 'pin', 'disc'].includes(threat.fact.k)) {
       const still = tm && Q.seeMove(tm) >= 0 && { fork, skewer, pin: newPin, disc: discovered }[threat.fact.k](Q, tm, tq, T);
       if (!still && !Q.inCheck()) add('stopTactic', 66, `Stops ${{ fork: 'a fork', skewer: 'a skewer', pin: 'a pin', disc: 'a discovered attack' }[threat.fact.k]}`, `${cap1(w.T)} had a trick ready: ${lower(threat.fact.text)}`, { ar: [[threat.uci.slice(0, 2), threat.uci.slice(2, 4), 'red']], skill: 'defence' });
+    } else if (tm && !tm.cap && !Q.inCheck() && t === 'p' && Q.attacks(x).includes(tm.to) && Q.seeMove(tm) < -.9) { // a small pawn move that keeps somebody out
+      const p0 = P.pass(), t0 = p0.find(threat.uci), what = tq.inCheck() ? 'give check there' : threat.fact && threat.fact.k === 'attack' && threat.fact.sq && P.b[threat.fact.sq[0]] ? `attack ${piece(P, threat.fact.sq[0], w.Ur)} from there` : ''; if (what && t0 && p0.seeMove(t0) > -.5) add('keepOut', 45, 'Keeps them out', `${capT(piece(P, tm.from, w.Tr))} wanted to come closer and ${what}. Now ${piece(Q, x, w.Ur)} could take it.`, { sq: [tm.to], ar: [[threat.uci.slice(0, 2), threat.uci.slice(2, 4), 'red']], skill: 'defence' });
     }
   }
   const danger = P.pass().inCheck() ? [] : P.hanging(S), after = Q.hanging(S);
@@ -361,6 +363,10 @@ export function facts(P, m, { pv = [m.uci], me = P.turn, threat = null, last = n
     if (b >= a + 3) add('active', 26, `Better square for the ${NAME[t]}`, `From here ${piece(Q, x, w.Ur)} can go to many more squares than before.`, { sq: [x], skill: 'plans' });
     const k = Q.king(T), near = Q.attacks(x).filter(s => dist(s, k) <= 1).length - P.attacks(m.from).filter(s => dist(s, k) <= 1).length;
     if (near >= 2 && phase === 'middlegame') add('kingatt', 32, 'Aims at the king', `The ${NAME[t]} joins the attack: it now covers squares right next to ${w.Tr} king.`, { sq: [x, k], skill: 'attack' });
+  }
+  if (!F.some(f => f.k === 'centre' || f.w >= 60) && !Q.inCheck()) { // somebody steps aside, and a rook, a bishop or the queen behind can look down the whole line
+    const z = Q.pieces(S).filter(i => i !== x && 'rbq'.includes(typeOf(Q.b[i])) && P.b[i] === Q.b[i]).map(i => [i, Q.attacks(i).length - P.attacks(i).length]).filter(a => a[1] >= 3).sort((a, b) => b[1] - a[1])[0], k = Q.king(T);
+    if (z) { const at = Q.attacks(z[0]).some(i => dist(i, k) <= 1) && !P.attacks(z[0]).some(i => dist(i, k) <= 1); add('line', at ? 36 : 33, 'Opens a line', `That opens the way for ${piece(Q, z[0], w.Ur)}.${at ? ` It looks toward ${w.Tr} king now.` : ''}`, { sq: [z[0]], skill: 'plans' }); }
   }
   if (!F.some(f => f.w >= 24)) {
     const was = new Set(P.attacks(m.from)), nowOn = Q.attacks(x).filter(s => Q.b[s] && s !== m.from);
@@ -533,6 +539,10 @@ export function gameAccuracy(losses) {
   return (mean + harm) / 2;
 }
 
+// ---------- how the game stands, in words ---------------------------------------------------------------------------
+/** l: a line, c: whose line it is, me: the player */
+export const standing = (l, c, me) => { if (!l || l.cp === undefined) return ''; const v = l.cp / 100 * (c === me ? 1 : -1), a = Math.abs(v), who = v > 0 ? 'you are' : 'they are'; return a < .5 ? 'the game is about even' : a < 1.3 ? `${who} a little better` : a < 3 ? `${who} clearly better` : `${who} winning`; };
+
 // ---------- a line of moves, told step by step -----------------------------------------------------------------------
 const HITS = ['mate', 'fork', 'skewer', 'disc', 'trap', 'free', 'pinnedDef', 'removeDef', 'promo'];
 /**
@@ -551,13 +561,19 @@ export function story(P, pv, me = P.turn) {
   return null;
 }
 
+/** what a move is for: if the other side did nothing, what would come next that was not possible before? a fact, or null */
+export function idea(P, m, pv, me = P.turn) {
+  const Q = m && pv && pv[2] && P.play(m); if (!Q || Q.inCheck() || !Q.moves().length) return null; const N = Q.pass(), n = N.inCheck(other(N.turn)) ? null : N.find(pv[2]); if (!n) return null;
+  const good = (p, x) => facts(p, x, { pv: [x.uci], me }).find(f => ['mate', 'pinnedDef', 'free', 'up', 'count', 'attack', 'promo'].includes(f.k)), f = good(N, n), was = f && P.find(pv[2]), b = was && good(P, was); return f && !(b && b.k === f.k) ? f : null;
+}
+
 // ---------- why was that move bad? ----------------------------------------------------------------------------------
 
 /**
  * P: position, m: the move played, reply: engine line for the position after m, bestFacts: facts about the best move, bestSan.
  * Returns {k, head, text, sq, ar, skill, reply: uci}
  */
-export function badWhy(P, m, reply, { me = P.turn, best = null, bestFacts = [], threat = null, last = null, judged = null, bpv = [] } = {}) {
+export function badWhy(P, m, reply, { me = P.turn, best = null, bestFacts = [], threat = null, last = null, judged = null, bpv = [], bl = null, al = null } = {}) {
   const S = P.turn, T = other(S), Q = P.play(m), w = words(S, me), t = typeOf(m.piece), bestSan = best ? P.san(best) : '';
   const mk = (k, head, text, o = {}) => ({ k, head, text, sq: [], ar: [], reply: reply ? reply.uci : null, ...o });
   if (Q.moves().length === 0 && !Q.inCheck()) return mk('stalemate', 'Stalemate!', `${cap1(w.T)} have no legal move left and are not in check, so it is a draw. ${cap1(w.U)} were winning, so always leave ${w.Tm} one move.`, { skill: 'stalemate', sq: [Q.king(T)] });
@@ -615,11 +631,15 @@ export function badWhy(P, m, reply, { me = P.turn, best = null, bestFacts = [], 
   if (phase === 'opening' && t === 'q' && full <= 6) return mk('earlyQueen', 'The queen is out too early', `${cap1(w.T)} can chase ${w.Tm === 'you' ? 'the' : 'your'} queen while bringing out new pieces.`.replace('your queen', w.Ur + ' queen').replace('the queen', w.Ur + ' queen'), { sq: [m.to], skill: 'opening' });
   if (t === 'k' && !m.castle && /[KQkq]/.test(P.castle) && !P.inCheck() && (S === 'w' ? /[KQ]/ : /[kq]/).test(P.castle)) return mk('kingMove', 'No more castling', `The king moved, so ${w.U} can't castle any more, and he is stuck in the middle.`, { sq: [m.to], skill: 'opening' });
   if (t === 'p' && phase !== 'endgame') { const k = P.king(S); if (dist(m.from, k) <= 1 && rel(k, S) === 0 && [0, 1, 2, 5, 6, 7].includes(file(k)) && full > 4) return mk('weakKing', 'Careful with the king\'s pawns', `Pawns can't go back. This one was protecting ${w.Ur} king.`, { sq: [m.to, k], skill: 'kingsafety' }); }
-  const bf = bestFacts.find(f => f.k !== 'earlyQ') || null, solid = bf && bf.k !== 'quiet' && bf.w >= 26, good = best ? [[best.uci.slice(0, 2), best.uci.slice(2, 4), 'green']] : [];
+  const bf = bestFacts.find(f => f.k !== 'earlyQ') || null, solid = bf && !['quiet', 'trade'].includes(bf.k) && bf.w >= 26, aim = best && !(solid && bf.w >= 41) ? idea(P, best, bpv, me) : null, good = best ? [[best.uci.slice(0, 2), best.uci.slice(2, 4), 'green']] : [];
+  if (aim) return mk('betterPlan', 'There was a better move', CODE ? `Better was ${piece(P, best.from, w.Ur)}. The idea behind it: ${aim.text}` : `Better was the green arrow. The idea behind it: ${aim.text}`, { ar: good, sq: aim.sq, skill: aim.skill || 'plans' });
+  if (!solid && t === 'k' && best && typeOf(best.piece) === 'k' && !best.castle) return mk('betterPlan', 'There was a better move', CODE ? `Better was ${piece(P, best.from, w.Ur)} to ${nameOf(best.to)}. ${cap1(w.Ur)} king is safer there.` : `Better was the green arrow: ${w.Ur} king is safer there.`, { ar: good, sq: [best.to], skill: 'kingsafety' });
+  if (!solid && bf && bf.k === 'check') return mk('betterPlan', 'There was a better move', CODE ? `Better was ${piece(P, best.from, w.Ur)}. ${bf.text}` : `Better was the green arrow: ${lower(bf.text)}`, { ar: good, sq: bf.sq, skill: 'plans' });
   if (solid) return mk('betterPlan', 'There was a better move', CODE ? `Better was ${piece(P, best.from, w.Ur)}. ${bf.text}` : `Better was the green arrow: ${lower(bf.text).replace(/\. Now it is protected\.$/, ', and that move protects it.')}`, { ar: good, sq: bf.sq, skill: bf.skill || 'plans' });
-  if (rf && /^save(Guard|Move|Block)$/.test(rf.k)) return mk('worse', 'There was better', `${cap1(w.T)} just ${rf.k === 'saveMove' ? 'move away' : 'protect it'}, and nothing is won. The green arrow was stronger.`, { ar: good, skill: 'plans' });
+  const s0 = standing(bl, S, me), s1 = standing(al, T, me), now = !s0 || !s1 ? '' : s0 === s1 ? ` ${cap1(s1.replace(/ (is|are) /, ' $1 still '))}.` : ` With it ${s0}, and now ${s1}.`; // when there is no nicer reason: what it changed
+  if (rf && /^save(Guard|Move|Block)$/.test(rf.k)) return mk('worse', 'There was better', `${cap1(w.T)} just ${rf.k === 'saveMove' ? 'move away' : 'protect it'}, and nothing is won. The green arrow was stronger.${now}`, { ar: good, skill: 'plans' });
   if (rf && rf.w >= 30 && /^(attack|threatens|pin|mateThreat|free|up|count|wins|passed|promo|kingatt|seventh|tradeUp|disc|fork|skewer|trap|removeDef|pinnedDef|enp)$/.test(rf.k)) return mk('worse', `${cap1(w.T)} get a good answer`, `Now ${w.T} have a good answer: ${lower(rf.text)}`, { ar: arrow, sq: rf.sq, skill: 'plans' });
-  return mk('worse', 'There was better', `${judged && judged.loss >= .1 ? 'The green arrow was clearly stronger here' : 'Not terrible, but the green arrow was a bit stronger'}${bf && bf.head === 'Useful square' ? `: ${lower(bf.text.split('. ')[0]).replace(/\.$/, '')}` : ''}.`, { ar: good, skill: 'plans' });
+  return mk('worse', 'There was better', `${judged && (judged.loss >= .1 || ['mistake', 'miss', 'blunder'].includes(judged.c)) ? 'The green arrow was clearly stronger here' : 'Not terrible, but the green arrow was a bit stronger'}${bf && (bf.head === 'Useful square' || bf.k === 'trade') ? `: ${lower(bf.text.split('. ')[0]).replace(/\.$/, '')}` : ''}.${now}`, { ar: good, skill: 'plans' });
 }
 
 // ---------- the honest part ------------------------------------------------------------------------------------------
