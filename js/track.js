@@ -14,7 +14,7 @@ export const zone = r => r >= LAND - ZONE && r % LAND >= LAND - ZONE;
 export const awake = b => ((b % 8) + 8) % 8 < 4;
 
 export class Track {
-  constructor(seed) { this.st = { s: seedOf('ride' + seed) }; this.rows = []; this.way = new Set(); this.p = [2, 0]; this.top = 0; this.bt = 0; }
+  constructor(seed, base = 0) { this.base = base; this.st = { s: seedOf('ride' + seed) }; this.rows = []; this.way = new Set(); this.p = [2, 0]; this.top = 0; this.bt = 0; }
   key(c, r) { return r * COLS + c; }
   row(r) { while (this.rows.length <= r + 6) this.build(); return this.rows[r]; }
   cell(c, r) { return c < 0 || c >= COLS || r < 0 ? null : this.row(r)[c]; }
@@ -27,10 +27,10 @@ export class Track {
   red(c, r, steady = false) { for (let y = Math.max(0, r - 4); y <= r + 4; y++) { const R = this.rows[y]; if (!R) continue; for (let x = 0; x < COLS; x++) if (R[x].p && !(R[x].b && (steady || !awake(this.bt))) && !(x === c && y === r) && this.eyes(x, y).some(e => e[0] === c && e[1] === r)) return [x, y]; } return null; }
   /** twelve more rows */
   build() {
-    const a = this.rows.length, n = 12, R = () => roll(this.st), lv = Math.min(1, a / 260); for (let i = 0; i < n; i++) this.rows.push(Array.from({ length: COLS }, () => ({ p: '', h: 0, n: 0, t: '' })));
+    const a = this.rows.length, n = 12, R = () => roll(this.st), lv = Math.min(1, (a + this.base) / 260); for (let i = 0; i < n; i++) this.rows.push(Array.from({ length: COLS }, () => ({ p: '', h: 0, n: 0, t: '' })));
     // the safe way first
     const P = []; if (!a) this.way.add(this.key(2, 0)); let g = 200; while (this.p[1] < a + n - 2 && g--) { const m = UP.map(([x, y]) => [this.p[0] + x, this.p[1] + y]).filter(([x, y]) => x >= 0 && x < COLS && y < a + n); if (!m.length) break; const f = m.filter(([x, y]) => { const z = this.rows[y][x]; return !z.h && !z.p && !this.red(x, y, true); }); if (f.length) m.splice(0, 9, ...f); else for (const [x, y] of m) { this.rows[y][x].p = ''; this.rows[y][x].h = 0; for (let z = this.red(x, y, true); z; z = this.red(x, y, true)) this.rows[z[1]][z[0]].p = ''; } this.p = m[Math.floor(R() * m.length)]; this.way.add(this.key(...this.p)); P.push(this.p); }
-    const mix = WHO.filter(w => a >= w[0] - 6).pop()[1], ways = () => { const o = []; for (let y = Math.max(0, a - 5); y < a + n; y++) for (let x = 0; x < COLS; x++) if (this.way.has(this.key(x, y))) o.push([x, y]); return o; }, W = ways();
+    const mix = WHO.filter(w => a + this.base >= w[0] - 6).pop()[1], ways = () => { const o = []; for (let y = Math.max(0, a - 5); y < a + n; y++) for (let x = 0; x < COLS; x++) if (this.way.has(this.key(x, y))) o.push([x, y]); return o; }, W = ways();
     const fits = (x, y) => { const e = this.eyes(x, y); return !e.some(([u, v]) => this.way.has(this.key(u, v)) && !(u === x && v === y)); };
     const want = a < 8 ? 0 : Math.round(4 + lv * 5 + R() * 2); let put = 0, tr = 90; while (put < want && tr--) { const x = Math.floor(R() * COLS), y = a + Math.floor(R() * n), C = this.rows[y][x]; if (y < 8 || C.p || C.h || zone(y)) continue; const on = this.way.has(this.key(x, y)); if (on && R() > .22) continue; C.p = mix[Math.floor(R() * mix.length)]; const bad = !fits(x, y) || W.some(([u, v]) => { const z = this.red(u, v, true); return z; }); if (bad) C.p = ''; else put++; }
     if (a > 10 && a % 36 === 0) { const z = P[Math.floor(R() * P.length)]; if (z) Object.assign(this.rows[z[1]][z[0]], { p: '', n: 0, t: a % 108 === 0 ? 'h' : 'brqsm'[Math.floor(R() * 5)] }); }
