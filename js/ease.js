@@ -34,7 +34,7 @@ export function timeSheet(L, go) { const mx = Math.max(1, ...L.map(x => x.s)), a
 export function only(on = !document.body.classList.contains('obd9')) { if (on && !$('.stage')) return; document.body.classList.toggle('obd9', on); $$('.obx9').forEach(x => x.remove()); if (on) { const b = el(`<button class="obx9" aria-label="Show everything again" title="Show everything again (Esc)">${icon('minimize-2')}</button>`); b.onclick = () => only(false); document.body.append(b); } snd('tab'); dispatchEvent(new Event('resize')); }
 
 // ---------- keys on a laptop
-const KEYS = [['← →', 'One move back or forward'], ['Space', 'Next'], ['H', 'Hint'], ['U', 'Undo'], ['R', 'Redo'], ['F', 'Turn the board around'], ['B', 'Only the board'], ['M', 'Sound on or off'], ['Esc', 'Close, or leave'], ['?', 'This list']];
+const KEYS = [['← →', 'One move back or forward'], ['Space', 'Next'], ['H', 'Hint'], ['U', 'Undo'], ['R', 'Redo'], ['F', 'Turn the board around'], ['B', 'Only the board'], ['M', 'Sound on or off'], ['/', 'Find anything'], ['Esc', 'Close, or leave'], ['?', 'This list']];
 export const keySheet = () => sheet(`<h2 class="h">Keys</h2><dl class="ky9">${KEYS.map(([k, t]) => `<div><dt>${k}</dt><dd>${t}</dd></div>`).join('')}</dl>`);
 const press = (...S) => { for (const s of S) { const b = $$(s).find(x => !x.disabled && x.offsetParent); if (b) { b.click(); return true; } } return false; };
 function key(e) {

@@ -271,6 +271,18 @@ img/honse/4_scream.webp
 img/honse/4_shock.webp
 img/honse/4_sleep.webp
 img/honse/4_think.webp
+img/kni/bB.svg
+img/kni/bK.svg
+img/kni/bN.svg
+img/kni/bP.svg
+img/kni/bQ.svg
+img/kni/bR.svg
+img/kni/wB.svg
+img/kni/wK.svg
+img/kni/wN.svg
+img/kni/wP.svg
+img/kni/wQ.svg
+img/kni/wR.svg
 img/land/bush.webp
 img/land/chest.webp
 img/land/fence.webp
@@ -535,6 +547,7 @@ js/engine.js
 js/fight.js
 js/film.js
 js/filmtext.js
+js/find.js
 js/flavor.js
 js/free.js
 js/fun.js

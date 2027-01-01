@@ -36,6 +36,7 @@ import { thread } from './thread.js';
 import { graves } from './graves.js';
 import { larp } from './larp.js';
 import { td, night } from './td.js';
+import { findOn, been } from './find.js';
 import { landOf } from './lands.js';
 import { landNow } from './road.js';
 import { trail } from './trail.js';
@@ -90,11 +91,11 @@ const V = { awards: awardPage, rival: mirror, partner, home, path, album, play: 
 const lockd = (v, o) => FULL.includes(v) || (v === 'clock' && o && o.m) || (v === 'park' && o && o.who) || (v === 'simul' && o && o.on) || (v === 'masters' && o && o.i);
 let cur = null, name = '', from = ''; const way = trail(view, TAB, (v, o) => nav(v, o, true));
 export function nav(v, o = {}, quiet = false) {
-  if (!V[v]) v = 'home'; untoast(300); way.leave(); if (cur && cur.destroy) cur.destroy(); $$('.scrim,.fin').forEach(s => s.remove()); name = v; forget(view); drain(view); view.innerHTML = ''; sweep(); view.scrollTop = 0; document.body.classList.remove('scd'); view.className = lockd(v, o) ? 'lock' : ''; voice.hush(); const t0 = TAB[v] || v, t = v === 'me' || v === 'awards' ? v : UP[t0] || t0; from = o.road ? 'path' : o.mode === 'lvl' ? 'levels' : o.mode === 'mine' ? 'mistakes' : o.mode === 'after' ? 'games' : ''; setBoard(boardFor(v, o)); document.body.dataset.par = (v === 'learn' && o.at) || (v === 'openings' && o.rep) ? v : PAR[v] || ''; document.body.dataset.view = v; music(landOf(o.road ? o.road.c : landNow()).id, lockd(v, o) ? 'quiet' : v === 'home' || v === 'path' ? 'full' : 'menu'); $('nav .hcn img').src = pic('honse', 'cool'); chip(v); dock($('nav'), nav, FULL.includes(v) || v === 'clock' || v === 'online' || (v === 'home' && still()[0] && Date.now() - still()[0].t < 18 * 36e5)); $$('nav [data-go]').forEach(b => { const on = b.dataset.go === t; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); b.classList.toggle('up1', !on && PAR[t] === b.dataset.go); });
+  if (!V[v]) v = 'home'; been(v, o); untoast(300); way.leave(); if (cur && cur.destroy) cur.destroy(); $$('.scrim,.fin').forEach(s => s.remove()); name = v; forget(view); drain(view); view.innerHTML = ''; sweep(); view.scrollTop = 0; document.body.classList.remove('scd'); view.className = lockd(v, o) ? 'lock' : ''; voice.hush(); const t0 = TAB[v] || v, t = v === 'me' || v === 'awards' ? v : UP[t0] || t0; from = o.road ? 'path' : o.mode === 'lvl' ? 'levels' : o.mode === 'mine' ? 'mistakes' : o.mode === 'after' ? 'games' : ''; setBoard(boardFor(v, o)); document.body.dataset.par = (v === 'learn' && o.at) || (v === 'openings' && o.rep) ? v : PAR[v] || ''; document.body.dataset.view = v; music(landOf(o.road ? o.road.c : landNow()).id, lockd(v, o) ? 'quiet' : v === 'home' || v === 'path' ? 'full' : 'menu'); $('nav .hcn img').src = pic('honse', 'cool'); chip(v); dock($('nav'), nav, FULL.includes(v) || v === 'clock' || v === 'online' || (v === 'home' && still()[0] && Date.now() - still()[0].t < 18 * 36e5)); $$('nav [data-go]').forEach(b => { const on = b.dataset.go === t; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); b.classList.toggle('up1', !on && PAR[t] === b.dataset.go); });
   try { cur = V[v](view, o, nav) || null; } catch (e) { console.error(e); view.innerHTML = `<div class="page"><h1>Something broke</h1><p class="sub">${esc(e.message)}</p><button class="b p" onclick="location.reload()">Reload</button></div>`; }
   way.enter(v, o, quiet);
 }
-Stage.extra = () => quick(nav); awardsOn(); newYear(); easeOn(nav, openToday); airOn();
+Stage.extra = () => quick(nav); awardsOn(); newYear(); easeOn(nav, openToday); airOn(); findOn(nav);
 view.addEventListener('leave', () => { const v = name === 'year' && way.prev === 'games' ? 'games' : TAB[name] === 'fun' && way.prev === 'home' ? 'home' : from || BACK[name] || TAB[name] || 'home'; /* the games also have a door on Home */ nav(v, way.before(v)); });
 export function apply() {
   migrate(); dress(); const s = state.set; document.body.classList.toggle('flk', !!s.flk); setPieces(s.pieces, s.psty, s.pcol); setSound(s.sound, s.blips, s.vsnd ?? 1, !s.pack || s.pack === 'auto' ? packOf() : s.pack); setFx(s.fx);

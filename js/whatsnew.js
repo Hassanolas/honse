@@ -3,6 +3,13 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01zj', t: 'Everything can be found', items: [
+    ['search', 'Find anything', 'The magnifying glass on top of every page. Games, lessons, tools, settings', ['home']],
+    ['wand-sparkles', 'Fights with a twist', 'All of them in one list, under Games', ['fun']],
+    ['ellipsis', 'Tools', 'In every match at the top right: everything you can do there', ['play']],
+    ['compass', 'Maybe you missed these', 'Three things on Home that you have not opened yet', ['home']],
+    ['chess-knight', 'Little knights', 'A new set, drawn in ink with a white edge', ['settings', { tab: 'look' }]],
+  ] },
   { id: '2027-01-01zi', t: 'Two short courses', items: [
     ['link', 'Continuity', 'Every move leaves something behind. Four lessons and a one minute game', ['learn']],
     ['timer', 'Your time', 'Long or short, always the same order, and almost no time left', ['learn']],

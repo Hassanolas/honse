@@ -4,7 +4,7 @@ const ALL = Object.keys(STYLES);
 /** id: name, styles it has, fx: what happens when it moves or takes (setfx.js) */
 export const SETS = {
   p3: { name: 'Horses', st: ALL, fx: 'neon' }, pir: { name: 'Pirate crew', st: ALL, fx: 'sea' }, bug: { name: 'Kingdom of bugs', st: ALL, fx: 'bug' }, toy: { name: 'Creepy toys', st: ALL, fx: 'toy' }, gry: { name: 'MARETU', st: ALL, fx: 'gry' }, gho: { name: 'Ghosts', st: ALL, fx: 'gho' }, swe: { name: 'Sweet shop', st: ALL, fx: 'swe' },
-  pap: { name: 'Cut-outs', st: ['2d'], ext: 'svg', fx: 'pap' }, classic: { name: 'Classic', st: ['2d'], ext: 'svg' }, toon: { name: 'Cartoon', st: ['2d'], ext: 'svg' }, pix: { name: '饕餮', st: ['pix'], ext: 'svg', secret: true },
+  kni: { name: 'Little knights', st: ['2d'], ext: 'svg', fx: 'toy' }, pap: { name: 'Cut-outs', st: ['2d'], ext: 'svg', fx: 'pap' }, classic: { name: 'Classic', st: ['2d'], ext: 'svg' }, toon: { name: 'Cartoon', st: ['2d'], ext: 'svg' }, pix: { name: '饕餮', st: ['pix'], ext: 'svg', secret: true },
 };
 export const styleOf = (set, st) => { const s = SETS[set] || SETS.p3; return s.st.includes(st) ? st : s.st[0]; };
 const ID = s => (s === 'p3' ? 'hon' : s), sheet = (set, st) => `img/set/${ID(set)}-${st}.${st === 'pix' ? 'png' : 'webp'}`, ORDER = 'PNBRQK';

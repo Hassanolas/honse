@@ -1,0 +1,56 @@
+// Everything there is, in one place: a search for the whole app, and a few things that were never opened yet.
+import { $, $$, el, esc, icon, sheet, toast, wait } from './ui.js';
+import { state, save, day } from './store.js';
+import { MODES, MINUTE } from './guide.js';
+import { LESSONS, EPS, newCourse, lessonById, isOpen } from './learn.js';
+import { LAST, canLast, crowned, lastFight } from './boss.js';
+import { BOTS, botById } from './bots.js';
+import { rvOn } from './rival.js';
+import { FRIENDS } from './build.js';
+import { play as snd } from './sound.js';
+
+/** a name for a place, so one knows later whether somebody was there */
+const key = (v, o = {}) => [v, o.d || o.m || (v === 'game' ? o.rule || o.last || o.fun : '') || (v === 'puzzle' ? o.mode : '') || (v === 'lesson' ? o.id : '') || (v === 'settings' ? o.tab : '') || ''].join(':');
+export function been(v, o) { const T = (state.tr9 = state.tr9 || {}), k = key(v, o); if (!T[k]) { T[k] = 1; save(); } }
+/** the fights in which an opponent has a trick of their own */
+export const twists = () => BOTS.filter(b => LAST[b.id]).map(b => ({ b, L: LAST[b.id], open: canLast(b.id), won: crowned(b.id) }));
+
+/** [group, symbol, name, one line, where it is, words that also find it]. where: [page, options], or a text that says how to get there */
+function all() {
+  const G = [], add = (g, ic, t, s, to, w = '') => G.push({ g, ic, t, s, to, w });
+  for (const [k, M] of Object.entries(MODES)) { let to; try { to = M.go({}); } catch (e) { continue; } add(['td', 'ride', 'base', 'solo'].includes(k) ? 'Big games' : 'Games', M.ic, M.t, M.s, k === 'solo' ? ['solo', {}] : to, M.gd); }
+  add('Games', 'eye', 'The Park', 'He talks, he is fast, and he cheats. Catch him', ['park', {}], 'hey cheat blitz'); add('Games', 'landmark', 'Like them', 'Twelve famous matches. Find their moves', ['masters', {}], 'famous history'); add('Games', 'dices', 'The wheel', 'A dare for your next match', ['wheel', {}]); add('Games', 'pencil', 'Make somebody', 'Your own opponent: face, name, level, last words', ['maker', {}], 'custom bot'); add('Games', 'hand', 'Free board', 'Move anything, set up anything', ['free', {}], 'analysis editor'); add('Games', 'users', 'Two players', 'On one screen, as a team or against each other', ['pass', {}], 'co-op friend'); add('Games', 'timer', 'Puzzle duel', 'The same ten puzzles for both', ['duel', {}], 'friend');
+  add('Opponents', 'castle', 'The tower', 'Everybody you can play against', ['play', {}], 'match bot'); add('Opponents', 'sparkles', 'Miku, any level', 'From 200 to 3600, or a style that fits you', ['partner', {}], 'elo counter style'); if (rvOn()) add('Opponents', 'copy', 'The one in the mirror', 'He knows how you play', ['rival', {}], 'esnoh'); add('Opponents', 'wand-sparkles', 'Fights with a twist', 'Everybody has one trick of their own', 'twist', 'queens knights last fight special');
+  for (const { b, L, open } of twists()) if (open) add('Fights with a twist', L.ic, `${b.name}: ${L.t}`, L.how, 'fight:' + b.id);
+  for (const [k, M] of Object.entries(MINUTE)) add('One minute', M[2], M[0], M[1], ['drill', { d: k }]);
+  add('Learn', 'graduation-cap', 'All lessons', 'One after the other', ['learn', {}]); for (const l of (newCourse() ? [...EPS, ...LESSONS.filter(l => ['cont', 'time'].includes(l.ch.id))] : LESSONS)) if (isOpen(l.id)) add('Lessons', 'graduation-cap', l.t, l.s, ['lesson', { id: l.id }], l.ch.name);
+  add('Learn', 'book-open', 'Openings', 'Your own set, and gambits', ['openings', {}], 'vienna gambit'); add('Learn', 'timer', 'Beat the clock', 'Four exercises against losing on time', ['clock', {}], 'time'); add('Learn', 'hand', 'Your own clock', 'Your mistakes and how long they took', ['clock', { m: 'own' }], 'time slow'); add('Learn', 'venetian-mask', 'Pass as a player', 'What to say, and how long nobody notices', ['larp', {}], 'words expressions');
+  add('Puzzles', 'puzzle', 'As they come', 'Always as hard as you can take', ['puzzle', { mode: 'rated' }]); add('Puzzles', 'rotate-ccw', 'My mistakes', 'Your own moments, until they stick', ['mistakes', {}], 'blunder'); add('Puzzles', 'armchair', 'Their chair', 'Your mistakes, from the other side of the board', ['puzzle', { mode: 'chair' }]); add('Puzzles', 'calendar', 'Puzzle of the day', '', ['puzzle', { mode: 'daily' }]); add('Puzzles', 'footprints', 'Puzzle levels', '120, in twelve worlds', ['levels', {}]);
+  add('Your matches', 'film', 'My games', 'Look back at any match', ['games', {}], 'review highlights'); add('Your matches', 'skull', 'The graveyard', 'Where your pieces lie', ['graves', {}]); add('Your matches', 'image', 'Album', 'Your brilliant moves and checkmates', ['album', {}]); if (!FRIENDS) add('Your matches', 'chart-no-axes-column-increasing', 'About you', 'Level, strengths, goal', ['me', {}], 'stats'); else add('Your matches', 'chart-no-axes-column-increasing', 'About you', 'Level and goal', ['me', {}], 'stats'); add('Your matches', 'sparkles', 'Your year', 'Everything, told like a story', ['year', {}], 'wrapped'); add('Your matches', 'trophy', 'Achievements', '', ['awards', {}]);
+  const tool = 'In a match or puzzle: press Tools at the top right.'; add('On every board', 'maximize-2', 'Only the board', 'Everything else goes away', tool, 'focus'); add('On every board', 'pencil', 'Draw on the board', 'Arrows and marks with your finger', tool, 'arrow'); add('On every board', 'eye', 'Look', 'Danger, who rules which square, who is alone', 'In a match: the button Look, under the board.', 'threat'); add('On every board', 'split', 'What if', 'Try your own ideas, and see what happens', 'In a match: the button What if, under the board.'); add('On every board', 'message-circle', 'Faces', 'Send your opponent a face. They answer', 'In a match: tap the picture of your opponent.', 'emote'); add('On every board', 'copy', 'Copy a position or a match', 'For chess.com or anywhere else', tool, 'pgn fen'); add('On every board', 'film', 'A clip of your best move', 'As a video', 'After a match: in the list under the result.', 'video share');
+  for (const [k, i, t, s] of [['look', 'palette', 'Design', 'Colours, pieces, complete looks'], ['board', 'layout-grid', 'Board', 'How pieces move, dots, clock'], ['miku', 'message-circle', 'Coach', 'Who it is, how much they say, warnings'], ['sound', 'volume-2', 'Sound', 'Voice, music, the sound of the room'], ['me', 'user', 'You', 'Login, sync, level']]) add('Settings', i, t, s, ['settings', { tab: k }], 'options settings');
+  return G;
+}
+/** a fight with a trick, or the list of all of them */
+export function fights(nav) {
+  const L = twists(), d = sheet(`<h2 class="h">Fights with a twist</h2><p class="sub">Win once against somebody, and their trick opens.</p><div class="tw8">${[...L].sort((a, b) => b.open - a.open).map(({ b, L: x, open, won }) => `<button data-b="${b.id}" class="${open ? '' : 'lk'}"><img src="img/bots/${b.id}_${won ? 'sad' : 'neutral'}.webp" alt="" loading="lazy"><span><b>${open ? esc(x.t) : '???'}</b><small>${open ? esc(x.how) : `Beat ${esc(b.secret ? 'somebody' : b.name)} once`}</small></span>${won ? icon('crown') : open ? icon('chevron-right') : icon('lock')}</button>`).join('')}</div>`, { cls: 'wide' });
+  d.root.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; if (!canLast(b.dataset.b)) { snd('bad'); return toast(`First win once against ${botById(b.dataset.b).name}.`); } d.close(); nav('game', lastFight(b.dataset.b)); });
+}
+function go(x, nav) { if (Array.isArray(x.to)) return nav(...x.to); if (x.to === 'twist') return fights(nav); if (x.to.startsWith('fight:')) return nav('game', lastFight(x.to.slice(6))); sheet(`<h2 class="h">${esc(x.t)}</h2><p class="sub">${esc(x.s)}</p><p>${esc(x.to)}</p>`); }
+const row = (x, i) => `<button data-i="${i}"><i>${icon(x.ic)}</i><span><b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}</span></button>`;
+/** the search. empty: everything, sorted */
+export function finder(nav) {
+  const A = all(), GR = [...new Set(A.map(x => x.g))], d = sheet(`<input type="search" class="fnd9 fnq8" placeholder="What are you looking for?" aria-label="Find anything"><div class="fnc8">${GR.map(g => `<button data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div><div class="fnl8"></div>`, { cls: 'wide fnw8' }), I = $('.fnq8', d.root), L = $('.fnl8', d.root);
+  const draw = () => { const q = I.value.trim().toLowerCase().split(/\s+/).filter(Boolean), hit = A.map((x, i) => [x, i, `${x.t} ${x.s} ${x.g} ${x.w}`.toLowerCase()]).filter(([, , t]) => q.every(w => t.includes(w))); if (q.length) hit.sort((a, b) => q.every(w => b[0].t.toLowerCase().includes(w)) - q.every(w => a[0].t.toLowerCase().includes(w))); L.innerHTML = q.length ? hit.slice(0, 40).map(([x, i]) => row(x, i)).join('') || '<p class="sub">Nothing. Try another word.</p>' : GR.map(g => `<h3 data-h="${esc(g)}">${esc(g)}</h3>${A.map((x, i) => (x.g === g ? row(x, i) : '')).join('')}`).join(''); $('.fnc8', d.root).hidden = !!q.length; };
+  I.addEventListener('input', draw); draw(); if (matchMedia('(hover: hover)').matches) setTimeout(() => I.focus(), 60); I.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('[data-i]', L); if (b && I.value.trim()) b.click(); } });
+  d.root.addEventListener('click', e => { const g = e.target.closest('[data-g]'), b = e.target.closest('[data-i]'); if (g) { const h = $$('[data-h]', L).find(x => x.dataset.h === g.dataset.g); if (h) h.scrollIntoView({ block: 'start', behavior: 'smooth' }); snd('tab'); } else if (b) { const x = A[+b.dataset.i]; d.close(); go(x, nav); } });
+}
+/** three things that were never opened, other ones every day */
+export function missed(n = 3) { const T = state.tr9 || {}, L = all().filter(x => Array.isArray(x.to) && ['Games', 'One minute', 'Learn', 'Puzzles', 'Opponents', 'Your matches'].includes(x.g) && !T[key(...x.to)] && !['awards', 'settings', 'learn', 'play', 'games', 'me'].includes(x.to[0])); let s = 7; for (const c of day()) s = (s * 31 + c.charCodeAt(0)) % 99991; const o = []; while (L.length && o.length < n) { s = (s * 48271) % 2147483647; o.push(L.splice(s % L.length, 1)[0]); } return o; }
+export const shelf = () => { const L = missed(); return L.length ? `<section class="sec mss8"><h2 class="hrow">Maybe you missed these<button class="lnk" data-do="fnd8">Everything${icon('chevron-right')}</button></h2><div class="shv" style="--n:3">${L.map(x => `<button class="ms8" data-do="ms8" data-x="${esc(x.t)}"><i>${icon(x.ic)}</i><b>${esc(x.t)}</b><small>${esc(x.s)}</small></button>`).join('')}</div></section>` : ''; };
+/** one button for it on every page, and the key / on a laptop */
+export function findOn(nav) {
+  document.addEventListener('click', e => { const b = e.target.closest('[data-do=fnd8],[data-do=ms8],[data-do=twx8]'); if (!b) return; if (b.dataset.do === 'fnd8') finder(nav); else if (b.dataset.do === 'twx8') fights(nav); else { const x = all().find(q => q.t === b.dataset.x); if (x) go(x, nav); } });
+  addEventListener('keydown', e => { if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || $('.scrim,.scene,.intro,.evo') || (e.target.closest && e.target.closest('input,textarea'))) return; e.preventDefault(); finder(nav); });
+}
+void el; void wait; void lessonById;
