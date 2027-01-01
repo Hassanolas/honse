@@ -1,4 +1,4 @@
-// One minute games: Safe or not, Free stuff, Under attack, Knight run.
+// One minute games: Safe or not, Unprotected pieces, Under attack, Knight run.
 import { $, $$, el, esc, icon, wait, pick, clicks } from './ui.js';
 import { Pos, VAL, typeOf, colorOf, other, dist, rank } from './chess.js';
 import { Stage } from './stage.js';
@@ -10,7 +10,7 @@ import { piece } from './coach.js';
 import { quip } from './miku.js';
 import { roadDone } from './road.js';
 
-const T = { safe: ['Safe or not?', 'shield', 'The arrow shows a move. Can they win that piece? Count who attacks the square, and who protects it.'], free: ['Free stuff', 'gem', 'One of their pieces can be taken for nothing. Tap it!'], threat: ['Under attack', 'triangle-alert', 'One of your pieces is in danger. Tap it!'], left: ['What did it leave?', 'link', 'Your side just played the move with the yellow squares. One of your other pieces can be taken now, and only because of that move. Tap it!'], mem: ['Where was it?', 'brain', 'You see the board for a few seconds. Then it is empty. Tap the square where somebody stood.'], knight: ['Knight run', 'map', 'Bring the knight to the star. Red squares are watched: land there and he is gone!'] };
+const T = { safe: ['Safe or not?', 'shield', 'The arrow shows a move. Can they win that piece? Count who attacks the square, and who protects it.'], free: ['Unprotected pieces', 'gem', 'One of their pieces can be taken for nothing. Tap it!'], threat: ['Under attack', 'triangle-alert', 'One of your pieces is in danger. Tap it!'], left: ['What did it leave?', 'link', 'Your side just played the move with the yellow squares. One of your other pieces can be taken now, and only because of that move. Tap it!'], mem: ['Where was it?', 'brain', 'You see the board for a few seconds. Then it is empty. Tap the square where a piece stood.'], knight: ['Knight run', 'map', 'Bring the knight to the star. Red squares are watched: land there and he is gone!'] };
 export function drill(host, o, nav) { return new Drill(host, T[o.d] ? o : { ...o, d: 'safe' }, nav); }
 
 class Drill {

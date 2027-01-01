@@ -6,12 +6,12 @@ const rnd = n => Math.floor(Math.random() * n), P = 'pppppppp/8/8/8/8/PPPPPPPP',
 function shuffled() { const a = Array(8).fill(''); a[rnd(4) * 2] = 'b'; a[rnd(4) * 2 + 1] = 'b'; const f = () => a.map((x, i) => (x ? -1 : i)).filter(i => i >= 0); for (const k of ['q', 'n', 'n']) { const l = f(); a[l[rnd(l.length)]] = k; } f().forEach((i, n) => { a[i] = 'rkr'[n]; }); return both(a.join('')); }
 /** id: [title, what it is, symbol, colour, how it starts (me) => fen, special end] */
 export const KINDS = {
-  shuffle: ['Shuffled', 'The back row is mixed up, the same way for both. Nobody can know an opening here.', 'shuffle', '#5fb7e8', shuffled],
+  shuffle: ['Shuffled', 'The back row is mixed up, the same way for both. Learned openings don\'t help here.', 'shuffle', '#5fb7e8', shuffled],
   horses: ['Horse army', 'Six horses each, and hardly any pawns. Forks everywhere.', 'chess-knight', '#39C5BB', () => few('nnn1knnn')],
   pawns: ['Pawn war', 'Only pawns and kings. Who gets a queen first?', 'chess-pawn', '#8fca57', () => 'k7/pppppppp/8/8/8/8/PPPPPPPP/K7 w - - 0 1'.replace('k7', '4k3').replace('/K7', '/4K3')],
   queens: ['Too many queens', 'Five queens each. It will be over soon.', 'chess-queen', '#ff8ac0', () => few('1qqqkqq1')],
   bishops: ['Diagonal day', 'Bishops and rooks only. Look along every line.', 'chess-bishop', '#b79cf2', () => 'rbbbkbbr/p2pp2p/8/8/8/8/P2PP2P/RBBBKBBR w - - 0 1'],
-  checks: ['Three checks', 'Whoever gives the third check wins. A checkmate wins too.', 'zap', '#ff9d6b', () => 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', '3c'],
+  checks: ['Three checks', 'The third check wins. A checkmate wins too.', 'zap', '#ff9d6b', () => 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', '3c'],
   hill: ['King of the hill', 'Walk your king to one of the four squares in the middle, and you win.', 'mountain', '#ffc94d', () => 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', 'hill'],
 };
 /** what somebody much stronger can leave at home */

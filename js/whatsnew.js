@@ -3,6 +3,10 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01zo', t: 'Clearer texts, second part', items: [
+    ['message-circle', 'Coaches and opponents', 'Puzzle hints and opponent descriptions now tell you something useful', ['play']],
+    ['door-open', 'People in the Basement', 'Their answers say what you got and what comes next', ['basement']],
+  ] },
   { id: '2027-01-01zn', t: 'Let Him Sleep and the Basement, made new', items: [
     ['moon', 'Let Him Sleep', 'Six more nights, three helpers, two new dreams and upgrades you buy with stars', ['night']],
     ['door-open', 'The Basement: items', 'You see at once what every item does, with a small board for many of them', ['basement']],

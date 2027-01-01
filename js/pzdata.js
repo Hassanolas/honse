@@ -58,26 +58,26 @@ export const openZ = x => { if (x.x) return x.x; if (x.m) return { ...x.m, mine:
 // ---------- 120 levels in twelve worlds, from before. always the same puzzles, for everybody
 export const WORLDS = [
   { t: 'One move and it is over', s: 'Checkmate in one move', ic: 'crown', col: '#ffc94d', th: ['mateIn1'], lo: 380, hi: 720 },
-  { t: 'Free stuff', s: 'Pieces nobody protects', ic: 'gem', col: '#8fca57', th: ['hangingPiece'], lo: 380, hi: 900 },
+  { t: 'Free pieces', s: 'Pieces without protection', ic: 'gem', col: '#8fca57', th: ['hangingPiece'], lo: 380, hi: 900 },
   { t: 'Two at once', s: 'Forks', ic: 'split', col: '#5fb7e8', th: ['fork'], lo: 500, hi: 1050 },
-  { t: 'The back row', s: 'Checkmate where nobody looks', ic: 'castle', col: '#ff9d6b', th: ['backRankMate'], lo: 380, hi: 1050 },
+  { t: 'The back row', s: 'Hidden checkmates', ic: 'castle', col: '#ff9d6b', th: ['backRankMate'], lo: 380, hi: 1050 },
   { t: 'Stuck', s: 'Pins and skewers', ic: 'target', col: '#c08cff', th: ['pin', 'skewer'], lo: 600, hi: 1300 },
   { t: 'The little one becomes big', s: 'Pawns that run', ic: 'sprout', col: '#7fd3a0', th: ['promotion', 'pawnEndgame', 'advancedPawn'], lo: 500, hi: 1300 },
   { t: 'Two steps ahead', s: 'Checkmate in two moves', ic: 'footprints', col: '#ff8ac0', th: ['mateIn2'], lo: 500, hi: 1300 },
   { t: 'Out of the way', s: 'Hidden attacks', ic: 'eye', col: '#4fd0c6', th: ['discoveredAttack', 'doubleCheck'], lo: 600, hi: 1400 },
   { t: 'No bodyguard', s: 'Take the guard, lure it away, close the trap', ic: 'shield', col: '#e8b04a', th: ['capturingDefender', 'deflection', 'trappedPiece'], lo: 600, hi: 1500 },
   { t: 'Calm down', s: 'Defend and stay cool', ic: 'shield-check', col: '#8fb0d8', th: ['defensiveMove', 'quietMove'], lo: 600, hi: 1600 },
-  { t: 'Hunt the king', s: 'Everybody attacks', ic: 'swords', col: '#ff6b5c', th: ['kingsideAttack', 'attackingF2F7', 'exposedKing', 'smotheredMate'], lo: 800, hi: 1600 },
+  { t: 'Hunt the king', s: 'Attack with all pieces', ic: 'swords', col: '#ff6b5c', th: ['kingsideAttack', 'attackingF2F7', 'exposedKing', 'smotheredMate'], lo: 800, hi: 1600 },
   { t: 'Give it away', s: 'Sacrifices', ic: 'flame', col: '#ff5aa5', th: ['sacrifice'], lo: 800, hi: 1600 },
 ];
 /** the levels of today: six bigger worlds, and as hard as the player was on the day they began. so nobody has to walk through what is too easy */
 export const SIX = [
-  { t: 'Free stuff', s: 'Nobody protects it, or not any more', ic: 'gem', col: '#8fca57', th: ['hangingPiece', 'capturingDefender', 'trappedPiece'] },
+  { t: 'Free pieces', s: 'A piece without protection', ic: 'gem', col: '#8fca57', th: ['hangingPiece', 'capturingDefender', 'trappedPiece'] },
   { t: 'Two at once', s: 'Forks, pins and skewers', ic: 'split', col: '#5fb7e8', th: ['fork', 'pin', 'skewer'] },
   { t: 'Two moves, and it is over', s: 'Checkmate, and the back row', ic: 'crown', col: '#ffc94d', th: ['mateIn2', 'backRankMate'] },
   { t: 'Look again', s: 'Hidden attacks and calm answers', ic: 'eye', col: '#4fd0c6', th: ['discoveredAttack', 'doubleCheck', 'defensiveMove', 'quietMove', 'deflection'] },
   { t: 'The little one becomes big', s: 'Pawns that run, and rooks that help', ic: 'sprout', col: '#7fd3a0', th: ['promotion', 'pawnEndgame', 'advancedPawn', 'rookEndgame'] },
-  { t: 'Hunt the king', s: 'Everybody attacks, somebody gives himself away', ic: 'swords', col: '#ff6b5c', th: ['kingsideAttack', 'sacrifice', 'attackingF2F7', 'exposedKing', 'smotheredMate'] },
+  { t: 'Hunt the king', s: 'Attack with all pieces and a sacrifice', ic: 'swords', col: '#ff6b5c', th: ['kingsideAttack', 'sacrifice', 'attackingF2F7', 'exposedKing', 'smotheredMate'] },
 ];
 /** the 120 smaller levels from before are still there (Settings, and at the end of the page with all levels) */
 export const oldLv = () => state.set.lvo === 1;

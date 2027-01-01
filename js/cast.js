@@ -16,8 +16,8 @@ const boss = () => typeof document !== 'undefined' && !!document.body.dataset.bo
 export const moodOf = (who, m) => { const k = (AS[who] && AS[who][m]) || m; return who === 'miku' && boss() && !/^b_/.test(k) ? BOSS[k] || 'b_neutral' : k; };
 /** who can be the coach */
 export const COACHES = {
-  '': { name: 'Miku', about: 'Cheerful, silly, always there' }, lumi: { name: 'Lumi', about: 'A little jellyfish who sings' }, rook: { name: 'The Rook', about: 'Streams everything. Loves one piece the most' },
-  nobody: { name: 'Nobody', about: 'An empty cloak. Nobody believes in you' }, sarge: { name: 'The Sergeant', about: 'A pawn who has seen everything. He shouts' }, wisp: { name: 'Wisp', about: 'A very shy ghost. Sorry in advance' }, plush: { name: 'Plushie', about: 'Miku, but soft. Afraid of the washing machine' },
+  '': { name: 'Miku', about: 'Cheerful, and explains everything' }, lumi: { name: 'Lumi', about: 'A jellyfish. Gentle and musical' }, rook: { name: 'The Rook', about: 'A streamer. Loud, and loves rooks' },
+  nobody: { name: 'Nobody', about: 'An empty cloak. Dry and never impressed' }, sarge: { name: 'The Sergeant', about: 'An old pawn. Strict and loud' }, wisp: { name: 'Wisp', about: 'A shy ghost. Very polite' }, plush: { name: 'Plushie', about: 'Miku as a plushie. Soft and calm' },
 };
 export const co = () => (COACHES[state.set.co] ? state.set.co : '');
 /** how the coach says hello */

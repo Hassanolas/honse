@@ -10,7 +10,7 @@ const beaten = () => BOTS.filter(b => (state.tower[b.id] || {}).w).length, solve
 const G = {
   lvl: ['trending-up', '#ffc94d', b => `Reach level ${b}`, () => state.elo, a => round(a + 180, 50), 'level'],
   puz: ['puzzle', '#8fca57', b => `Solve ${b} puzzles`, solved, a => round(a + 480, 100), 'puzzles'],
-  top: ['castle', '#ff9d6b', b => (b >= BOTS.length ? 'Beat everybody in the tower' : `Beat ${b} opponents`), beaten, a => (a < 8 ? 10 : BOTS.length), 'beaten'],
+  top: ['castle', '#ff9d6b', b => (b >= BOTS.length ? 'Beat every opponent in the tower' : `Beat ${b} opponents`), beaten, a => (a < 8 ? 10 : BOTS.length), 'beaten'],
   path: ['map', '#5fb7e8', b => (b >= ROAD ? 'Walk the whole Path' : `Walk ${b} steps on the Path`), steps, a => Math.min(ROAD, round(a + 40, 10)), 'steps'],
 };
 /** what can be picked right now */
