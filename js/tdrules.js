@@ -127,11 +127,11 @@ const reach = (G, f) => { const [x, y] = placeOf(G, f); return rays(G, DREAMS[f.
 
 /** one tenth of a second. gives back what happened, for the picture and the sound */
 export function tick(G) {
-  const E = []; if (!G.run || G.over) return E; G.t++; if (G.lull > 0) G.lull--;
+  const E = []; if (!G.run || G.over) return E; G.t++; if (G.lull > 0) G.lull--; if (G.froz > 0) G.froz--;
   while (G.q.length && G.q[0].at <= G.t) { const q = G.q.shift(), f = spawn(G, q.t, q.road); E.push({ k: 'in', f }); }
   // ---------- they walk
   for (const f of [...G.foes]) {
-    const D = DREAMS[f.t], R = G.L.roads[f.road]; if (f.still > 0) { f.still--; continue; } if (G.lull > 0 && G.t % 2) continue; if (G.t % 5 < 2 && lit(G, ...placeOf(G, f))) continue; f.tm++;
+    const D = DREAMS[f.t], R = G.L.roads[f.road]; if (G.froz > 0) continue; if (f.still > 0) { f.still--; continue; } if (G.lull > 0 && G.t % 2) continue; if (G.t % 5 < 2 && lit(G, ...placeOf(G, f))) continue; f.tm++;
     if (D.ring && f.tm % D.ring === 0) { const [x, y] = placeOf(G, f), deaf = G.men.filter(m => !m.out && Math.max(Math.abs(m.x - x), Math.abs(m.y - y)) <= 2); deaf.forEach(m => { m.deaf = 26; }); E.push({ k: 'ring', f, deaf: deaf.map(m => m.id) }); }
     if (D.call && f.tm % D.call === 0) { const a = Math.max(0, f.i - 1); for (let j = 0; j < 2; j++) { const g = spawn(G, 'p', f.road, Math.max(0, a - j), .8); E.push({ k: 'call', f, g }); } }
     if (D.king) { const ph = f.hp > f.max * .66 ? 0 : f.hp > f.max * .33 ? 1 : 2; if (ph !== f.ph) { f.ph = ph; f.still = 18; const L = ph === 1 ? ['n', 'n', 'b'] : ['q', 'r', 'r', 'r']; L.forEach((t, j) => { const g = spawn(G, t, f.road, Math.max(0, f.i - 1 - j)); E.push({ k: 'call', f, g }); }); E.push({ k: 'phase', f, ph }); continue; } }
@@ -157,13 +157,19 @@ export function hurt(G, m, f) { const D = DREAMS[f.t]; let d = MEN[m.t].d; if (G
 /** a dream is over */
 function fall(G, f, m, E) { G.foes = G.foes.filter(o => o !== f); m.k++; G.kills++; const D = DREAMS[f.t]; G.cr += D.v + (G.up.crumbs ? 1 : 0); const cn = tr(G, 'crumb') ? 7 : 8; if (D.again && !f.was) { const g = spawn(G, f.t, f.road, Math.max(0, f.i - 4), .6); g.was = 1; g.go = 14; E.push({ k: 'split', f, g }); } while (G.cr >= cn) { G.cr -= cn; G.pts++; E.push({ k: 'pt' }); } if (D.split) for (let j = 0; j < D.split; j++) { const g = spawn(G, 'p', f.road, Math.max(0, f.i - j), .7); g.go = 6 + j * 5; E.push({ k: 'split', f, g }); } }
 /** the hour is over: everybody gets up again, and there is something for the next one */
-function done(G, E) { G.run = false; G.hour++; G.moved = {}; G.lull = 0; G.sung = 0; G.men.forEach(m => { m.out = false; m.deaf = 0; }); const p = G.hour < G.L.waves.length ? (G.L.pay ? G.L.pay[G.hour - 1] ?? 3 : 3) : 0; G.pts += p; E.push({ k: 'hour', p }); if (G.hour >= G.L.waves.length && !G.L.endless) { G.over = 'morning'; E.push({ k: 'morning' }); } else if (G.hour % 2 === 0 && !G.L.nogift) { G.gift = offer(G); if (G.gift.length) E.push({ k: 'gift' }); } }
+function done(G, E) { G.run = false; G.hour++; G.froz = 0; G.kc = Math.min(4, kings(G) + 1); for (const m of G.men) if (m.qh) { unq(m); E.push({ k: 'unq', m }); } G.moved = {}; G.lull = 0; G.sung = 0; G.men.forEach(m => { m.out = false; m.deaf = 0; }); const p = G.hour < G.L.waves.length ? (G.L.pay ? G.L.pay[G.hour - 1] ?? 3 : 3) : 0; G.pts += p; E.push({ k: 'hour', p }); if (G.hour >= G.L.waves.length && !G.L.endless) { G.over = 'morning'; E.push({ k: 'morning' }); } else if (G.hour % 2 === 0 && !G.L.nogift) { G.gift = offer(G); if (G.gift.length) E.push({ k: 'gift' }); } }
 /** three things to choose from, only ones that make sense tonight */
 export const early9 = G => { if (tr(G, 'gift') && !G.hour && !G.gift && !G.g9 && !G.L.nogift) { G.g9 = 1; G.gift = offer(G); } };
 export function offer(G) { const M = G.L.men, W = G.L.waves.slice(G.hour).join(' '), ok = { fork: M.includes('N'), skewer: M.includes('R'), pin: M.includes('B'), chain: 1, early: M.length > 1, battery: M.includes('R'), milk: G.eyes < 6, purse: 1, crumbs: G.hour < 5, wind: 1, legs: 1, guard: 1, castle: M.includes('R'), light: /g/.test(W), queen: M.includes('Q') }, L = Object.keys(ORDERS).filter(k => ok[k] && !G.up[k]), o = []; while (o.length < 3 && L.length) o.push(L.splice(Math.floor(rnd(G) * L.length), 1)[0]); return o; }
 export function take(G, k) { if (!G.gift || !G.gift.includes(k)) return false; G.gift = null; if (k === 'milk') G.eyes++; else if (k === 'purse') { G.pts += 4; } G.up[k] = 1; if (k === 'milk' || k === 'purse') delete G.up[k]; return true; }
 /** somebody hums. for three seconds they all walk half as fast. once an hour */
 export const LULL = 30;
+/** the king's moves, used while the dreams walk: two at the start of a night, one more after every hour, four at most */
+export const KMOVES = { check: ['Check', 'All dreams stand still for 2.5 seconds.', 'octagon-x', 'Stops all dreams'], castle: ['Castling', 'Two of your pieces change places.', 'arrow-left-right', 'Swaps two pieces'], promo: ['Promotion', 'A pawn fights as a queen until the hour ends.', 'crown', 'Pawn becomes queen'] };
+export const kings = G => G.kc ?? 2; const unq = m => { m.t = 'P'; m.qh = 0; m.cd = 4; };
+export function kcheck(G) { if (!G.run || kings(G) < 1 || G.froz > 0) return false; G.kc = kings(G) - 1; G.froz = 25; return true; }
+export function kcastle(G, a, b) { if (!G.run || kings(G) < 1 || a === b || a.out || b.out) return false; [a.x, b.x, a.y, b.y] = [b.x, a.x, b.y, a.y]; G.kc = kings(G) - 1; return true; }
+export function kcrown(G, m) { if (!G.run || kings(G) < 1 || m.t !== 'P' || m.out) return false; m.t = 'Q'; m.qh = 1; m.cd = 2; G.kc = kings(G) - 1; return true; }
 export const songs = G => (tr(G, 'song') ? 2 : 1) - (G.sung || 0);
 export function sing(G) { if (!G.run || G.lull > 0 || songs(G) < 1) return false; G.sung = (G.sung || 0) + 1; G.lull = LULL; return true; }
 /** the next hour, if nobody does anything: who gets to the bed, and who gets kicked over. nothing really happens */
@@ -172,4 +178,4 @@ export function foresee(G) { const C = unpack(pack(G), G.L), bed = [], out = [];
 export const stars = G => (G.over !== 'morning' ? 0 : G.eyes >= G.eyes0 ? 3 : G.eyes >= G.eyes0 - 1 ? 2 : 1);
 /** everything as plain text, and back again: for going on later */
 export const pack = G => { const { wall, road, L, foes, q, ...x } = G; void wall; void road; void foes; void q; return JSON.parse(JSON.stringify({ ...x, run: false })); };
-export const unpack = (x, L) => Object.assign(start(L), JSON.parse(JSON.stringify(x)));
+export const unpack = (x, L) => { const G = Object.assign(start(L), JSON.parse(JSON.stringify(x))); for (const m of G.men) if (m.qh) unq(m); G.froz = 0; return G; };

@@ -3,6 +3,14 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01zp', t: 'The four big games, one step further', items: [
+    ['door-open', 'The Basement: three new places', 'Winter garden, department store and tram station. Each has its own rule and its own boss', ['basement']],
+    ['link', 'One Chain: warnings', 'It tells you when a room can\'t be finished any more, and why', ['solo']],
+    ['palette', 'One Chain: painted squares', 'Eight new rooms. The floor decides how you move', ['solo']],
+    ['infinity', 'One Chain: Endless', 'New rooms without a clock, in three levels', ['solo']],
+    ['swords', 'Night Ride: races', 'Six opponents ride the same road. First to row 70 wins', ['ride']],
+    ['crown', 'Let Him Sleep: king\'s moves', 'Check, castling and promotion, while the dreams walk', ['night']],
+  ] },
   { id: '2027-01-01zo', t: 'Clearer texts, second part', items: [
     ['message-circle', 'Coaches and opponents', 'Puzzle hints and opponent descriptions now tell you something useful', ['play']],
     ['door-open', 'People in the Basement', 'Their answers say what you got and what comes next', ['basement']],

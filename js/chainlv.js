@@ -1,4 +1,4 @@
-// One Chain: the 56 levels. made and checked by oc/gen.mjs: every one can be done, and its idea matters. letters: see chain.js
+// One Chain: the 64 levels. made and checked by oc/gen.mjs: every one can be done, and its idea matters. letters: see chain.js
 export default [
   {"n":"First jump","w":"cellar","rows":[".....","..@n.","....n","..n.."],"r":{}},
   {"n":"Straight on","w":"cellar","rows":[".....",".n...","rr.r.",".....","..@.."],"r":{}},
@@ -56,4 +56,12 @@ export default [
   {"n":"Thin ice","w":"last","rows":["......","......","q....q","kb##bq","rr..r.","..@..."],"r":{"ice":[[0,3],[1,4],[1,3]],"fall":1}},
   {"n":"The moths are cold","w":"last","rows":[".skmks.","..s.s..","..r.r.b",".#...#.","...@...","..#.#.."],"r":{"mv":[[4,1,-1,0]],"ice":[[2,0],[2,1],[1,0],[5,0]]}},
   {"n":"The last chain","w":"last","rows":[".#.k.#.",".......",".......","I.b.b.I",".mq.qm.","ps...s.",".r.@.rn"],"r":{"mv":[[1,6,0,1],[3,0,0,-1],[4,4,1,0]],"ice":[[5,6],[2,4],[6,6],[1,4]]}},
+  {"n":"Painted square","w":"hall","rows":["..n..","Inkk.","...I.","..@..","....."],"r":{"pt":[[1,1,"b"]]}},
+  {"n":"Read the floor","w":"hall","rows":["I....","..n..",".r...","bn.@.",".n..."],"r":{"pt":[[1,3,"r"]]}},
+  {"n":"Two colours","w":"laundry","rows":["..n..b","..n...",".k...r","..n@..","......"],"r":{"pt":[[2,0,"r"],[2,1,"r"]]}},
+  {"n":"Borrowed legs","w":"laundry","rows":["......","...k..","...kb.","...k..",".kkd..",".I..@."],"r":{"pt":[[3,2,"q"],[4,2,"n"],[3,1,"q"]]}},
+  {"n":"Pawn in costume","w":"stage","rows":["......","...pk.","I.pkkk","..p...","...@.#","......"],"r":{"pt":[[2,2,"r"],[4,2,"n"],[2,3,"n"]]}},
+  {"n":"The detour","w":"stage","rows":["...b..","bq....",".nb...","..nq..","...q..","..@..."],"r":{"pt":[[1,1,"k"],[3,0,"n"],[2,2,"k"]]}},
+  {"n":"Costume party","w":"deep","rows":[".q.....",".......",".....kb","..q..qn",".n..@kn","......."],"r":{"pt":[[1,4,"q"],[6,3,"b"],[1,0,"b"],[5,2,"n"],[6,2,"q"]]}},
+  {"n":"The painted army","w":"last","rows":["....q..",".r...n.","..p.qpp",".k..I..","....b..","..@.qq.","...#..."],"r":{"pt":[[5,2,"r"],[1,3,"b"],[4,4,"q"],[2,2,"q"],[6,2,"k"],[4,0,"p"]]}},
 ];
