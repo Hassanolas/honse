@@ -19,7 +19,7 @@ export function scene(lines, { skip = true } = {}) {
       n.textContent = L.name || CAST[L.who].name; p.innerHTML = L.t.replace(/(<[^>]+>)|([^\s<]+)/g, (_, tag, w) => tag || `<span class="w">${w}</span>`); let c = 0; for (const w of p.querySelectorAll('.w')) { if (k !== id) return; w.classList.add('in'); if (!typing) continue; if (c++ % 2 === 0) blip(c, L.who); if (!calm()) await wait(85); } if (k === id) typing = false;
     };
     const tap = () => { if (typing) typing = false; else next(); };
-    const key = e => { if (['Enter', ' ', 'ArrowRight'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); tap(); } else if (e.key === 'Escape' && skip) { e.stopPropagation(); end(false); } };
+    const key = e => { if (!R.isConnected) return document.removeEventListener('keydown', key, true); if (['Enter', ' ', 'ArrowRight'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); tap(); } else if (e.key === 'Escape' && skip) { e.stopPropagation(); end(false); } };
     document.addEventListener('keydown', key, true); R.addEventListener('click', e => (e.target.closest('.skip') ? end(false) : tap())); next();
   });
 }

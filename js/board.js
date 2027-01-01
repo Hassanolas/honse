@@ -123,7 +123,7 @@ export class Board {
   planned() { const p = this.plan; this.plan = null; this.pre = null; if (!p) return null; const m = this.pos.moves(p[0]).find(z => z.to === p[1] && (!z.promo || z.promo === 'q')); this.paint(); if (!m) snd('select'); return m || null; }
   goes(a, b) { return this.early ? (this.pos.dream(a).includes(b) ? [{ from: a, to: b, early: true }] : []) : this.pos.moves(a).filter(m => m.to === b); }
   can(s) { const p = this.pos && this.pos.b[s]; if (p && this.o.lock && this.o.lock(s)) return false; if (this.early) return !!p && colorOf(p) === this.pre; return p && this.free && (this.free === 'both' || this.free === colorOf(p)) && colorOf(p) === this.pos.turn && this.pos.moves(s).length > 0; }
-  enable(c) { this.free = c; this.root.classList.toggle('on', !!c); if (!c) { this.sel = -1; this.paint(); } else if (this.sel >= 0) this.paint(); }
+  enable(c) { this.free = c; if (c && (this.plan || this.pre)) { this.plan = null; this.pre = null; } this.root.classList.toggle('on', !!c); if (!c) { this.sel = -1; this.paint(); } else if (this.sel >= 0) this.paint(); }
   down(e) {
     if (this.act) this.act.end();
     this.root.classList.remove('kb');

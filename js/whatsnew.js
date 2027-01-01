@@ -3,6 +3,11 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01zl', t: 'The bug hunt', items: [
+    ['mouse-pointer-2', 'Plan your next move', 'In a match with a clock: move while they still think. It counts from the first moment now', ['play']],
+    ['link', 'One Chain', 'The page scrolls again, all levels can be reached', ['solo']],
+    ['wrench', 'Small things', 'Nothing stays on top of the next page, and words no longer run over Honse', ['home']],
+  ] },
   { id: '2027-01-01zk', t: 'Eleven new things, five on the Path, five at night', items: [
     ['eye', 'Guess their move', 'While they think: move their piece, and see if you were right', ['play']],
     ['scale', 'Who is winning?', 'Ten positions, three buttons', ['whowin']],

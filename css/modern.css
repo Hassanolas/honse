@@ -320,3 +320,8 @@ body:has(.fin) #toast{bottom:auto;top:calc(14px + var(--st))}
 .tdn .tdrl{display:flex;justify-content:flex-start;align-items:center;gap:10px}.tdgf .bst8{display:flex;flex-direction:column;align-items:center;gap:9px}.tdgf .bst8 .b{display:flex;background:none;padding:0;box-shadow:none;width:auto}.tdgf .bst8 .a{width:auto}.tdgo2{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;min-width:112px}.tdgo2 .b{min-height:0;padding:6px}.tdgo2 [data-do=hum]{grid-column:1/-1}
 .gs8{top:auto;bottom:7px;translate:-50% 0;font-size:14px;padding:7px 13px;background:#17151cf2}
 @media(max-width:620px){.fbt .fmo{flex-wrap:wrap;justify-content:center;overflow:visible}.fbt .fmo button{white-space:nowrap}}
+@media(max-width:860px){.h4o .hbg3{width:min(73%,282px);bottom:auto}.mhf{bottom:43%}}
+body:has(.oc9) #view.lock{overflow:hidden auto;-webkit-overflow-scrolling:touch}
+@media(max-width:860px){.pmp .seg{display:grid;grid-template-columns:1fr 1fr;overflow:visible}}
+.vs .vsl strong,.vs .vsl b,.vs .vsl small,.vs .vsl em{text-shadow:0 1px 3px #0008,0 0 14px #0006}
+.yl8{margin:10px 2px 0;opacity:.75;font-size:14.5px}
