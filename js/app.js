@@ -107,12 +107,12 @@ voice.onTalk(duck); apply(); you(); preload(); setTimeout(book, 2600); setTimeou
 // phones only count a finished tap
 const up = () => { wake(); voice.wake(); }; for (const e of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(e, up, { capture: true, passive: true });
 voice.load();
-addEventListener('hashchange', () => { const h = location.hash.slice(1); if (history.state && history.state.i !== undefined) return; if (/^duel=/.test(h)) return nav('duel', { code: h.slice(5) }); if (/^room=/.test(h) && user()) return nav('online', { room: h.slice(5) }); if (V[h] && !TAB[h] && h !== name) nav(h, {}, true); });
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (history.state && history.state.i !== undefined) return; if (/^duel=/.test(h)) return nav('duel', { code: h.slice(5) }); if (/^chain=/.test(h)) return nav('solo', { code: h.slice(6) }); if (/^room=/.test(h) && user()) return nav('online', { room: h.slice(5) }); if (V[h] && !TAB[h] && h !== name) nav(h, {}, true); });
 
 // keep the place when a new version of the page arrives
 /** a link from a friend: the duel in it opens by itself */
 const gift = (location.hash.match(/^#duel=([A-Z0-9-]{5,12})$/i) || [])[1], room = (location.hash.match(/^#room=([a-z0-9]{8,24})$/) || [])[1];
-const start = d => (gift ? nav('duel', { code: gift }) : room && user() ? nav('online', { room }) : nav(d && d.v && !FULL.includes(d.v) ? d.v : V[lastPage()] && !TAB[lastPage()] && !FULL.includes(lastPage()) ? lastPage() : V[location.hash.slice(1)] && !TAB[location.hash.slice(1)] ? location.hash.slice(1) : 'home', {}, true));
+const rm8 = (location.hash.match(/^#chain=([\w-]{6,90})$/) || [])[1], start = d => (rm8 ? nav('solo', { code: rm8 }) : gift ? nav('duel', { code: gift }) : room && user() ? nav('online', { room }) : nav(d && d.v && !FULL.includes(d.v) ? d.v : V[lastPage()] && !TAB[lastPage()] && !FULL.includes(lastPage()) ? lastPage() : V[location.hash.slice(1)] && !TAB[location.hash.slice(1)] ? location.hash.slice(1) : 'home', {}, true));
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ v: name })); if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 // the cast says hello once, and Honse grows if he grew on the other device
 /** the title screen goes when everything on the first page is there: letters, Honse and his land. never longer than a moment */

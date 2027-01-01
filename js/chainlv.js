@@ -1,4 +1,4 @@
-// One Chain: the 40 levels. made and checked by oc/gen.mjs: every one can be done, and its idea matters. letters: see chain.js
+// One Chain: the 56 levels. made and checked by oc/gen.mjs: every one can be done, and its idea matters. letters: see chain.js
 export default [
   {"n":"First jump","w":"cellar","rows":[".....","..@n.","....n","..n.."],"r":{}},
   {"n":"Straight on","w":"cellar","rows":[".....",".n...","rr.r.",".....","..@.."],"r":{}},
@@ -40,4 +40,20 @@ export default [
   {"n":"One of each","w":"last","rows":[".......",".......",".nj.rk.","....mb.",".s.@.g.","#.p.u.#",".I..qI."],"r":{}},
   {"n":"Sixteen","w":"last","rows":["..s.js..",".kq..q..","...p.s..","..n..n..","br.jj.rb",".I....I.","....@...",".I.##.I."],"r":{}},
   {"n":"The whole army","w":"last","rows":["rnbqkbnr","pppppppp","........","...@....","........","........","........","........"],"r":{}},
+  {"n":"He walks","w":"stage","rows":["nk.k.","k....","..@..",".....","....."],"r":{"mv":[[3,0,-1,0]]}},
+  {"n":"Two of them walk","w":"stage","rows":["......","r.....","..@...","..b...",".nkk.."],"r":{"mv":[[0,1,0,-1],[2,4,0,-1]]}},
+  {"n":"Opposite ways","w":"stage","rows":["..##..","b...r.",".b....","..qq..","@.....","....k."],"r":{"mv":[[3,3,-1,0],[1,2,-1,0]]}},
+  {"n":"Wait for it","w":"stage","rows":["......",".n....","r.kk.r","..bb..","..II@.","..II.."],"r":{"mv":[[2,3,0,1],[5,2,-1,0]]}},
+  {"n":"Changing places","w":"stage","rows":["I.r..I","......","......","...@..",".k....","qknnkq"],"r":{"mv":[[1,5,0,1],[3,5,1,0],[2,0,0,1]]}},
+  {"n":"The parade","w":"stage","rows":[".......",".......","..q.qk.","...@...","Ibn..bI","r...b.r"],"r":{"mv":[[2,2,1,0],[1,4,-1,0],[0,5,1,0],[4,2,0,1]]}},
+  {"n":"Ice","w":"pool","rows":[".....",".....","..@k.","....k",".r.rn"],"r":{"ice":[[3,2]]}},
+  {"n":"Thaw","w":"pool","rows":["......","......",".@rn..",".IkkI.","..bb.."],"r":{"ice":[[2,4],[2,2]]}},
+  {"n":"Cold feet","w":"pool","rows":["......","..kk..","..qq..",".b..b.","..@...",".Ir.I."],"r":{"ice":[[2,2],[3,1],[2,1]]}},
+  {"n":"Who first?","w":"pool","rows":["..##..","......","......","..r@.q","nq..qn","..n.b."],"r":{"ice":[[0,4],[2,5],[5,3],[2,3]]}},
+  {"n":"Queen on ice","w":"pool","rows":["......","..II..","...q..",".r..rn","..kkkb","@#..#."],"r":{"ice":[[5,3],[4,4],[4,3]],"last":"q"}},
+  {"n":"All frozen","w":"pool","rows":["..##..","......",".qrrq.",".knnk.","...@..",".k...."],"r":{"ice":[[2,2],[2,3],[1,2],[3,2],[4,3],[4,2]]}},
+  {"n":"Ice and feet","w":"last","rows":["......","I....I","......","..bb..","n.kk.n","..qq@."],"r":{"mv":[[3,3,0,-1],[0,4,1,0]],"ice":[[3,5],[2,5],[5,4]]}},
+  {"n":"Thin ice","w":"last","rows":["......","......","q....q","kb##bq","rr..r.","..@..."],"r":{"ice":[[0,3],[1,4],[1,3]],"fall":1}},
+  {"n":"The moths are cold","w":"last","rows":[".skmks.","..s.s..","..r.r.b",".#...#.","...@...","..#.#.."],"r":{"mv":[[4,1,-1,0]],"ice":[[2,0],[2,1],[1,0],[5,0]]}},
+  {"n":"The last chain","w":"last","rows":[".#.k.#.",".......",".......","I.b.b.I",".mq.qm.","ps...s.",".r.@.rn"],"r":{"mv":[[1,6,0,1],[3,0,0,-1],[4,4,1,0]],"ice":[[5,6],[2,4],[6,6],[1,4]]}},
 ];

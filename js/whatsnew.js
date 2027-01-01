@@ -3,6 +3,15 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01zm', t: 'One Chain and Night Ride, made new', items: [
+    ['hand', 'Nothing jumps any more', 'Pages stand still when you move the mouse', ['play']],
+    ['link', 'One Chain', 'Everybody you take hangs on the chain, and your way stays on the floor', ['solo']],
+    ['footprints', '16 new rooms', 'Some of them walk, some of them are frozen', ['solo']],
+    ['timer', 'Rush', 'Room after room, against the clock', ['solo', { rush: 1 }]],
+    ['pencil', 'Build a room', 'And send it to your friend', ['solo', { build: 1 }]],
+    ['music-4', 'Night Ride', 'The road winds through the night. At every fork you choose a power', ['ride']],
+    ['ghost', 'Your best ride', 'Rides along, see-through, on the tour and on today\'s road', ['ride']],
+  ] },
   { id: '2027-01-01zl', t: 'The bug hunt', items: [
     ['mouse-pointer-2', 'Plan your next move', 'In a match with a clock: move while they still think. It counts from the first moment now', ['play']],
     ['link', 'One Chain', 'The page scrolls again, all levels can be reached', ['solo']],

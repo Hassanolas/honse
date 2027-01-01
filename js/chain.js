@@ -7,7 +7,8 @@ export function level(rows, r = {}) {
   const L = typeof rows === 'string' ? rows.split('/') : rows, R = { w: L[0].length, h: L.length, holes: [], pil: [], foes: [], me: null, me2: null, crack: [], gates: [], pals: [], as: 'n', as2: 'n', on: 0, door: null, r, n: 0 }; let id = 0;
   L.forEach((l, y) => [...l].forEach((c, x) => { const i = y * R.w + x; if (c === '#') R.holes.push(i); else if (c === 'I') { R.holes.push(i); R.pil.push(i); } else if (c === '@') R.me = { x, y }; else if (c === '&') R.me2 = { x, y }; else if (c === '1' || c === '2') R.gates[+c - 1] = i; else if (c === '=') R.crack.push(i); else if (c === 'X') R.pals.push({ id: 900 + i, t: 'p', x, y }); else if (c === 'D') R.door = [x, y]; else if (/[a-z]/.test(c)) R.foes.push({ id: ++id, t: c, x, y, zz: 0 }); }));
   for (const [k, v] of Object.entries(r.on || {})) { const [x, y] = k.split(',').map(Number), i = y * R.w + x; if (v === '=') R.crack.push(i); if (v === '1' || v === '2') R.gates[+v - 1] = i; const f = R.foes.find(z => z.x === x && z.y === y); if (f && /^\d$/.test(v) && v > 2) f.num = +v - 2; } // what lies under somebody
-  if (r.fall) R.crack = Array.from({ length: R.w * R.h }, (_, i) => i).filter(i => !R.holes.includes(i)); if (r.num) r.num.forEach(([x, y], i) => { const f = R.foes.find(z => z.x === x && z.y === y); f.num = i + 1; }); return R;
+  if (r.fall) R.crack = Array.from({ length: R.w * R.h }, (_, i) => i).filter(i => !R.holes.includes(i)); if (r.num) r.num.forEach(([x, y], i) => { const f = R.foes.find(z => z.x === x && z.y === y); f.num = i + 1; });
+  for (const [x, y, a, b] of r.mv || []) { const f = R.foes.find(z => z.x === x && z.y === y); if (f) f.mv = [a, b]; } for (const [x, y] of r.ice || []) { const f = R.foes.find(z => z.x === x && z.y === y); if (f) f.ice = 1; } return R;
 }
 export const at = (R, x, y) => R.foes.find(f => f.x === x && f.y === y);
 const inn = (R, x, y) => x >= 0 && y >= 0 && x < R.w && y < R.h;
@@ -20,19 +21,22 @@ export function takes(R, h = R.on) {
   for (const [a, b] of L) for (let i = 1; i <= far; i++) { const x = me.x + a * i, y = me.y + b * i; if (!inn(R, x, y) || R.holes.includes(y * R.w + x)) break; if (see(x, y) && !th) break; if (th && busy(x, y)) break; } if (as === 'e') { const z = R.foes.find(f => f.t === 'e'); if (z && !o.some(q => q[2] === z) && may(R, z, as0, left)) o.push([z.x, z.y, z]); } return o;
 }
 /** rules of a level: who has to be last, never the same twice, numbers */
-function may(R, f, as, left) { const r = R.r; if (r.last && f.t === r.last && left > 1) return false; if (r.alt && R.n && f.t === as) return false; if (f.num && R.foes.some(z => z.num && z.num < f.num)) return false; return true; }
+function may(R, f, as, left) { const r = R.r; if (f.ice) return false; if (r.last && f.t === r.last && left > 1) return false; if (r.alt && R.n && f.t === as) return false; if (f.num && R.foes.some(z => z.num && z.num < f.num)) return false; return true; }
 /** he takes that one. gives back the new room and what happened */
 export function take(R, x, y, h = R.on) {
   const me = h ? R.me2 : R.me, f = at(R, x, y), ev = [{ k: 'go', from: [me.x, me.y], to: [x, y], as: h ? R.as2 : R.as, take: !!f, h }], Q = { ...R, n: R.n + 1, on: h, foes: R.foes.filter(z => z !== f), holes: R.holes, crack: R.crack }, a = me.y * R.w + me.x, b = y * R.w + x; let p = { x, y }, as = f ? f.t : R.as;
   if (R.crack.includes(a)) { Q.holes = [...Q.holes, a]; Q.crack = Q.crack.filter(i => i !== a); ev.push({ k: 'fall', i: a }); } if (f) ev.push({ k: 'gone', f, how: 'take', c: 0, chain: Q.n });
   if (f && f.t === 'w') { const B = Q.foes.filter(z => Math.max(Math.abs(z.x - x), Math.abs(z.y - y)) === 1); ev.push({ k: 'boom', x, y, far: 1 }); for (const z of B) ev.push({ k: 'gone', f: z, how: 'boom', c: 0, chain: Q.n }); Q.foes = Q.foes.filter(z => !B.includes(z)); as = 'n'; }
   if (f && R.gates.length === 2 && R.gates.includes(b)) { const o = R.gates[1 - R.gates.indexOf(b)], u = o % R.w, v = (o - u) / R.w; if (!at(Q, u, v)) { p = { x: u, y: v }; ev.push({ k: 'gate', from: [x, y], to: [u, v], h }); } } if (!f) Q.out = 1;
-  if (h) { Q.me2 = p; Q.as2 = as; } else { Q.me = p; Q.as = as; } return [Q, ev];
+  if (h) { Q.me2 = p; Q.as2 = as; } else { Q.me = p; Q.as = as; }
+  // he is warm: whoever stands next to him thaws. and some of them take a walk whenever somebody is gone
+  if (f) { Q.foes = Q.foes.map(z => { if (!z.ice || Math.max(Math.abs(z.x - p.x), Math.abs(z.y - p.y)) !== 1) return z; const q = { ...z, ice: 0 }; ev.push({ k: 'melt', f: q }); return q; }); for (let i = 0; i < Q.foes.length; i++) { const z = Q.foes[i]; if (!z.mv || z.ice) continue; const a = z.x + z.mv[0], b = z.y + z.mv[1], no = !inn(Q, a, b) || Q.holes.includes(b * Q.w + a) || at(Q, a, b) || Q.pals.some(q => q.x === a && q.y === b) || (Q.me.x === a && Q.me.y === b) || (Q.me2 && Q.me2.x === a && Q.me2.y === b) || (Q.door && Q.door[0] === a && Q.door[1] === b), q = no ? { ...z, mv: [-z.mv[0], -z.mv[1]] } : { ...z, x: a, y: b }; Q.foes[i] = q; ev.push({ k: no ? 'flip' : 'walk', f: q, from: [z.x, z.y], to: [q.x, q.y] }); } }
+  return [Q, ev];
 }
 export const left = R => R.foes.filter(f => f.t !== 'c').length, done = R => !left(R) && (!R.door || !!R.out);
 /** every move of every horse */
 export const all = R => [...takes(R, 0).map(m => [...m, 0]), ...(R.me2 ? takes(R, 1).map(m => [...m, 1]) : [])];
-const keyOf = R => `${R.foes.map(f => f.id).join()}|${R.me.x}${R.me.y}${R.as}${R.me2 ? '|' + R.me2.x + R.me2.y + R.as2 : ''}${R.out ? 'o' : ''}${R.r.fall || R.crack.length ? '|' + R.holes.length : ''}`;
+const keyOf = R => `${R.foes.map(f => f.id + (f.mv ? `:${f.x}${f.y}${f.mv}` : '') + (f.ice ? 'i' : '')).join()}|${R.me.x}${R.me.y}${R.as}${R.me2 ? '|' + R.me2.x + R.me2.y + R.as2 : ''}${R.out ? 'o' : ''}${R.r.fall || R.crack.length ? '|' + R.holes.length : ''}`;
 /** is there a way from here? gives the next step of one, or null. cap: how long it may think */
 export function way(R, cap = 400000) { const M = new Map(); let n = 0; const go = R => { if (done(R)) return []; const k = keyOf(R); if (M.has(k)) return M.get(k); if (++n > cap) return null; M.set(k, null); for (const [x, y, , h] of all(R)) { const r = go(take(R, x, y, h)[0]); if (r) { const o = [[x, y, h], ...r]; M.set(k, o); return o; } } return null; }; return go(R); }
 /** how hard is it? p: the chance to get it by luck, s: how many ways there are */
@@ -44,3 +48,14 @@ export function today(d) {
     const w = 6, h = 6, G = Array.from({ length: h }, () => Array(w).fill('.')), pair = c => { for (let k = 0; k < 30; k++) { const x = ri(w), y = ri(h); if (G[y][x] === '.' && G[y][w - 1 - x] === '.') { G[y][x] = G[y][w - 1 - x] = c; return; } } }; G[3 + ri(3)][ri(w)] = '@'; pair(rnd() < .5 ? 'I' : '#'); if (rnd() < .6) pair('I'); for (let k = 0; k < 4; k++) pair(P[ri(P.length)]); const rows = G.map(l => l.join('')), R = level(rows); if (R.foes.length < 8 || new Set(R.foes.map(f => f.t)).size < 3 || !all(R).length) continue; const A = weigh(R, 3000); if (A.over || !A.s) continue; if (A.p > .002 && A.p < .05) return out(rows); keep = keep || out(rows);
   } return keep || out(['......', '.n..n.', '..rr..', '.k..k.', '..@...', '.b..b.']);
 }
+
+/** rush: one small room after the other, and each one a bit fuller. always with a way */
+export function quickRoom(k, rnd = Math.random) {
+  const ri = n => Math.floor(rnd() * n), W = ['cellar', 'laundry', 'hall', 'pool', 'deep', 'stage'], w = k < 4 ? 5 : 6, h = k < 2 ? 5 : 6, n = Math.min(11, 3 + Math.floor(k * .7)), P = k < 3 ? 'nrbk' : k < 7 ? 'nrbkqp' : 'nrbkqpsmg', out = rows => ({ n: `Room ${k + 1}`, w: W[Math.floor(k / 2) % 6], rows, r: {} }); let keep = null; const t0 = Date.now();
+  for (let t = 0; t < 4000 && Date.now() - t0 < 120; t++) { const G = Array.from({ length: h }, () => Array(w).fill('.')), put = c => { for (let q = 0; q < 30; q++) { const x = ri(w), y = ri(h); if (G[y][x] === '.') { G[y][x] = c; return; } } }; put('@'); for (let i = 0; i < n; i++) put(P[ri(P.length)]); if (k > 3) for (let i = 0; i < ri(4); i++) put(rnd() < .5 ? 'I' : '#'); const rows = G.map(l => l.join('')), R = level(rows); if (all(R).length < 1) continue; const A = weigh(R, 1500); if (A.over || !A.s) continue; const lo = .25 / (1 + k * .5), hi = k < 2 ? .8 : .5; if (A.p > lo * .3 && A.p < hi) return out(rows); keep = keep || out(rows); }
+  return keep || out(['.....', '.n.n.', '..r..', '.b@b.', '.....']);
+}
+// ---------- rooms somebody has built: a short text one can send
+const C1 = { '@': 'H', '#': 'O', '&': 'T' }, C2 = { H: '@', O: '#', T: '&' };
+export const pack = rows => `${rows[0].length}-${rows.join('').replace(/\.+/g, m => m.length).replace(/[@#&]/g, c => C1[c])}`;
+export function unpack(t) { const m = /^\s*([4-8])-([a-zHOITXD0-9]{3,90})\s*$/.exec(t || ''); if (!m) return null; const w = +m[1], s = m[2].replace(/\d+/g, n => '.'.repeat(Math.min(64, +n))).replace(/[HOT]/g, c => C2[c]), h = s.length / w; if (h !== Math.floor(h) || h < 4 || h > 8 || (s.match(/@/g) || []).length !== 1 || !/[a-z]/.test(s) || /[^.@#&IXDa-z]/.test(s) || [...s].some(c => /[a-z]/.test(c) && !'pnbrqksmgjudwce'.includes(c))) return null; return Array.from({ length: h }, (_, y) => s.slice(y * w, y * w + w)); }
