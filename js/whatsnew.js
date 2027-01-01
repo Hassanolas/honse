@@ -3,6 +3,11 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01i', t: 'Everything counts', items: [
+    ['footprints', 'The Path walks with you', 'Lessons, puzzles, matches and games from every tab move Honse on. Everything you did before counts too', ['path']],
+    ['graduation-cap', 'Learn, cleaned up', 'One plan, one next lesson', ['learn']],
+    ['door-open', 'The Basement in 2D', 'One tap on its first page: 2D, 3D, colours, or black and white', ['basement']],
+  ] },
   { id: '2027-01-01h', t: 'New menus', items: [
     ['play', 'Still playing', 'A match, a puzzle or the Basement waits on every page, one tap away', ['home']],
     ['trophy', 'Achievements', 'A page of their own, with medals', ['awards']],

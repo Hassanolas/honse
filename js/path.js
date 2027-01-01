@@ -1,6 +1,6 @@
 // The Path: one road through six lands. Honse stands at the next step, Miku says what it is. When a step is done he runs on, and at the end of a land somebody guards the gate.
 import { $, $$, el, esc, icon, clicks, wait, calm, clamp, pick, pull } from './ui.js';
-import { chapters, where, step, nextStep, news, points, isDone, TOPICS } from './road.js';
+import { chapters, where, step, nextStep, news, points, isDone, TOPICS, credit, elsewhere } from './road.js';
 import { LANDS, landOf, scenery, weather } from './lands.js';
 import { pic } from './cast.js';
 import { figure } from './miku.js';
@@ -71,8 +71,14 @@ class Path {
   look(y, soft) { const v = this.scr.clientHeight, want = clamp(y - this.eyeY(), 0, this.all - v); if (soft && !calm()) this.scr.scrollTo({ top: want, behavior: 'smooth' }); else this.scr.scrollTop = want; }
 
   start() {
-    const n = news(); this.w = where(); if (!n) { this.draw(); this.look(this.spot(this.w.c, this.w.i).y + (calm() ? 0 : 150)); this.show(); requestAnimationFrame(() => this.on && this.look(this.spot(this.w.c, this.w.i).y, true)); this.banner(); return; }
+    credit(); const n = news(); this.w = where(); if (n && n.n) return this.walked(n); if (!n) { this.draw(); this.look(this.spot(this.w.c, this.w.i).y + (calm() ? 0 : 150)); this.show(); requestAnimationFrame(() => this.on && this.look(this.spot(this.w.c, this.w.i).y, true)); this.banner(); return; }
     const w = this.w; this.w = { ...w, c: n.c, i: n.i }; this.draw(); const old = $(`[data-x="${n.c}-${n.i}"]`, this.world); this.look(this.spot(n.c, n.i).y); this.banner(n.c); this.card.classList.add('off'); this.after(n, w, old);
+  }
+  /** something was done in the other tabs: he walks on, and it says what it was for */
+  async walked(n) {
+    const w = this.w, [c, i] = n.from; this.w = { ...w, c, i, end: false }; this.draw(); const S0 = this.spot(c, i); this.stand(this.place(c, i)); this.look(S0.y); this.banner(c); this.card.classList.add('off'); await wait(600); if (!this.on) return;
+    const t = el(`<div class="wkd1" role="status"><span>${icon('footprints')}</span><div><b>${n.n === 1 ? 'One step further!' : `${n.n} steps further!`}</b><small>What you did in the other tabs counts here too: ${n.did.length > 1 ? `${n.did.slice(0, -1).join(', ')} and ${n.did[n.did.length - 1]}` : n.did[0]}.</small></div></div>`); $('.pth', this.host).append(t); snd('star');
+    const p0 = this.place(c, i), from = this.along(S0), sc = this.scr.scrollTop; this.w = w; this.draw(); this.scr.scrollTop = sc; this.stand(p0); if (w.end) { this.show(); this.card.classList.remove('off'); } else { await this.run(from, this.along(this.spot(w.c, w.i)), p0); if (!this.on) return; } confetti(40 + n.n * 8); this.card.classList.remove('off'); this.show(); this.banner(); if (!this.hand) this.look(this.spot(w.c, w.i).y, true); setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 500); }, 5200);
   }
   /** back from a step: the check mark, ten points, and Honse runs on */
   async after(n, w, old) {
@@ -102,7 +108,7 @@ class Path {
   cur() { return this.sel || this.w; }
   /** the rest of the panel, only where there is room: every step of this land, and all lands */
   more(c, i) {
-    if (this.phone()) return ''; const C = chapters()[c], w = this.w, L = Array.from({ length: C.s.length + 1 }, (_, k) => { const S = step(c, k), ok = isDone(c, k), nw = c === w.c && k === w.i && !w.end; return `<button class="${ok ? 'ok' : nw ? 'nw' : ''}${k === i ? ' on' : ''}" data-do="node" data-x="${c}-${k}"><i style="--c:${S.col}">${icon(ok ? 'check' : S.ic)}</i><b>${esc(S.t)}</b><small>${nw ? 'Now' : ok ? '' : `${S.min} min`}</small></button>`; }).join('');
+    if (this.phone()) return ''; const C = chapters()[c], w = this.w, L = Array.from({ length: C.s.length + 1 }, (_, k) => { const S = step(c, k), ok = isDone(c, k), nw = c === w.c && k === w.i && !w.end; return `<button class="${ok ? 'ok' : nw ? 'nw' : ''}${k === i ? ' on' : ''}" data-do="node" data-x="${c}-${k}"><i style="--c:${S.col}">${icon(ok ? 'check' : S.ic)}</i><b>${esc(S.t)}</b><small>${nw ? 'Now' : ok ? (elsewhere(c, k) ? 'elsewhere' : '') : `${S.min} min`}</small></button>`; }).join('');
     return `<div class="pls"><h3>${esc(landOf(c).t)}<small>${Object.keys(C.d).length} of ${C.s.length + 1}</small></h3><div>${L}</div></div><div class="plt" aria-label="All lands">${LANDS.map((l, k) => { const q = chapters()[k], p = q ? Object.keys(q.d).length / (q.s.length + 1) : 0; return `<button data-do="land" data-x="${k}" class="${k === c ? 'on' : ''}${q ? '' : ' no'}" style="--c:${l.col};--p:${p.toFixed(2)}" title="${esc(l.t)}" aria-label="${esc(l.t)}"><img src="img/land/g_${l.id}.webp" alt="">${q ? p === 1 ? `<em>${icon('check')}</em>` : '' : `<em>${icon('lock')}</em>`}</button>`; }).join('')}</div>`;
   }
   show() {

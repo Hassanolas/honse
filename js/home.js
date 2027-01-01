@@ -10,7 +10,7 @@ import { fresh, live as net, busy } from './chesscom.js';
 import { netTap } from './net.js';
 import { profile, YOU } from './you.js';
 import { forYou, videoCard } from './gotham.js';
-import { nextStep, where, landNow, start } from './road.js';
+import { nextStep, where, landNow, start, credit } from './road.js';
 import { big, gamePick, funPick, another, MODES } from './guide.js';
 import { side } from './lands.js';
 import { musicOn, musicSwitch } from './music.js';
@@ -37,7 +37,7 @@ const small = (p, i) => `<div class="pkw"><button class="pkd" style="--c:${p.col
 /** the black and white looks have no meadow behind the house */
 const dim = () => /^gry/.test(state.set.look || '');
 export function home(host, o, nav) {
-  let alive = true, line = '', gfy = '', ready = false; const site = () => (SITE && globalThis.honseSite ? globalThis.honseSite.can() : ''), wt = waits().filter(x => x.game || Date.now() - x.t < 18 * 36e5)[0], fr = fresh()[0], s = streak(), g = stage(), { nx, pc } = growth();
+  credit(); let alive = true, line = '', gfy = '', ready = false; const site = () => (SITE && globalThis.honseSite ? globalThis.honseSite.can() : ''), wt = waits().filter(x => x.game || Date.now() - x.t < 18 * 36e5)[0], fr = fresh()[0], s = streak(), g = stage(), { nx, pc } = growth();
   host.innerHTML = `<div class="page home h2o${FRIENDS ? ' fr' : ''}"><section class="hsc"><div class="hbk"></div><button class="hbig" data-do="me" aria-label="Honse, that is you"><img src="img/hero/${dim() ? 'g-' : ''}${g ? `cool${g}` : 'cool'}.webp" alt=""></button>
       <div class="hwho"><h1${STAGES[g].name.length > 12 ? ' class="lg"' : ''}>${esc(STAGES[g].name)}</h1><p>${known() ? `Level ${state.elo}` : 'New here'}</p>${nx ? `<span class="gb"><i style="width:${pc}%"></i></span><small>${known() ? `Grows at level ${nx.at}` : 'Level: not known yet'}</small>` : '<small class="lg">Nobody laughs at his name any more</small>'}</div>
       <div class="hop">${s ? `<span class="stk" title="Days in a row">${icon('flame')}${s === 1 ? 'Day one!' : `${s} days`}</span>` : ''}<button class="gear trp" data-do="go" data-x="awards" aria-label="Achievements" title="Achievements">${icon('trophy')}</button><button class="gear mus" data-do="mus" aria-label="${musicOn() ? 'Music off' : 'Music on'}">${icon(musicOn() ? 'music' : 'music-off')}</button><button class="gear nwb${unread() ? ' unr' : ''}" data-do="wnew" aria-label="What is new" title="What is new">${icon('newspaper')}</button><button class="gear" data-do="set" aria-label="Settings">${icon('settings')}</button></div><div class="cont"></div></section>

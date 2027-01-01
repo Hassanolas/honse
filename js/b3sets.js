@@ -1,6 +1,6 @@
 // The Basement in 3D, everything between the fights: things on pedestals, doors in the wall, rooms where somebody waits, the way up.
 import { Show, Figure, ease, T } from './b3play.js';
-import { rnd, kit3, INK } from './b3stage.js';
+import { rnd, kit3, INK, FLAT } from './b3stage.js';
 import { icon, el, calm } from './ui.js';
 import { snd3 } from './basesnd.js';
 
@@ -76,4 +76,4 @@ export class House extends Show {
   /** he comes in: from the front edge, and the friends too */
   async arrive(pals = [], face = [-1, -.2]) { this.tx.style.opacity = 1; const me = this.me, p = [me.root.position.x, me.root.position.z]; for (const k of pals) this.friend(k); me.root.visible = true; me.root.position.set(p[0], 0, p[1] + 2.4); this.iris([p[0], .5, p[1]], false); await this.hop(me, [p[0], p[1] + 2.4], p, { ms: 430, h: 1.1 }); snd3('land'); this.faceTo(me, ...face); }
 }
-export { Figure, T, ease, kit3, INK }; export { scene } from './b3ends.js';
+export { Figure, T, ease, kit3, INK, FLAT }; export { scene } from './b3ends.js';

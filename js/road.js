@@ -41,10 +41,12 @@ function grow() {
   const taken = r.ch.map(c => c.g), g = (BOTS.find(b => !b.secret && b.id !== 'fish' && !taken.includes(b.id) && !(state.tower[b.id] && state.tower[b.id].w) && near(b)) || BOTS.find(b => !b.secret && b.id !== 'fish' && !taken.includes(b.id) && !(state.tower[b.id] && state.tower[b.id].w)) || BOTS.find(b => !b.secret && b.id !== 'fish' && !taken.includes(b.id)) || BOTS[0]).id;
   r.ch.push({ t: k, s, g, d: {}, v: 2 }); save(); return r.ch[r.ch.length - 1];
 }
+/** the order in which the steps of a land stand on the road: what is done first, in the order it was done, then the rest. the gate is always last. gives back their real numbers */
+const ord = C => { const n = C.s.length, D = [], R = []; for (let i = 0; i < n; i++) (C.d[i] ? D : R).push(i); D.sort((a, b) => (C.d[a].at || 0) - (C.d[b].at || 0) || a - b); return [...D, ...R, n]; };
 /** a step with everything the screen needs: title, one sentence, symbol, colour, minutes, where it leads */
-export function step(c, i) {
-  const C = road().ch[c], at = { c, i }, y = x => why(x, TOPICS[C.t], C.t); if (i >= C.s.length) { const b = botById(C.g); return { y: y({ k: 'gate' }), k: 'gate', bot: b, t: `${b.name} guards the gate`, s: `Play against ${b.name}. The gate opens, win or lose.`, ic: 'swords', col: b.col, min: 10, go: ['game', { bot: b.id, me: Math.random() < .5 ? 'w' : 'b', clock: null, coach: true, road: at }], btn: `Play ${b.name}` }; }
-  const x = { ...C.s[i], y: y(C.s[i]) }; if (x.k === 'mode') { const M = MODES[x.id]; return { ...x, t: M.t, s: `${M.s} ${M.r}`, ic: M.ic, col: M.col, min: M.min, go: () => M.go({ road: at }), tag: 'Game' }; } if (x.k === 'les') { const l = lessonById(x.id); return { ...x, t: l.t, s: `${l.s ? `${l.s.replace(/[.!?]?$/, x => x || '.')} ` : ''}Miku shows you how in a short lesson.`, ic: 'graduation-cap', col: '#ffc94d', min: 4, go: ['lesson', { id: x.id, road: at }], tag: 'Lesson' }; }
+export function step(c, v) {
+  const C = road().ch[c], i = ord(C)[v], at = { c, i }, y = x => why(x, TOPICS[C.t], C.t); if (i >= C.s.length) { const b = botById(C.g); return { y: y({ k: 'gate' }), k: 'gate', bot: b, t: `${b.name} guards the gate`, s: `Play against ${b.name}. The gate opens, win or lose.`, ic: 'swords', col: b.col, min: 10, go: ['game', { bot: b.id, me: Math.random() < .5 ? 'w' : 'b', clock: null, coach: true, road: at }], btn: `Play ${b.name}` }; }
+  const x = { ...C.s[i], y: y(C.s[i]) }, by = C.d[i] && C.d[i].by; if (by && by !== kindOf(C, i)) return { ...x, k: 'did', t: { pz: 'A round of puzzles', gm: 'A match', fn: 'Another game', les: 'A lesson' }[by], s: 'You did this in another tab, and it counts.', ic: { pz: 'puzzle', gm: 'swords', fn: 'gamepad-2', les: 'graduation-cap' }[by], col: { pz: '#8fca57', gm: '#ffc94d', fn: '#b79cf2', les: '#5fb7e8' }[by], min: { pz: 3, gm: 10, fn: 5, les: 6 }[by], go: [{ pz: 'puzzles', gm: 'play', fn: 'fun', les: 'learn' }[by]] }; if (x.k === 'mode') { const M = MODES[x.id]; return { ...x, t: M.t, s: `${M.s} ${M.r}`, ic: M.ic, col: M.col, min: M.min, go: () => M.go({ road: at }), tag: 'Game' }; } if (x.k === 'les') { const l = lessonById(x.id); return { ...x, t: l.t, s: `${l.s ? `${l.s.replace(/[.!?]?$/, x => x || '.')} ` : ''}Miku shows you how in a short lesson.`, ic: 'graduation-cap', col: '#ffc94d', min: 4, go: ['lesson', { id: x.id, road: at }], tag: 'Lesson' }; }
   if (x.k === 'pz') return { ...x, t: TH[x.id][0], s: `Five puzzles. ${PZ[x.id] || ''}`, ic: 'puzzle', col: '#8fca57', min: 3, go: ['puzzle', { mode: 'theme', theme: x.id, n: 5, road: at }], tag: 'Puzzles' };
   if (x.k === 'dr') return { ...x, t: DR[x.id][0], s: DR[x.id][1], ic: 'timer', col: '#5fb7e8', min: 1, go: ['fast', 'ten'].includes(x.id) ? ['clock', { m: x.id, road: at }] : ['drill', { d: x.id, road: at }], tag: ['fast', 'ten'].includes(x.id) ? 'The clock' : 'One minute' };
   if (x.k === 'op') { const o = line(x.id); return { ...x, t: o.l.name, s: `The first moves of ${o.r.name}. Miku shows you every one.`, ic: 'book-open', col: '#ff9d6b', min: 4, go: ['opening', { line: x.id, road: at }], tag: 'Opening' }; }
@@ -52,17 +54,44 @@ export function step(c, i) {
   return { ...x, t: 'Fix your own mistakes', s: 'Three real moments from your games that went wrong. Do them again, better!', ic: 'rotate-ccw', col: '#ff8ac0', min: 3, go: ['puzzle', { mode: 'mine', n: 3, skill: x.sk, phase: x.ph, road: at }], tag: 'Your games' };
 }
 /** where the player stands: {c, i, n, done, all, gate}. i = n means the gate */
-export function where() { const r = road(), c = r.ch.length - 1, C = r.ch[c], n = C.s.length; let i = 0; while (i < n && C.d[i]) i++; return { c, i, n, done: Object.keys(C.d).length, all: n + 1, over: !!C.d[n], end: !!C.d[n] && r.ch.length >= Object.keys(TOPICS).length }; }
+export function where() { const r = road(), c = r.ch.length - 1, C = r.ch[c], n = C.s.length, i = ord(C).slice(0, n).filter(k => C.d[k]).length; return { c, i, n, done: Object.keys(C.d).length, all: n + 1, over: !!C.d[n], end: !!C.d[n] && r.ch.length >= Object.keys(TOPICS).length }; }
 /** the land the player is in, without making a road when there is none yet */
 export const landNow = () => Math.max(0, ((state.road && state.road.ch) || []).length - 1);
-export const chapters = () => road().ch; export const points = () => road().pts || 0; export const isDone = (c, i) => !!(road().ch[c] && road().ch[c].d[i]);
+export const chapters = () => road().ch; export const points = () => road().pts || 0; export const isDone = (c, v) => { const C = road().ch[c]; return !!(C && C.d[ord(C)[v]]); };
+/** was this step done somewhere else, not on the Path itself? */
+export const elsewhere = (c, v) => { const C = road().ch[c], d = C && C.d[ord(C)[v]]; return (d && d.by) || ''; };
 export const nextStep = () => { const w = where(); return w.end ? null : { ...step(w.c, w.i), at: w }; };
 /** starts a step */
 export const start = (S, nav) => nav(...(typeof S.go === 'function' ? S.go() : S.go));
 /** a step is finished. the picture of the road shows it when the player comes back to it */
 export function roadDone(at, res) {
-  if (!at || !state.road || !state.road.ch[at.c]) return; const C = state.road.ch[at.c], first = !C.d[at.i]; C.d[at.i] = { at: Date.now(), res }; if (first) { state.road.pts = (state.road.pts || 0) + 10; state.road.new = { ...at, res }; xp(10, 'road'); }
+  if (!at || !state.road || !state.road.ch[at.c]) return; const C = state.road.ch[at.c], first = !C.d[at.i]; C.d[at.i] = { at: Date.now(), res }; if (first) { const o = (state.road.own = state.road.own || {}), k = kindOf(C, at.i); if (k) o[k] = (o[k] || 0) + (k === 'pz' ? 5 : 1); state.road.pts = (state.road.pts || 0) + 10; state.road.new = { c: at.c, i: ord(C).indexOf(at.i), res }; xp(10, 'road'); }
   if (first && at.i >= C.s.length) grow(); save();
 }
 /** what happened since the last look at the road, once */
 export function news() { const n = state.road && state.road.new; if (n) { delete state.road.new; save(); } return n || null; }
+
+// ---------- whatever somebody does anywhere in the app moves Honse on
+const KIND_OF = { les: 'les', op: 'les', pz: 'pz', dr: 'pz', mine: 'pz', prac: 'gm' }, FUN = ['ride', 'base', 'solo'];
+/** what kind of work a step is: a lesson, puzzles, a match, or one of the other games */
+const kindOf = (C, i) => { if (i >= C.s.length) return 'gm'; const s = C.s[i]; return s.k === 'mode' ? (FUN.includes(s.id) ? 'fn' : s.id === 'rush' ? 'pz' : 'gm') : KIND_OF[s.k]; };
+/** everything that was ever done, in four numbers */
+const counters = () => { const F = state.fun || {}, c = F.cnt || {}; return { les: Object.keys(state.done || {}).length + Object.keys(state.book || {}).length, pz: Math.max((state.puz.seen || []).length, c.pz || 0), gm: Math.max(c.g || 0, state.games.filter(g => g.bot && g.bot !== 'chesscom').length), fn: ((F.base || {}).n || 0) + ((F.ride || {}).n || 0) + Math.floor(Object.keys((F.solo || {}).st || {}).length / 3) }; };
+const NAME = { les: ['lesson', 'lessons'], pz: ['round of puzzles', 'rounds of puzzles'], gm: ['match', 'matches'], fn: ['other game', 'other games'] };
+/** looks at what happened in the other tabs, and lets it count. gives back how many steps that was, and tells the Path to show it */
+export function credit() {
+  const r = state.road; if (!r || !r.ch || !r.ch.length) return 0; const N = counters(), first = !r.cr, was = r.cr || { les: 0, pz: 0, gm: 0, fn: 0 }, own = r.own || {}, bank = (r.bank = r.bank || {}); if (first) for (const C of r.ch) for (const k of Object.keys(C.d)) { const q = kindOf(C, +k); own[q] = (own[q] || 0) + (q === 'pz' ? 5 : 1); }
+  let any = false; for (const k in N) { const d = Math.max(0, N[k] - (was[k] || 0) - (own[k] || 0)); if (d) { bank[k] = (bank[k] || 0) + d; any = true; } } const moved = first || Object.keys(own).length || Object.keys(N).some(k => N[k] !== was[k]); r.cr = N; r.own = {}; const from = where(), did = {}; let n = 0, t = Date.now();
+  const cost = k => (k === 'pz' ? 5 : 1), mark = (C, i, k) => { C.d[i] = { at: t++, by: k }; r.pts = (r.pts || 0) + 10; did[k] = (did[k] || 0) + 1; n++; };
+  for (let g = 0; g < 80; g++) {
+    const C = r.ch[r.ch.length - 1], L = C.s.length, open = Array.from({ length: L }, (_, i) => i).filter(i => !C.d[i]); if (C.d[L]) { if (!grow()) break; continue; }
+    // exactly this lesson or this opening was done somewhere else
+    const same = open.find(i => (C.s[i].k === 'les' && state.done[C.s[i].id] && !C.s[i].old) || (C.s[i].k === 'op' && state.book[C.s[i].id])); if (same !== undefined) { mark(C, same, 'les'); if (bank.les) bank.les--; continue; }
+    // the guard was beaten in the tower: the gate is open as soon as the rest is done
+    if (!open.length) { const T = state.tower[C.g]; if (T && T.w) { mark(C, L, 'gm'); if (bank.gm) bank.gm--; continue; } break; }
+    const k = ['gm', 'pz', 'fn'].find(k => (bank[k] || 0) >= cost(k) && open.some(i => kindOf(C, i) === k)) || ['pz', 'gm', 'fn'].find(k => (bank[k] || 0) >= cost(k) && open.some(i => kindOf(C, i) !== 'les')); if (!k) break;
+    const i = open.find(i => kindOf(C, i) === k) ?? open.find(i => kindOf(C, i) !== 'les'); bank[k] -= cost(k); mark(C, i, k);
+  }
+  for (const k in bank) bank[k] = Math.min(bank[k], k === 'pz' ? 40 : 8); // what is too much for this land waits for the next one, but not forever
+  if (n) { r.new = { c: from.c, i: Math.max(0, from.i - 1), n: (r.new && r.new.n ? r.new.n : 0) + n, from: r.new && r.new.n ? r.new.from : [from.c, from.i], did: Object.entries(did).map(([k, v]) => `${v} ${NAME[k][v > 1 ? 1 : 0]}`) }; xp(Math.min(30, n * 5), 'road'); } if (n || any || moved) save(); return n;
+}
