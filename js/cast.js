@@ -38,7 +38,9 @@ export const flaps = (c, k) => TALKS.includes(k) || (LT.includes(k) && k !== 'bl
 /** what they wear: Miku and Lumi each have a wardrobe of their own */
 const EVERY = ['', 'honse', 'win', 'neon', 'sea', 'witch', 'space', 'sakura', 'stream', 'moth', 'rain', 'lab', 'dark', 'sleep', 'gry'];
 /** what she wears. 'day': something else every day, the same on the phone and on the laptop */
-export const wears = c => { const f = (c === 'lumi' ? state.set.fit : c === '' ? state.set.mfit : '') || ''; if (f !== 'day') return f; const d = new Date(); return EVERY[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % EVERY.length]; };
+export const wears = c => { const f = (c === 'lumi' ? state.set.fit : c === '' ? state.set.mfit : '') || ''; if (f !== 'day') return f; const d = new Date(); const t = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), s = state.set; return s.mrd === t && EVERY.includes(s.mrnd) ? s.mrnd : EVERY[(t * 7 + 3) % EVERY.length]; };
+/** throws the dice: something else than what she wears right now */
+export function surprise() { const d = new Date(), now = wears(''), L = EVERY.filter(k => k !== now); state.set.mrnd = L[Math.floor(Math.random() * L.length)]; state.set.mrd = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); return state.set.mrnd; }
 export const sheetOf = (c, t, f = wears(c)) => (c === 'lumi' ? `img/lumi/${f || 'n'}` : `img/co/${c || 'miku'}${f ? '_' + f : ''}`) + (t ? '_t' : '') + '.webp';
 const BL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 /** [picture, style] of a face. t: with an open mouth, f: other clothes than now */

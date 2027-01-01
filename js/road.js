@@ -9,6 +9,7 @@ import { BOTS, botById, near } from './bots.js';
 import { practice, PRAC } from './starts.js';
 import { REP } from '../data/repertoire.js';
 import { MODES, why } from './guide.js';
+import { needsClock } from './clock.js';
 
 /** what a chapter can be about. sk: habits it repairs, les: its lessons in a good order, plan: what stands on the road (L lesson, P:theme five puzzles, D:drill one minute, M own mistakes, G:kind a real position to play, O:line an opening, X:mode one of the other games, where it helps) */
 export const TOPICS = {
@@ -21,7 +22,7 @@ export const TOPICS = {
 };
 const SAID = {};
 const PZ = { hangingPiece: 'One of their pieces stands there with nobody protecting it. Find it and take it!', defensiveMove: 'They want something from you. Find the move that stops it.', capturingDefender: 'Their piece has only one friend. Take the friend first!', trappedPiece: 'One of their pieces has nowhere to go. Catch it!', opening: 'Little tricks that happen right after the start.', fork: 'One of your pieces can attack two of theirs at once.', pin: 'A piece that cannot move because of what stands behind it.', discoveredAttack: 'Move one piece, and the one behind it attacks.', mateIn1: 'One move, and the game is over. Find it!', backRankMate: 'Their king is locked in behind his own pawns.', mateIn2: 'Two moves to checkmate. Start with every check.', kingsideAttack: 'Their king looks lonely. Go and get him!', pawnEndgame: 'Only kings and pawns. Every single step counts.', promotion: 'Your pawn wants to become a queen. Help it!' };
-const DR = { safe: ['Safe or not?', 'An arrow shows a move. Does the piece survive there?'], threat: ['Under attack', 'Which of your pieces is in danger? Tap it, fast!'], free: ['Free stuff', 'One of their pieces can be taken for nothing. Tap it, fast!'], knight: ['Knight run', 'Bring the knight to the star without getting caught.'] };
+const DR = { safe: ['Safe or not?', 'An arrow shows a move. Does the piece survive there?'], threat: ['Under attack', 'Which of your pieces is in danger? Tap it, fast!'], free: ['Free stuff', 'One of their pieces can be taken for nothing. Tap it, fast!'], knight: ['Knight run', 'Bring the knight to the star without getting caught.'], fast: ['Fast or slow?', 'Just play, or stop and think? Decide at a glance.'], ten: ['Seconds per move', 'Ten healthy moves, each one before the time is up.'] };
 const line = id => { for (const r of REP) for (const l of r.lines) if (l.id === id) return { r, l }; return null; };
 
 const road = () => { const r = (state.road = state.road || { ch: [], pts: 0 }), C = r.ch[r.ch.length - 1]; if (!C) grow(); else if (!C.v && YOU) older(r, C); return r; };
@@ -34,6 +35,8 @@ function grow() {
   const r = state.road, used = r.ch.map(c => c.t), k = rank().find(x => !used.includes(x)); if (!k) return null; const T = TOPICS[k], S = (YOU && YOU.ins && YOU.ins.skills) || {}, F = [...T.sk].sort((a, b) => ((S[b] && S[b].w) || 0) - ((S[a] && S[a].w) || 0)), need = F.filter(x => S[x]).map(x => lesNow(SKILLS[x].lesson));
   const all = [...new Set(T.les.filter(id => lessonById(id)).map(lesNow))], L = [...all.filter(id => !state.done[id])].sort((a, b) => (need.includes(b) ? 1 : 0) - (need.includes(a) ? 1 : 0)); for (const id of all) if (!L.includes(id)) L.push(id); let li = 0;
   const s = T.plan.map(p => { const [a, b] = p.split(':'); if (a === 'L') return { k: 'les', id: L[li++ % L.length] }; if (a === 'P') return { k: 'pz', id: b }; if (a === 'D') return { k: 'dr', id: b }; if (a === 'O') return { k: 'op', id: b }; if (a === 'G') return { k: 'prac', id: b }; if (a === 'X') return { k: 'mode', id: b }; const w = k === 'end' ? { ph: 'endgame' } : k === 'mid' ? { ph: 'middlegame' } : { sk: F.find(x => mine(x, 2).length >= 2) }; return (w.ph ? mine(null, 2, w.ph).length : w.sk) ? { k: 'mine', ...w } : { k: 'mine' }; });
+  // somebody who loses games to the clock trains that in every chapter
+  if (needsClock()) s.splice(Math.min(3, s.length), 0, { k: 'dr', id: r.ch.length % 2 ? 'ten' : 'fast' });
   // the guard of the gate: the next one from the tower nobody has beaten yet, somebody else in every chapter
   const taken = r.ch.map(c => c.g), g = (BOTS.find(b => !b.secret && b.id !== 'fish' && !taken.includes(b.id) && !(state.tower[b.id] && state.tower[b.id].w) && near(b)) || BOTS.find(b => !b.secret && b.id !== 'fish' && !taken.includes(b.id) && !(state.tower[b.id] && state.tower[b.id].w)) || BOTS.find(b => !b.secret && b.id !== 'fish' && !taken.includes(b.id)) || BOTS[0]).id;
   r.ch.push({ t: k, s, g, d: {}, v: 2 }); save(); return r.ch[r.ch.length - 1];
@@ -43,7 +46,7 @@ export function step(c, i) {
   const C = road().ch[c], at = { c, i }, y = x => why(x, TOPICS[C.t], C.t); if (i >= C.s.length) { const b = botById(C.g); return { y: y({ k: 'gate' }), k: 'gate', bot: b, t: `${b.name} guards the gate`, s: `Play against ${b.name}. The gate opens, win or lose.`, ic: 'swords', col: b.col, min: 10, go: ['game', { bot: b.id, me: Math.random() < .5 ? 'w' : 'b', clock: null, coach: true, road: at }], btn: `Play ${b.name}` }; }
   const x = { ...C.s[i], y: y(C.s[i]) }; if (x.k === 'mode') { const M = MODES[x.id]; return { ...x, t: M.t, s: `${M.s} ${M.r}`, ic: M.ic, col: M.col, min: M.min, go: () => M.go({ road: at }), tag: 'Game' }; } if (x.k === 'les') { const l = lessonById(x.id); return { ...x, t: l.t, s: `${l.s ? `${l.s.replace(/[.!?]?$/, x => x || '.')} ` : ''}Miku shows you how in a short lesson.`, ic: 'graduation-cap', col: '#ffc94d', min: 4, go: ['lesson', { id: x.id, road: at }], tag: 'Lesson' }; }
   if (x.k === 'pz') return { ...x, t: TH[x.id][0], s: `Five puzzles. ${PZ[x.id] || ''}`, ic: 'puzzle', col: '#8fca57', min: 3, go: ['puzzle', { mode: 'theme', theme: x.id, n: 5, road: at }], tag: 'Puzzles' };
-  if (x.k === 'dr') return { ...x, t: DR[x.id][0], s: DR[x.id][1], ic: 'timer', col: '#5fb7e8', min: 1, go: ['drill', { d: x.id, road: at }], tag: 'One minute' };
+  if (x.k === 'dr') return { ...x, t: DR[x.id][0], s: DR[x.id][1], ic: 'timer', col: '#5fb7e8', min: 1, go: ['fast', 'ten'].includes(x.id) ? ['clock', { m: x.id, road: at }] : ['drill', { d: x.id, road: at }], tag: ['fast', 'ten'].includes(x.id) ? 'The clock' : 'One minute' };
   if (x.k === 'op') { const o = line(x.id); return { ...x, t: o.l.name, s: `The first moves of ${o.r.name}. Miku shows you every one.`, ic: 'book-open', col: '#ff9d6b', min: 4, go: ['opening', { line: x.id, road: at }], tag: 'Opening' }; }
   if (x.k === 'prac') return { ...x, t: PRAC[x.id][0], s: PRAC[x.id][1], ic: 'swords', col: '#b79cf2', min: 8, go: () => ['game', { ...practice(x.id), road: at }], tag: 'Game' };
   return { ...x, t: 'Fix your own mistakes', s: 'Three real moments from your games that went wrong. Do them again, better!', ic: 'rotate-ccw', col: '#ff8ac0', min: 3, go: ['puzzle', { mode: 'mine', n: 3, skill: x.sk, phase: x.ph, road: at }], tag: 'Your games' };

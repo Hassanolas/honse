@@ -1,5 +1,6 @@
 // Who is talking, in which mood, and how rude. Every short line of a coach is chosen here, so a new mood or a new coach is only one more table.
 // Miku's own cheerful lines live in miku.js and talk.js, The Rook's in rooktalk.js: they are used when this file has nothing better.
+import { fresh as one } from './said.js';
 import { state } from './store.js';
 import { MOODS } from './moods.js';
 import { NOBODY, SARGE, WISP } from './crew.js';
@@ -13,8 +14,7 @@ export const md = () => (state.set.md && MOODS[state.set.md] ? state.set.md : ''
 export const LOW = { rook: 1, sarge: 1, nobody: 1 };
 const crew = () => CREW[state.set.co] || null, mood = () => MOODS[md()].T || null, brutal = () => state.set.roast === 'brutal', base = () => (LOW[state.set.co] ? RX : MX);
 
-let used = [];
-const fresh = l => { const f = l.filter(t => !used.includes(t)), t = (f.length ? f : l)[Math.floor(Math.random() * (f.length || l.length))]; used.push(t); if (used.length > 40) used.shift(); return t; };
+const fresh = l => one(l);
 /** one line out of the tables that have some for it. get: table -> list, L: the tables, the first ones come more often */
 const from = (L, get) => { const P = L.filter(Boolean).map(get).filter(l => l && l.length); if (!P.length) return null; let i = 0; while (i < P.length - 1 && Math.random() > .62) i++; return fresh(P[i]); };
 const mine = get => from([mood(), crew()], get), sure = l => (typeof l === 'string' ? [l] : l);

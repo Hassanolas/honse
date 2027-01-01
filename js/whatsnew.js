@@ -3,6 +3,12 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01c', t: 'Beat the clock', items: [
+    ['timer', 'Beat the clock', 'For everybody who runs out of time: three exercises, and a look at where your time goes', ['clock']],
+    ['message-circle', 'Miku has 400 new lines', 'She does not repeat herself any more, and sometimes she just stays quiet', ['settings', { tab: 'miku' }]],
+    ['swords', 'Nobody waits for her', 'The other side plays while she is still talking. You can change that under Coach', ['play']],
+    ['dices', 'Surprise me', 'Another outfit with every tap', ['settings', { tab: 'miku' }]],
+  ] },
   { id: '2027-01-01b', t: 'She shows you why', items: [
     ['shirt', 'Eight new outfits for Miku', 'A horse hat, a witch, a night runner, pyjamas and more. In Settings, under Coach', ['settings', { tab: 'miku' }]],
     ['palette', 'Four new complete looks', 'And three boards: cherry petals, laboratory, lamplight', ['settings', { tab: 'look' }]],

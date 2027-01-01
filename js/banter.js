@@ -3,6 +3,8 @@ import { state } from './store.js';
 import { typeOf } from './chess.js';
 import { md } from './persona.js';
 import { wears } from './cast.js';
+import { fresh as one } from './said.js';
+import { MORE_M } from './lines.js';
 
 const M = {
   p: ['A tiny step. Very dramatic.', 'Pawn go brrr.', 'That pawn has big dreams.', 'Little guy on a mission!', 'He can never go back, you know. That is kind of deep.', 'One small step for a pawn.'],
@@ -25,6 +27,7 @@ const M = {
   poker: ['I say nothing.', 'My lips are sealed. With glue.', 'Do not look at my face. My face says nothing.', 'Interesting. Very interesting.', 'Hmm! No comment!', 'I know something. Or do I?', 'Whistling. Casually.'],
   talk: ['Chat, is this real?', 'Clip that. Somebody clip that.', 'No thoughts. Just pawns.', 'We listen and we do not judge. I judge a little.', 'Plot twist!', 'This board has lore.', 'Side quest unlocked.', 'The math is not mathing. Or maybe it is.', 'Somebody is humming behind that wall. I hope he sells maps.', 'The cake is not here. I checked.', 'You can leave any time. I just would not. Hehe.', 'I put headphones on the king. He likes sad songs.', 'Coin for the locker, light for the angel. I forgot what I came for.', 'My last two brain cells are playing each other.', 'I am not crying. My eyes are just low resolution.', 'Achievement unlocked: stared at the board.', 'Loading a clever comment. Failed.', 'Are you still watching? I am.', 'Two truths and a lie: I sing, I sparkle, I am calm.', 'If I had a leek for every move, I would have a soup.', 'Elevator music. Doo doo doo.', 'My hair is longer than this game.', 'Drink some water. Idol\'s orders.', 'Do the pieces talk about us at night? I think they do.', 'I named all your pawns. They are all called Steve.', 'This is the good part. I say that about every part.', 'Somewhere, somebody is playing checkers. Sad.', 'I practised my surprised face for this.', 'I bet the rooks are secretly friends.', 'It is so quiet. Very liminal in here.', 'I was singing in my head. Did you say something?', 'If you win, I eat a leek. If you lose, I also eat a leek.', 'I blinked. What did I miss?', 'I am not nervous. You are nervous.', 'This is where the music gets faster.', 'I had a dream like this. There was more soup.', 'Skip intro.', 'I hid something in this game. No, I did not. Or did I?', 'Somebody left the door to the basement open.', 'Tell me when it is over. Or do not. I like the suspense.'],
 };
+for (const k of Object.keys(MORE_M)) M[k] = [...(M[k] || []), ...MORE_M[k]];
 /** what Miku says about the clothes she wears right now */
 const WEAR = {
   win: ['My scarf is longer than this game.', 'Cold hands, warm heart, hot cocoa.', 'Can somebody knit a hat for the rook?'],
@@ -58,14 +61,14 @@ export const BANTER = [...Object.values(M).flat(), ...Object.values(WEAR).flat()
 export const BANTER_OF = { miku: [...Object.values(M).flat(), ...Object.values(WEAR).flat()], ...Object.fromEntries(Object.entries(X).map(([k, t]) => [k, Object.values(t).flat()])) };
 
 const MOOD = { check: 'shock', lostq: 'scream', lost: 'oops', lostp: 'oops', trade: 'neutral', castle: 'sus', promo: 'shock', tookq: 'mind', took: 'hype', tookp: 'happy', check2: 'happy', castle2: 'thumb', goon: 'neutral', poker: 'sus' }, BIG = ['check', 'promo', 'lostq', 'lost', 'castle', 'tookq', 'castle2'], SMALL = ['lostp', 'trade', 'took', 'tookp', 'check2'];
-let used = [];
-const fresh = L => { const f = L.filter(t => !used.includes(t)), P = f.length ? f : L, t = P[Math.floor(Math.random() * P.length)]; used.push(t); if (used.length > 70) used.shift(); return t; };
+/** a line she did not say lately. rather nothing than the same one again */
+const fresh = L => one(L, true);
 /** a line for something that happened, in the voice of whoever sits there now */
 function line(ev, mine) {
   const co = state.set.co, T = [X[md()], X[co]].filter(Boolean); if (!T.length) { const w = ev === 'talk' && !co && WEAR[wears('')]; return w && Math.random() < .3 ? fresh(w) : M[ev] ? fresh(M[ev]) : null; }
   const k = ev === 'goon' ? 'goon' : ['talk', 'poker'].includes(ev) ? 'talk' : ev === 'check' ? 'check' : /^lost/.test(ev) ? 'lost' : /^took/.test(ev) ? 'took' : mine ? 'mine' : 'their', t = T[T.length > 1 && Math.random() > .6 ? 1 : 0]; return fresh(t[k]);
 }
-export const goOn = () => ({ text: line('goon'), mood: 'neutral' });
+export const goOn = () => { const t = line('goon'); return t ? { text: t, mood: 'neutral' } : null; };
 /** what just happened on the board, in one word */
 function happened(prev, n, mine) {
   const m = n.m, c = m.cap && typeOf(m.cap), t = typeOf(m.piece); if (mine) return c === 'q' ? 'tookq' : n.pos.inCheck() ? 'check2' : m.castle ? 'castle2' : c ? (c === 'p' ? 'tookp' : 'took') : t + '2';
@@ -73,7 +76,7 @@ function happened(prev, n, mine) {
 }
 /** maybe a remark about this move: {text, mood, loud}. she does not comment on everything */
 export function banter(g, prev, n, mine) {
-  const R = state.set.refs || 'some'; if (R === 'off') return null; const lots = R === 'lots', ply = g.nodes.length, gap = ply - (g.bnt ?? -3), ev = happened(prev, n, mine), p = BIG.includes(ev) ? (lots ? 1 : .8) : SMALL.includes(ev) ? (lots ? .85 : .5) : gap < 2 && !lots ? 0 : lots ? .5 : .26;
+  const R = state.set.refs || 'some'; if (R === 'off') return null; const lots = R === 'lots', ply = g.nodes.length, gap = ply - (g.bnt ?? -3), ev = happened(prev, n, mine), p = BIG.includes(ev) ? (lots ? 1 : .8) : SMALL.includes(ev) ? (lots ? .85 : .5) : gap < 2 && !lots ? 0 : lots ? .5 : .2;
   let k = Math.random() < p ? ev : gap > 3 && Math.random() < (lots ? .6 : .34) ? (Math.random() < .14 ? 'poker' : 'talk') : ''; if (!k) return null; const text = line(k, mine); if (!text) return null; g.bnt = ply; const L = ['happy', 'talk', 'neutral', 'happy', 'think'];
   return { text, mood: MOOD[k] || L[Math.floor(Math.random() * L.length)], loud: BIG.includes(k) };
 }

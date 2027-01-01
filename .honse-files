@@ -4,6 +4,7 @@ css/app.css
 css/games.css
 css/path.css
 data/against.js
+data/clock.json
 data/course.js
 data/openings.json
 data/puzzles.json
@@ -463,6 +464,7 @@ js/cast.js
 js/chains.js
 js/chess.js
 js/chesscom.js
+js/clock.js
 js/cloud.js
 js/cloudcfg.js
 js/coach.js
@@ -492,6 +494,7 @@ js/intro.js
 js/labels.js
 js/lands.js
 js/learn.js
+js/lines.js
 js/looks.js
 js/maia-worker.js
 js/match.js
@@ -526,6 +529,7 @@ js/rival.js
 js/road.js
 js/rooktalk.js
 js/rude.js
+js/said.js
 js/say.js
 js/scene.js
 js/seek.js
@@ -640,7 +644,14 @@ voice/173.mp3
 voice/174.mp3
 voice/175.mp3
 voice/176.mp3
+voice/177.mp3
+voice/178.mp3
+voice/179.mp3
 voice/18.mp3
+voice/180.mp3
+voice/181.mp3
+voice/182.mp3
+voice/183.mp3
 voice/19.mp3
 voice/2.mp3
 voice/20.mp3
@@ -816,6 +827,7 @@ voice/R72.mp3
 voice/R73.mp3
 voice/R74.mp3
 voice/R75.mp3
+voice/R76.mp3
 voice/R8.mp3
 voice/R9.mp3
 voice/bots.json

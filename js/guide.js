@@ -11,6 +11,7 @@ import { KINDS, LEAVE, funGame } from './variants.js';
 import { nextBot, diff } from './tower.js';
 import { practice } from './starts.js';
 import { esc, icon } from './ui.js';
+import { needsClock, times } from './clock.js';
 
 const S = () => (YOU && YOU.ins && YOU.ins.skills) || {}, G = () => (YOU && YOU.ins && YOU.ins.n) || 0, x = n => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
 /** a habit, as something that happened */
@@ -29,7 +30,7 @@ const TOPIC = { safe: 'Beginners mostly lose because they lose pieces.', free: '
 export function why(s, T, id) {
   const in_ = L => habit(worst(L)); let r = '';
   if (s.k === 'gate') return 'Win or lose, the next land opens.'; if (s.k === 'mine') return 'These moves really happened, in your own games.';
-  if (s.k === 'les') r = in_(Object.keys(SKILLS).filter(k => SKILLS[k].lesson === s.id || WENT[SKILLS[k].lesson] === s.id)); else if (s.k === 'dr') r = in_(Object.keys(SKILLS).filter(k => SKILLS[k].drill === s.id)); else if (s.k === 'pz') r = in_(T.sk.filter(k => SKILLS[k].themes.includes(s.id)));
+  if (s.k === 'les') r = in_(Object.keys(SKILLS).filter(k => SKILLS[k].lesson === s.id || WENT[SKILLS[k].lesson] === s.id)); else if (s.k === 'dr' && ['fast', 'ten'].includes(s.id)) { const t = times(); return t && t.lost ? `${t.lost} of your last ${t.n} games were lost on time.` : 'So that your time is there when you need it.'; } else if (s.k === 'dr') r = in_(Object.keys(SKILLS).filter(k => SKILLS[k].drill === s.id)); else if (s.k === 'pz') r = in_(T.sk.filter(k => SKILLS[k].themes.includes(s.id)));
   else if (s.k === 'prac') { const P = YOU && YOU.ins && YOU.ins.phase, all = P ? P.opening + P.middlegame + P.endgame : 0; return s.id === 'middle' && all && P.middlegame / all > .5 ? 'Most of what you lose, you lose in the middle game.' : s.id === 'end' ? 'Win this kind of game, and every lead is worth more.' : TOPIC[id]; }
   else if (s.k === 'op') return 'Then the first moves go by themselves.'; else if (s.k === 'mode') { const M = MODES[s.id]; return in_(M.sk) || `Good for ${M.gd}.`; }
   return r || in_(T.sk) || TOPIC[id];
@@ -80,6 +81,7 @@ export function gamePick(nav) {
 export function funPick(nav) {
   const m = bestMinute(), L = []; if (state.puz.daily !== day()) L.push({ t: 'Puzzle of the day', s: 'A new one every day', ic: 'calendar', col: '#5fb7e8', min: 1, f: () => nav('puzzle', { mode: 'daily' }) });
   const M = k => ({ t: MODES[k].t, s: `Good for ${MODES[k].gd}`, ic: MODES[k].ic, col: MODES[k].col, min: MODES[k].min, pic: MODES[k].pic, f: () => nav(...MODES[k].go({})) }); const by = Object.keys(MODES).sort((a, b) => helps(MODES[b].sk) - helps(MODES[a].sk));
+  if (needsClock()) L.unshift({ t: 'Beat the clock', s: 'You lose games on time. Two minutes against that.', ic: 'timer', col: '#5fb7e8', min: 2, f: () => nav('clock', { m: (state.clk && state.clk.fastn || 0) <= (state.clk && state.clk.tenn || 0) ? 'fast' : 'ten' }) });
   L.push({ t: MINUTE[m][0], s: MINUTE[m][1], ic: MINUTE[m][2], col: '#ff8ac0', min: 1, f: () => nav('drill', { d: m }) }, ...by.map(M)); const P = state.pick && state.pick.d === day() ? state.pick : (state.pick = { d: day(), i: 0 }); return L[P.i % L.length];
 }
 /** not this one? another one */
