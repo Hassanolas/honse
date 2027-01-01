@@ -23,7 +23,7 @@ export const LANDS = [
 ];
 export const landOf = c => LANDS[Math.max(0, c) % LANDS.length];
 /** how the lands are made: real things and light, drawn with ink, or little squares */
-export const STYLES = { '3d': ['3D', 'box'], ink: ['Drawn', 'pencil'], px: ['Pixels', 'grid-2x2'] };
+export const STYLES = { '3d': ['3D', 'box'], ink: ['2D drawn', 'pencil'], px: ['2D pixels', 'grid-2x2'] };
 export const styleNow = () => (STYLES[state.set.lnd] ? state.set.lnd : '3d');
 /** the places in the picture of a land, in units: [from the middle, from the lower edge]. the last one is the gate */
 export const places = c => { const { n } = landOf(c), P = Array.from({ length: GEO.N }, (_, i) => [1.95 * Math.sin(i * 1.12 + 1.1 + n * 2.1) * (i === GEO.N - 1 ? .72 : 1), GEO.LOW + i * GEO.GAP]); return [...P, [0, GEO.LOW + GEO.N * GEO.GAP + .55]]; };

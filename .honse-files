@@ -459,6 +459,7 @@ img/toon/wQ.svg
 img/toon/wR.svg
 index.html
 js/account.js
+js/acts.js
 js/after.js
 js/again.js
 js/album.js
@@ -526,6 +527,7 @@ js/insights.js
 js/intro.js
 js/labels.js
 js/lands.js
+js/larp.js
 js/learn.js
 js/lens.js
 js/line.js

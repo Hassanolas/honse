@@ -15,15 +15,23 @@ const EASE = 'cubic-bezier(.3,.9,.4,1)';
 /** pieces are moved from the corner of the board to their square. so whatever turns or grows has to do it around the square, not around that corner */
 export const spin = (p, frames, opt) => { const m = /translate\((-?[\d.]+)%,\s*(-?[\d.]+)%\)/.exec(p.style.transform), o = m ? `${+m[1] + 50}% ${+m[2] + 50}%` : '50% 50%'; return p.animate(frames.map(f => ({ transformOrigin: o, ...f })), opt); };
 /** how a piece walks. p: the element, ms: how long the way takes */
-export function walk(p, ms) {
-  if (calm()) return; const g = gait(), o = { duration: ms, easing: 'ease-out' };
+export function walk(p, ms, dx = 0, dy = 0) {
+  if (calm()) return; const g = gait(), o = { duration: ms, easing: 'ease-out' }, k = (p.dataset.p || '').toUpperCase(), L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+  // the horse always jumps, whatever it is made of
+  if (k === 'N' && g !== 'steps' && g !== 'quick') return void spin(p, [{ translate: '0 0', scale: '1 1', rotate: '0deg', easing: 'ease-out' }, { translate: '0 -62%', scale: '1.14 1.14', rotate: `${-ux * 8}deg`, offset: .44, easing: 'ease-in' }, { translate: '0 0', scale: '1.13 .84', rotate: '0deg', offset: .8, easing: 'ease-out' }, { translate: '0 0', scale: '1 1', rotate: '0deg' }], { duration: ms + 130 });
+  if (g === 'slide') {
+    if (k === 'P') return void spin(p, [{ rotate: '0deg', translate: '0 0', scale: '1 1' }, { rotate: `${-7 + ux * 4}deg`, translate: '0 -12%', offset: .3 }, { rotate: '5deg', translate: '0 0', scale: '1.05 .94', offset: .68 }, { rotate: '0deg', translate: '0 0', scale: '1 1' }], { duration: ms + 90, easing: 'ease-in-out' });
+    if (k === 'K') return void spin(p, [{ rotate: '0deg' }, { rotate: '-8deg', translate: '0 -5%', offset: .28 }, { rotate: '7deg', translate: '0 -5%', offset: .6 }, { rotate: '0deg', translate: '0 0' }], { duration: ms + 200, easing: 'ease-in-out' });
+    // the ones that slide lean into it, and brake
+    const b = Math.min(13, 3 + L * 2); return void spin(p, [{ translate: '0 0', rotate: '0deg' }, { translate: '0 0', rotate: `${-ux * b * .7}deg`, offset: .3 }, { translate: `${(ux * b).toFixed(1)}% ${(uy * b).toFixed(1)}%`, rotate: `${(ux * b * .8).toFixed(1)}deg`, offset: .66 }, { translate: `${(-ux * b * .25).toFixed(1)}% ${(-uy * b * .25).toFixed(1)}%`, rotate: `${(-ux * b * .25).toFixed(1)}deg`, offset: .86 }, { translate: '0 0', rotate: '0deg' }], { duration: ms + 150, easing: 'ease-out' });
+  }
   if (g === 'hop') spin(p, [{ translate: '0 0', scale: '1 1' }, { translate: '0 -30%', scale: '1.05 1.07', offset: .42 }, { translate: '0 0', scale: '1.1 .88', offset: .82 }, { translate: '0 0', scale: '1 1' }], { ...o, duration: ms + 70 });
   else if (g === 'swim') spin(p, [{ rotate: '0deg' }, { rotate: '-7deg', offset: .25 }, { rotate: '6deg', offset: .55 }, { rotate: '-3deg', offset: .8 }, { rotate: '0deg' }], { ...o, duration: ms + 120 });
   else if (g === 'wobble') spin(p, [{ rotate: '0deg', translate: '0 0' }, { rotate: '9deg', translate: '0 -9%', offset: .3 }, { rotate: '-8deg', translate: '0 0', offset: .6 }, { rotate: '5deg', offset: .8 }, { rotate: '0deg', translate: '0 0' }], { ...o, duration: ms + 170 });
   else if (g === 'swing') spin(p, [{ rotate: '0deg', translate: '0 0' }, { rotate: '0deg', translate: '0 -22%', offset: .22 }, { rotate: '-13deg', translate: '0 -20%', offset: .5 }, { rotate: '9deg', translate: '0 -4%', offset: .74 }, { rotate: '-4deg', translate: '0 0', offset: .9 }, { rotate: '0deg', translate: '0 0' }], { ...o, duration: ms + 260 });
   else if (g === 'float') spin(p, [{ translate: '0 0', opacity: 1, scale: '1 1' }, { translate: '0 -17%', opacity: .5, scale: '.96 1.06', offset: .38 }, { translate: '0 -9%', opacity: .8, scale: '1 1', offset: .74 }, { translate: '0 0', opacity: 1, scale: '1 1' }], { duration: ms + 280, easing: 'ease-in-out' });
   else if (g === 'jelly') spin(p, [{ scale: '1 1' }, { scale: '.9 1.12', offset: .25 }, { scale: '1.13 .85', offset: .55 }, { scale: '.95 1.06', offset: .76 }, { scale: '1.03 .98', offset: .9 }, { scale: '1 1' }], { ...o, duration: ms + 240 });
-  else if (g === 'stutter') spin(p, [{ translate: '0 0', opacity: 1 }, { translate: '7% -3%', opacity: .35, offset: .3 }, { translate: '-6% 2%', opacity: 1, offset: .31 }, { translate: '4% 0', opacity: .6, offset: .62 }, { translate: '0 0', opacity: 1, offset: .63 }, { translate: '0 0', opacity: 1 }], { duration: ms, easing: 'steps(6)' });
+  else if (g === 'stutter') spin(p, [{ translate: '0 0', rotate: '0deg' }, { translate: '0 -6%', rotate: `${(-ux * 9).toFixed(1)}deg`, offset: .3 }, { translate: '0 0', rotate: `${(ux * 7).toFixed(1)}deg`, scale: '1.04 .95', offset: .68 }, { translate: '0 0', rotate: '0deg' }], { duration: ms + 130, easing: 'ease-in-out' }); /* heavy things: they tip, and stand */
 }
 /** a new game: the pieces come onto the board, every set in its own way. els: [square, element], xy: where a square lies */
 export function arrive(els, xy) {

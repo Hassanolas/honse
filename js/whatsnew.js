@@ -3,6 +3,20 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01q', t: 'The Path, tidier', items: [
+    ['map', 'A sign on every gate', 'It says what comes behind it', ['path']],
+    ['pencil', '2D lands', 'Tap the name at the top of the Path: 3D, drawn or pixels', ['path']],
+  ] },
+  { id: '2027-01-01p', t: 'Watch your pieces', items: [
+    ['swords', 'Everybody takes in their own way', 'Six ways, and sometimes something else happens', ['play']],
+    ['move', 'They walk like themselves', 'The horse jumps, the king waddles', ['play']],
+    ['settings', 'Too much?', 'Settings, Board: a show, serious, or short', ['settings', { tab: 'board' }]],
+  ] },
+  { id: '2027-01-01o', t: 'Pass as a player', items: [
+    ['venetian-mask', 'Nobody noticed until move 17', 'After every match: how long you passed', ['larp']],
+    ['copy', 'What to say', 'Two true sentences about your game, ready to copy', ['larp']],
+    ['message-circle', 'The words', '24 of them, and when to drop them', ['larp']],
+  ] },
   { id: '2027-01-01n', t: 'Black and roses', items: [
     ['moon', 'The cemetery', 'Right behind the dark forest', ['path']],
     ['music', 'The parade', 'Somebody is waiting for you there', ['path']],

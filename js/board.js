@@ -7,6 +7,7 @@ import { CLASS } from './coach.js';
 import { SETS, single, styleOf, cut } from './sets.js';
 import { state } from './store.js';
 import { walk, land, gone, gait, spin, arrive } from './setfx.js';
+import { take, startle, crownOff, actsOn } from './acts.js';
 
 let SET = 'p3', STY = '3d', INK = {}, job = 0;
 const fresh = () => { $$('.pc').forEach(p => { p.style.backgroundImage = pieceUrl(p.dataset.k || p.dataset.p); }); $$('img[data-pc]').forEach(i => { const u = src(i.dataset.pc); if (i.getAttribute('src') !== u) i.src = u; }); };
@@ -41,12 +42,12 @@ export class Board {
   /** show a position. o.move: the move that led here (animated), o.quiet: no sound */
   set(pos, o = {}) {
     const m = o.move, old = this.pos; this.root.classList.toggle('slow', !!o.slow); this.pos = pos; if (!(this.early && m && this.sel >= 0 && m.to !== this.sel)) this.sel = -1; this.last = m ? [m.from, m.to] : o.last || null; this.badge = null; this.arrows = o.arrows || []; this.lit = o.lit || []; this.extra = {}; this.user = []; this.lz = null; this.promoOff(); if (this.onpos) queueMicrotask(() => this.onpos());
-    const anim = o.anim !== false && !calm(), next = new Map();
+    const anim = o.anim !== false && !calm(), next = new Map(), now = performance.now(), quick = now - (this.tSet || 0) < 380; let show = null; this.tSet = now; if (this.act) this.act.end();
     if (m && old && this.els.has(m.from)) {
       const p = this.els.get(m.from), foe = m.enp ? m.to + (m.piece === 'P' ? -8 : 8) : m.to;
-      if (m.cap && this.els.has(foe)) { const d = this.els.get(foe); this.els.delete(foe); const [cx, cy, w] = this.center(foe), pop = () => { if (!anim) return d.remove(); gone(d, cx, cy, w, colorOf(m.cap)); }; if (o.slow && anim) setTimeout(pop, 380); else pop(); }
+      if (m.cap && this.els.has(foe)) { const d = this.els.get(foe); this.els.delete(foe); const [cx, cy, w] = this.center(foe); if (anim && !o.quiet && !o.slow && !quick && !this.rush && actsOn() !== 'off') { show = { p, a: m.piece, v: m.cap, ai: p.style.backgroundImage, vi: d.style.backgroundImage, from: this.xy(m.from), to: this.xy(m.to), at: foe === m.to ? null : this.xy(foe), dropped: !!o.dropped }; d.remove(); } else { const pop = () => { if (!anim) return d.remove(); gone(d, cx, cy, w, colorOf(m.cap)); }; if (o.slow && anim) setTimeout(pop, 380); else pop(); } }
       this.els.delete(m.from); this.els.set(m.to, p);
-      if (m.castle) { const h = m.piece === 'K' ? 0 : 56, a = m.castle === 'k' ? h + 7 : h, b = m.castle === 'k' ? h + 5 : h + 3; const r = this.els.get(a); if (r) { this.els.delete(a); this.els.set(b, r); } }
+      if (m.castle) { const h = m.piece === 'K' ? 0 : 56, a = m.castle === 'k' ? h + 7 : h, b = m.castle === 'k' ? h + 5 : h + 3; const r = this.els.get(a); if (r) { this.els.delete(a); this.els.set(b, r); if (anim && !o.quiet) { r.classList.add('top'); setTimeout(() => r.classList.remove('top'), 420); spin(r, [{ translate: '0 0', scale: '1 1' }, { translate: '0 -78%', scale: '1.12 1.12', offset: .45 }, { translate: '0 0', scale: '1.12 .86', offset: .8 }, { translate: '0 0', scale: '1 1' }], { duration: 400, easing: 'ease-in-out' }); } } }
       if (m.promo) this.wear(p, pos.b[m.to]);
     }
     // match what is there with what should be there
@@ -57,16 +58,18 @@ export class Board {
     this.els = next;
     for (const p of next.values()) if (p.classList.contains('fallen')) { p.classList.remove('fallen'); p.getAnimations().forEach(x => x.cancel()); }
     for (const [s, p] of next) { p.classList.toggle('still', !anim || !!(o.dropped && m && s === m.to)); this.put(p, s); }
-    if (m && next.get(m.to)) { const p = next.get(m.to); p.classList.add('top'); setTimeout(() => p.classList.remove('top'), o.slow ? 620 : 260); if (anim && gait() !== 'none') { const ms = o.slow ? 540 : gait() === 'quick' ? 90 : 190, f = this.center(m.from); if (!o.dropped) walk(p, ms); if (!o.quiet) setTimeout(() => { if (this.pos === pos) { const [x, y, w] = this.center(m.to); land(x, y, w, o.dropped ? null : f); } }, o.dropped ? 20 : ms - 40); } }
-    if (m && !o.quiet) { if (o.slow && anim) setTimeout(() => { if (this.pos === pos) this.noise(m, pos, o); }, 400); else this.noise(m, pos, o); }
+    if (m && next.get(m.to)) { const p = next.get(m.to); p.classList.add('top'); setTimeout(() => p.classList.remove('top'), o.slow ? 620 : 260); if (anim && gait() !== 'none') { const ms = o.slow ? 540 : gait() === 'quick' ? 90 : 190, f = this.center(m.from); if (!o.dropped && !show) { const [x0, y0] = this.xy(m.from), [x1, y1] = this.xy(m.to); walk(p, ms, x1 - x0, y1 - y0); } if (!o.quiet && !show) setTimeout(() => { if (this.pos === pos) { const [x, y, w] = this.center(m.to); land(x, y, w, o.dropped ? null : f); } }, o.dropped ? 20 : ms - 40); } }
+    if (show) { show.p.classList.add('still'); const hit = take(this, show); setTimeout(() => { if (this.pos === pos) this.noise(m, pos, o); }, Math.max(0, hit - 20)); }
+    if (m && !o.quiet && !show) { if (o.slow && anim) setTimeout(() => { if (this.pos === pos) this.noise(m, pos, o); }, 400); else this.noise(m, pos, o); }
     this.paint(); return this;
   }
   noise(m, pos, o) {
     const chk = pos.inCheck(), over = !pos.moves().length; snd(m.promo ? 'promote' : chk ? 'check' : m.castle ? 'castle' : m.cap ? 'capture' : 'move'); if (state.set.buzz && navigator.vibrate) try { navigator.vibrate(chk ? [14, 30, 14] : m.cap ? 18 : 8); } catch (e) { /* not here */ }
-    if (m.promo && fxOn()) { const [x, y, w] = this.center(m.to); ring(x, y, '#ffd35a', w * 1.6); burst(x, y, ['#ffd35a', '#fff'], 22, { kind: 'star', z: w / 6, g: .03 }); }
+    if (m.promo && fxOn()) { const q = this.els.get(m.to); if (q && !calm()) spin(q, [{ scale: '1 1', translate: '0 0' }, { scale: '.1 1.1', translate: '0 -34%', offset: .18 }, { scale: '1.1 1.1', translate: '0 -46%', offset: .34 }, { scale: '.1 1.2', translate: '0 -46%', offset: .48 }, { scale: '1.34 1.34', translate: '0 -30%', offset: .68 }, { scale: '1.16 .84', translate: '0 0', offset: .86 }, { scale: '1 1', translate: '0 0' }], { duration: 760, easing: 'ease-in-out' }); const [x, y, w] = this.center(m.to); ring(x, y, '#ffd35a', w * 1.6); burst(x, y, ['#ffd35a', '#fff'], 22, { kind: 'star', z: w / 6, g: .03 }); }
+    if (chk && !over && !o.slow) startle(this, pos.king(pos.turn));
     if (over && chk && !this.noFall) setTimeout(() => this.fall(pos.king(pos.turn)), o.dropped ? 60 : 230);
   }
-  fall(k) { const p = this.els.get(k); if (!p) return; const [x, y, w] = this.center(k); shake(this.root, 1.1); ring(x, y, '#f0453a', w * 3, 10, .7); burst(x, y, ['#f0453a', '#ffd35a', '#fff'], 34, { v: w / 9, z: w / 7 }); const t = p.style.transform, a = d => ({ transform: `${t} rotate(${d}deg)` }); p.classList.add('fallen'); if (calm()) p.style.transform = a(86).transform; else p.animate([a(0), { ...a(88), offset: .6 }, { ...a(77), offset: .78 }, a(86)], { duration: 750, easing: 'cubic-bezier(.5,0,.7,1)', fill: 'forwards' }); }
+  fall(k) { const p = this.els.get(k); if (!p) return; if (this.act) this.act.end(); crownOff(this, k); const [x, y, w] = this.center(k); shake(this.root, 1.1); ring(x, y, '#f0453a', w * 3, 10, .7); burst(x, y, ['#f0453a', '#ffd35a', '#fff'], 34, { v: w / 9, z: w / 7 }); const t = p.style.transform, a = d => ({ transform: `${t} rotate(${d}deg)` }); p.classList.add('fallen'); if (calm()) p.style.transform = a(86).transform; else p.animate([a(0), { ...a(88), offset: .6 }, { ...a(77), offset: .78 }, a(86)], { duration: 750, easing: 'cubic-bezier(.5,0,.7,1)', fill: 'forwards' }); }
 
   /** a new game begins */
   enter() { if (!arrive(this.els, s => this.xy(s))) return; for (const t of [190, 290, 385, 480]) setTimeout(() => this.root.isConnected && snd('land'), t); }
@@ -122,6 +125,7 @@ export class Board {
   can(s) { const p = this.pos && this.pos.b[s]; if (p && this.o.lock && this.o.lock(s)) return false; if (this.early) return !!p && colorOf(p) === this.pre; return p && this.free && (this.free === 'both' || this.free === colorOf(p)) && colorOf(p) === this.pos.turn && this.pos.moves(s).length > 0; }
   enable(c) { this.free = c; this.root.classList.toggle('on', !!c); if (!c) { this.sel = -1; this.paint(); } else if (this.sel >= 0) this.paint(); }
   down(e) {
+    if (this.act) this.act.end();
     this.root.classList.remove('kb');
     if (e.button === 2) return this.sketch(e); if (e.button) return; const s = this.at(e); if (s < 0) return; if (this.user.length) { this.user = []; this.paint(); }
     if (this.o.onTap && this.o.onTap(s) === true) return; if (this.early && this.plan) { this.plan = null; this.paint(); }
