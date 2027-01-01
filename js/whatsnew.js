@@ -3,6 +3,10 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01zi', t: 'Two short courses', items: [
+    ['link', 'Continuity', 'Every move leaves something behind. Four lessons and a one minute game', ['learn']],
+    ['timer', 'Your time', 'Long or short, always the same order, and almost no time left', ['learn']],
+  ] },
   { id: '2027-01-01zh', t: 'The whole match again', items: [
     ['film', 'A new look back', 'Highlights, main mistakes or everything. Also every move you took back', ['games']],
     ['trending-down', 'What it did later', 'Under every big moment: what came of it in the rest of the match', ['games']],

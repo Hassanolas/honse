@@ -14,7 +14,7 @@ export function take(theme, rating, n = 1, spread = 110, not = null) { const I =
 export const row = id => P.rows.find(r => r[0] === id);
 
 /** what a position of the player is about: the trick that would have been there, or the one they ran into */
-const TAG = { fork: /fork/i, pin: /\bpin\b|_pin/i, skewer: /skewer/i, disc: /discovered|_disc/i, guard: /removes the guard|removeDef/i, trap: /trap/i, road: /road for the rook|rook deep/i, pawns: /centre|passed pawn|catch this pawn/i }, about = (s, t) => TAG[t].test(`${s.bestSay ? s.bestSay.head : ''} ${s.why ? `${s.why.k} ${s.why.skill}` : ''}`);
+const TAG = { cont: /leftGuard|openLine/, fork: /fork/i, pin: /\bpin\b|_pin/i, skewer: /skewer/i, disc: /discovered|_disc/i, guard: /removes the guard|removeDef/i, trap: /trap/i, road: /road for the rook|rook deep/i, pawns: /centre|passed pawn|catch this pawn/i }, about = (s, t) => TAG[t].test(`${s.bestSay ? s.bestSay.head : ''} ${s.why ? `${s.why.k} ${s.why.skill}` : ''}`);
 /** a good answer that nobody can explain well teaches little: those come last */
 const dull = (s, k) => (!s.bestSay || /^(Calm move|Useful square|Check$|Better square)/.test(s.bestSay.head) ? 2 : !['opening', 'plans'].includes(k) && /^(Brings out|A free road|Takes the centre)/.test(s.bestSay.head) ? 1 : 0);
 /** an own mistake comes back: after one day, three days, eight days and three weeks. solved at once four times: then it has stuck. wrong: tomorrow again */
