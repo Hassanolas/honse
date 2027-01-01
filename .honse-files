@@ -1,9 +1,11 @@
 .nojekyll
 README.md
 css/app.css
+css/base3.css
 css/games.css
 css/path.css
 data/against.js
+data/b3.bin
 data/clock.json
 data/course.js
 data/openings.json
@@ -26,6 +28,7 @@ icon/icon-192.png
 icon/icon-512.png
 icon/maskable-512.png
 icon/share.jpg
+img/b3tex.webp
 img/board/attic.webp
 img/board/beach.webp
 img/board/calm.webp
@@ -451,10 +454,20 @@ js/album.js
 js/app.js
 js/ask.js
 js/awards.js
+js/b3ends.js
+js/b3fig.js
+js/b3play.js
+js/b3sets.js
+js/b3stage.js
 js/banter.js
 js/base.js
+js/basebook.js
+js/basefloor.js
 js/basement.js
 js/basepics.js
+js/basesnd.js
+js/basethings.js
+js/basewho.js
 js/board.js
 js/boards.js
 js/boss.js
@@ -509,6 +522,8 @@ js/move.js
 js/music.js
 js/mygames.js
 js/net.js
+js/oldbase.js
+js/oldbasement.js
 js/online.js
 js/openings.js
 js/ophelp.js
@@ -552,6 +567,7 @@ js/talk.js
 js/talklevel.js
 js/team.js
 js/think.js
+js/three.js
 js/tower.js
 js/track.js
 js/trail.js
@@ -568,6 +584,7 @@ licenses/DotGothic16-OFL.txt
 licenses/Lucide-ISC.txt
 licenses/maia3-AGPL-3.0.txt
 licenses/stockfish-GPL-3.0.txt
+licenses/three-MIT.txt
 manifest.webmanifest
 sw.js
 voice/0.mp3

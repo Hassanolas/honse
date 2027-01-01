@@ -5,7 +5,7 @@ import { state } from './store.js';
 import { BOTS } from './bots.js';
 import { diff } from './tower.js';
 import { KINDS, LEAVE, funGame } from './variants.js';
-import { fun } from './basement.js';
+import { fun } from './basefloor.js';
 import { soloDone, N } from './solo.js';
 import { can, user } from './cloud.js';
 import { waits, waitRow, waitClicks } from './resume.js';

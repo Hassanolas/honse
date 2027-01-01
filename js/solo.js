@@ -1,7 +1,7 @@
 // One Chain: one horse, a few others, and you have to take them all in one single go. 120 levels, every one can be solved.
 import { $, $$, el, icon, clicks, wait, calm } from './ui.js';
 import { moves, at, KIND } from './base.js';
-import { Floor, fun } from './basement.js';
+import { Floor, fun } from './basefloor.js';
 import { CH } from './chains.js';
 import { save, spot, xp } from './store.js';
 import { play as snd } from './sound.js';

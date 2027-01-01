@@ -3,6 +3,12 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01f', t: 'The Basement is new', items: [
+    ['box', 'Real rooms', 'Everything in 3D now: light, shadows, pieces that break, seven worlds', ['basement']],
+    ['chess-knight', 'Nine horses', 'Each of them has a power of its own. Take enough of them, and you can use it', ['basement']],
+    ['users', 'They remember you', 'People down there, friends who come along, and more than one way out', ['basement']],
+    ['door-closed', 'Seven big ones', 'Everyone fights in their own way. You see it coming, if you look', ['basement']],
+  ] },
   { id: '2027-01-01e', t: 'Hold still', items: [
     ['hand', 'Grab the road with the mouse', 'Hold the Path and pull it, like with a finger. Let go, and it glides on', ['path']],
     ['anchor', 'The Basement stands still', 'The floor never moves and nobody trembles any more', ['basement']],

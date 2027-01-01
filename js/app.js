@@ -31,7 +31,6 @@ import { drill } from './drills.js';
 import { games, mistakes, review } from './mygames.js';
 import { settings, quick } from './settings.js';
 import { Stage } from './stage.js';
-import { basement } from './basement.js';
 import { solo } from './solo.js';
 import { ride } from './ride.js';
 import { games as funPage } from './fun.js';
@@ -61,6 +60,8 @@ const PAR = { partner: 'play', rival: 'play', pass: 'fun', online: 'fun', duel: 
 grabs();
 /** scrolled away from the top: then the clock of the phone gets a ground of its own */
 view.addEventListener('scroll', () => document.body.classList.toggle('scd', view.scrollTop > 210), { passive: true });
+/** big games are only loaded when somebody opens them */
+const later = (load, k) => (h, o, n) => { let c = null, on = true; const w = { destroy() { on = false; if (c) c.destroy(); } }, go = () => load().then(m => { if (!on) return; c = m[k](h, o, n); const d = Object.getOwnPropertyDescriptors(c); delete d.destroy; Object.defineProperties(w, d); }).catch(e => { console.error(e); if (!on) return; h.innerHTML = '<div class="page"><h1>Not there yet</h1><p class="sub">This game could not be loaded. Check your internet and try again.</p><button class="b p">Try again</button></div>'; $('.b', h).onclick = () => { h.innerHTML = ''; go(); }; }); go(); return w; }, basement = later(() => import('./basement.js'), 'basement');
 const V = { rival: mirror, partner, home, path, album, play: tower, game: (h, o, n) => new Game(h, o, n), learn, lesson, openings, opening, puzzles, puzzle, levels, drill, clock, gotham, games, mistakes, me, review, settings, basement, solo, ride, fun: funPage, pass, free, duel, online, year }, TAB = { year: 'home', ride: 'fun', basement: 'fun', solo: 'fun', pass: 'fun', free: 'fun', game: 'play', lesson: 'learn', opening: 'openings', puzzle: 'puzzles', drill: 'puzzles', review: 'games' }, UP = { online: 'fun', duel: 'fun', levels: 'puzzles', openings: 'learn', mistakes: 'games', me: 'home', album: 'games' }, BACK = { opening: 'openings' }, FULL = ['year', 'pass', 'free', 'ride', 'basement', 'solo', 'game', 'lesson', 'opening', 'puzzle', 'drill', 'review'];
 let cur = null, name = '', from = ''; const way = trail(view, TAB, (v, o) => nav(v, o, true));
 export function nav(v, o = {}, quiet = false) {
