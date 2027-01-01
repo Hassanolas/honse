@@ -3,6 +3,7 @@
 import { $, el, esc, icon, clicks, sheet, calm } from './ui.js';
 import { state, save } from './store.js';
 import { side, landOf } from './lands.js';
+import { pic, co, coachImg } from './cast.js';
 import { scene, storyOn } from './story.js';
 import { play as snd } from './sound.js';
 
@@ -44,16 +45,25 @@ export const LETTERS = [
 ];
 /** what the people next to the road say, from the second land on. a few of them, not all */
 export const ODD = ['You again?', 'Didn\'t you leave already?', 'You walked past an hour ago. The other way.', 'Your eyes looked different yesterday.', 'Somebody is waiting behind you. No, don\'t look.', 'I liked the last one better.', 'You always stop right here.', 'Shh. He can hear us.', 'How many of you are there?', 'Nobody comes back from there. But you do.'];
-const S = () => { const r = state.road; r.tl = r.tl || { sc: {}, lt: {} }; return r.tl; };
+/** sc: scenes seen to the end, lt: letters, pos: where somebody left in the middle of a scene. v 2: a scene used to count as soon as it began, so the one of this land plays once more */
+const S = () => { const r = state.road, T = (r.tl = r.tl || { sc: {}, lt: {}, v: 2 }); if (T.v !== 2) { T.v = 2; for (const k of Object.keys(T.sc)) if (k.slice(1) === String(r.ch.length - 1)) delete T.sc[k]; } return T; };
+/** every face of a scene, before the first word. not longer than a few seconds */
+const faces = (lines, guard) => Promise.race([Promise.all([...new Set(lines.filter(l => l[0] !== 'n').map(([w, m]) => (w === 'h' ? pic('honse', m || 'neutral') : w === 'b' ? `img/bots/${guard}_${m || 'neutral'}.webp` : (coachImg(co(), m || 'neutral').match(/src="([^"]+)/) || [])[1])))].filter(Boolean).map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => 0); })), new Promise(r => setTimeout(r, 4500))]);
+/** plays one scene to its end, or from where somebody left. it only counts when it was seen or skipped */
+async function once(root, c, key, lines, guard, head) {
+  const T = S(), from = T.pos && T.pos[0] === key ? Math.min(T.pos[1], lines.length - 1) : 0; await faces(lines, guard); if (!root.isConnected || document.querySelector('.sc9')) return false; await scene({ root }, { who: guard, t: head, bg: side(c), land: landOf(c).id, on: i => { T.pos = [key, from + i]; save(); } }, lines.slice(from), head); if (!root.isConnected) return new Promise(() => {}); T.sc[key] = 1; delete T.pos; save(); return true;
+}
 export const letters = () => (state.road ? Object.keys(S().lt).length : 0), hasLetter = k => !!(state.road && S().lt[k]), ending = () => (state.road && S().end) || '';
 const play = (root, c, lines, guard, head) => scene({ root }, { who: guard, t: head, bg: side(c), land: landOf(c).id }, lines, head);
+/** a scene that somebody left in the middle: [which kind, which land] */
+export const left = () => { const p = state.road && S().pos; return p ? [p[0][0], +p[0].slice(1)] : null; };
 /** the scene at the start of a land, once. gives back whether something was played */
-export async function arrive(root, c, guard) { if (!storyOn() || !ACTS[c] || S().sc['i' + c]) return false; S().sc['i' + c] = 1; save(); await play(root, c, ACTS[c].in, guard, `Act ${c + 1}. ${landOf(c).t}`); return true; }
+export async function arrive(root, c, guard) { if (!storyOn() || !ACTS[c] || S().sc['i' + c]) return false; return once(root, c, 'i' + c, ACTS[c].in, guard, `Act ${c + 1}. ${landOf(c).t}`); }
 /** at the second chest of a land */
-export async function middle(root, c, guard) { if (!storyOn() || !ACTS[c] || S().sc['m' + c]) return false; S().sc['m' + c] = 1; save(); await play(root, c, ACTS[c].mid, guard, landOf(c).t); return true; }
+export async function middle(root, c, guard) { if (!storyOn() || !ACTS[c] || S().sc['m' + c]) return false; return once(root, c, 'm' + c, ACTS[c].mid, guard, landOf(c).t); }
 /** the scene at an open gate, once. the last one asks a question */
 export async function passed(root, c, guard) {
-  if (!storyOn() || !ACTS[c] || S().sc['o' + c]) return false; S().sc['o' + c] = 1; save(); await play(root, c, ACTS[c].out, guard, landOf(c).t); if (c < ACTS.length - 1) return true;
+  if (!storyOn() || !ACTS[c] || S().sc['o' + c]) return false; if (!await once(root, c, 'o' + c, ACTS[c].out, guard, landOf(c).t)) return false; if (c < ACTS.length - 1) return true;
   const k = await new Promise(r => { const d = sheet(`<h2 class="h">What do you do?</h2><div class="mnu">${Object.entries(END).filter(([k]) => k !== 'show' || letters() === LETTERS.length).map(([k, [t, i]]) => `<button data-e="${k}">${icon(i)}<span><b>${t}</b></span></button>`).join('')}</div>`, { onClose: () => r('') }); d.root.addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (b) { r(b.dataset.e); d.close(); } }); });
   if (!k) { delete S().sc['o' + c]; save(); return true; } S().end = k; (S().ends = S().ends || {})[k] = 1; save(); await play(root, c, END[k][2], guard, ''); return true;
 }

@@ -58,7 +58,6 @@ const CALM = ['Hehe! Okay! So, what happened:', 'Anyway! Look:', 'Ahem. Now nice
 export const calm1 = () => calm0() || pick(R1() ? RCALM : CALM);
 export const ROASTS = Object.values(RM).flat(), CALMS = CALM; export const pokes = () => poke1() || (R1() ? RPOKE : POKE);
 
-export const SONGS = [['うみたがり', 'cqTgOnIMaJM'], ['トウテツ', 'tMOLbTL8uBI'], ['エンゼル92', 'Yt5-aNnDvBE'], ['コインロッカーベイビー', 'QA5zuzc1WYA'], ['うみなおし', 'Tu2xgl1303M'], ['ホワイトハッピー', 'rYymKe82y0c'], ['マインドブランド', 'NIABFcVB3Is'], ['脳内革命ガール', 'sjr-tPFADpM'], ['パケットヒーロー', 'eXKoaIaSqPQ'], ['ファシネイター', 'UShV3NXq00U']];
 
 export const POKE = [['happy', 'Hi hi!'], ['think', 'Can I help you?'], ['shock', 'That tickles!'], ['neutral', 'The board is over there!'], ['proud', 'Fine. Free tip:', 'Loose pieces drop off. Protect your stuff.'], ['angry', 'Stop poking the coach!'], ['snap', 'Last warning.'], ['happy', 'Hehe. Just kidding!', 'Use that energy on your endgames.'], ['think', 'There is a PASS WORD box in the settings. Just saying!']];
 

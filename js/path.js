@@ -97,7 +97,7 @@ class Path {
     const w = this.w; this.w = { ...w, c: n.c, i: n.i }; this.draw(); const old = $(`[data-x="${n.c}-${n.i}"]`, this.world); this.look(this.spot(n.c, n.i).y); this.banner(n.c); this.card.classList.add('off'); this.after(n, w, old);
   }
   /** the story at the start of this land, once */
-  async scene1() { if (!this.on || document.querySelector('.scrim,.scene,.sc9')) return; const C = chapters()[this.w.c]; if (C) await TALE.arrive($('.pth', this.host), this.w.c, C.g); }
+  async scene1() { if (!this.on || document.querySelector('.scrim,.scene,.sc9')) return; const c = this.w.c, C = chapters()[c], root = $('.pth', this.host), p = TALE.left(), P = p && chapters()[p[1]]; if (P && p[0] === 'm') await TALE.middle(root, p[1], P.g); if (P && p[0] === 'o') await TALE.passed(root, p[1], P.g); if (C && this.on) await TALE.arrive(root, c, C.g); }
   /** something was done in the other tabs: he walks on, and it says what it was for */
   async walked(n) {
     const w = this.w, [c, i] = n.from; this.w = { ...w, c, i, end: false }; this.draw(); const S0 = this.spot(c, i); this.stand(this.place(c, i)); this.look(S0.y); this.banner(c); this.card.classList.add('off'); await wait(600); if (!this.on) return;
