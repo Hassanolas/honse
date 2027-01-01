@@ -1,0 +1,58 @@
+// Simul: you against four, all at the same time. You walk from table to table. Nobody helps, and nobody has to know how it feels inside.
+import { $, el, esc, icon, clicks, sheet, wait, calm, seg, segVal, segs, pick } from './ui.js';
+import { Pos, result, START } from './chess.js';
+import { Board, mini } from './board.js';
+import { state, save, xp } from './store.js';
+import { BOTS, botById } from './bots.js';
+import { play as snd, babble } from './sound.js';
+import { confetti } from './fx.js';
+import { botMove } from './botmove.js';
+import { engine } from './brain.js';
+import { taken } from './stage.js';
+
+const S = () => { const F = (state.fun = state.fun || {}); return (F.sim = F.sim || {}); };
+export const simBest = () => S().best || 0;
+/** who sits there: everybody a bit weaker or about as strong, and one who isn't */
+function people(n, hard) { const e = state.elo || 400, A = BOTS.filter(b => !b.secret && !['fish', 'miku', 'kevin', 'nobody'].includes(b.id)), want = Array.from({ length: n }, (_, i) => e + (hard ? [0, 90, 190, 420, 60, 260][i] : [-190, -60, 40, 210, -110, 90][i])), o = []; for (const w of want) { const b = A.filter(x => !o.includes(x)).sort((x, y) => Math.abs(x.lvl - w) - Math.abs(y.lvl - w))[0]; if (b) o.push(b); } return o.map(x => [Math.random(), x.id]).sort((x, y) => x[0] - y[0]).map(x => x[1]); }
+
+export function simul(host, o, nav) { const s = S(); return s.now && o.on ? new Hall(host, nav) : door(host, nav); }
+function door(host, nav) {
+  const s = S(), n = s.n || 4; host.innerHTML = `<div class="page smd9"><section class="smh9"><div class="smr9">${people(4, 0).map(id => `<img src="img/bots/${id}_neutral.webp" alt="">`).join('')}</div><div><small>You against all of them</small><h1>Simul</h1><p>Several boards at the same time. You make a move, you walk on. They think while you are gone.</p>${seg('smn', [['3', '3 boards'], ['4', '4 boards'], ['6', '6 boards']], String(n))}${seg('smx', [['0', 'About my level'], ['1', 'A bit too strong']], s.hard ? '1' : '0')}<div class="row wrap">${s.now ? `<button class="b p big" data-do="on">${icon('play')}Go on</button><button class="b big" data-do="go">New one</button>` : `<button class="b p big" data-do="go">${icon('footprints')}Walk in</button>`}</div></div></section>${s.n9 ? `<p class="note">${s.n9} ${s.n9 === 1 ? 'simul' : 'simuls'} so far. Your best evening: ${s.best || 0} won${s.bn ? ` of ${s.bn}` : ''}.</p>` : ''}</div>`;
+  segs(host, () => 0); clicks(host, { on: () => nav('simul', { on: 1 }), go: () => { s.n = +segVal($('#smn', host)); s.hard = +segVal($('#smx', host)); s.now = { t: people(s.n, s.hard).map((b, i) => ({ b, me: i % 2 ? 'b' : 'w', mv: [] })), at: 0 }; save(); nav('simul', { on: 1 }); } }); return {};
+}
+class Hall {
+  constructor(host, nav) {
+    this.host = host; this.nav = nav; this.on = true; const now = S().now; this.T = now.t.map(t => { let p = new Pos(START); const h = [p]; for (const u of t.mv) { const m = p.find(u); if (!m) break; p = p.play(m); h.push(p); } return { ...t, bot: botById(t.b), h, last: null }; }); this.k = Math.min(now.at, this.T.length - 1);
+    host.innerHTML = `<div class="sim9"><header><button class="b ic1" data-do="leave" aria-label="Leave">${icon('arrow-left')}</button><div class="smt9">${this.T.map((t, i) => `<button data-do="to" data-x="${i}" aria-label="Board against ${esc(t.bot.name)}"><span></span><img src="img/bots/${t.bot.id}_neutral.webp" alt=""><i></i></button>`).join('')}</div></header><div class="smv9"></div><footer><p class="smw9"></p><button class="b p big" data-do="next">${icon('footprints')}Next board</button></footer></div>`;
+    clicks(host, { leave: () => this.leave(), to: i => this.walk(+i), next: () => this.walk(), up: () => this.up() }); this.key = e => { if (e.key === ' ' || e.key === 'ArrowRight') { if ($('.scrim')) return; e.preventDefault(); this.walk(); } }; document.addEventListener('keydown', this.key); this.T.forEach((t, i) => { if (t.end === undefined && this.pos(t).turn !== t.me) this.think(i); }); if (this.T[this.k].end !== undefined) this.k = Math.max(0, this.T.findIndex(t => t.end === undefined)); this.sit(0); this.row();
+  }
+  destroy() { this.on = false; document.removeEventListener('keydown', this.key); engine().drop('sim'); }
+  pos(t) { return t.h[t.h.length - 1]; }
+  keep() { const n = S().now; if (!n) return; n.at = this.k; n.t = this.T.map(t => ({ b: t.b, me: t.me, mv: t.mv, ...(t.end !== undefined ? { end: t.end } : {}) })); save(); }
+  /** the small boards on top */
+  row() { this.T.forEach((t, i) => { const b = this.host.querySelectorAll('.smt9 button')[i], f = this.pos(t).fen(); if (!b) return; if (b.dataset.f !== f) { b.dataset.f = f; $('span', b).innerHTML = mini(f, { flip: t.me === 'b' }); } const st = t.end !== undefined ? t.end : this.pos(t).turn === t.me ? 'me' : 'op'; b.className = `${i === this.k ? 'on ' : ''}s-${st}`; $('i', b).innerHTML = t.end === 'w' ? icon('check') : t.end === 'l' ? icon('x') : t.end === 'd' ? icon('minus') : ''; const m = t.end === 'w' ? 'sad' : t.end === 'l' ? 'happy' : 'neutral', I = $('img', b), u = `img/bots/${t.bot.id}_${m}.webp`; if (!I.src.endsWith(u)) I.src = u; }); }
+  /** one table comes, the other one goes. dir: 1 from the right, -1 from the left, 0 it just stands there */
+  sit(dir) {
+    const t = this.T[this.k], V = $('.smv9', this.host), old = $('.smb9', V), d = el(`<div class="smb9"><div class="smo9"><img src="img/bots/${t.bot.id}_neutral.webp" alt=""><b>${esc(t.bot.name)}</b><span class="tks9"></span><p class="chat"></p></div><div class="smg9"></div></div>`); V.append(d); this.b = new Board($('.smg9', d), { onMove: m => this.mine(m), nosure: true }); this.b.noFall = true; this.b.turn(t.me === 'b'); const P = this.pos(t), new1 = t.last && P.turn === t.me; this.b.set(new1 ? t.h[t.h.length - 2] : P, { anim: false, quiet: true });
+    if (dir && !calm()) { const W = V.clientWidth; d.animate([{ transform: `translateX(${dir * W}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,.7,.3,1)' }); if (old) old.animate([{ transform: 'none' }, { transform: `translateX(${-dir * W}px)` }], { duration: 420, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' }).finished.then(() => old.remove(), () => old.remove()); snd('step'); setTimeout(() => this.on && snd('step'), 190); } else if (old) old.remove();
+    const id = this.sid = (this.sid || 0) + 1; this.strip(); setTimeout(() => { if (!this.on || this.sid !== id) return; if (new1) { this.b.set(P, { move: t.last }); t.last = null; if (P.inCheck()) this.talk(t, 'check'); } this.free(); }, dir ? 430 : 60); this.say();
+  }
+  strip() { const t = this.T[this.k], e = $('.smb9:last-child .tks9', this.host); if (e) e.innerHTML = taken(this.pos(t), t.me === 'w' ? 'b' : 'w'); }
+  talk(t, k) { const L = (t.bot.say || {})[k], n = $('.smb9:last-child .chat', this.host); if (!L || !n) return; n.classList.add('on'); babble(n, pick(L), t.bot.id, 30); clearTimeout(this.ct); this.ct = setTimeout(() => n.classList.remove('on'), 2600); }
+  free() { const t = this.T[this.k]; this.b.enable(t.end === undefined && this.pos(t).turn === t.me ? t.me : null); }
+  say() { const t = this.T[this.k], open = this.T.filter(x => x.end === undefined && this.pos(x).turn === x.me).length, p = $('.smw9', this.host); p.textContent = t.end !== undefined ? { w: 'You won this one.', l: 'This one is lost.', d: 'A draw.' }[t.end] : this.pos(t).turn === t.me ? `Your move${open > 1 ? `. ${open} are waiting` : ''}` : `${t.bot.name} is thinking`; $('[data-do=next]', this.host).classList.toggle('p', t.end !== undefined || this.pos(t).turn !== t.me); }
+  over(t) { const r = result(this.pos(t), t.h.map(h => h.key())); if (!r.over) return false; t.end = r.win === t.me ? 'w' : r.win ? 'l' : 'd'; return true; }
+  async mine(m) {
+    const t = this.T[this.k], i = this.k, q = this.pos(t).play(m); t.h.push(q); t.mv.push(m.uci); this.b.set(q, { move: m }); this.b.enable(null); this.strip(); if (this.over(t)) { snd(t.end === 'w' ? 'win' : 'good'); this.talk(t, t.end === 'w' ? 'lose' : 'hi'); if (t.end === 'w') confetti(50); } else this.think(i); this.keep(); this.row(); this.say(); if (this.finish()) return; await wait(620); if (this.on && this.k === i && !$('.scrim')) this.walk();
+  }
+  async think(i) { const t = this.T[i]; if (t.busy) return; t.busy = 1; const t0 = performance.now(), m = await botMove(t.bot, t.h, 'sim'); await wait(Math.max(0, 900 - (performance.now() - t0))); t.busy = 0; if (!this.on || !m || t.end !== undefined) return; const q = this.pos(t).play(m); t.h.push(q); t.mv.push(m.uci); const here = this.k === i; if (here) { this.b.set(q, { move: m }); this.strip(); } else t.last = m; if (this.over(t)) { if (here) this.talk(t, 'win'); snd('mistake'); } this.keep(); this.row(); if (here) { this.free(); if (q.inCheck() && t.end === undefined) this.talk(t, 'check'); } this.say(); this.finish(); }
+  /** to this board, or to the next one that waits for you */
+  walk(i) {
+    if (i === undefined) { const n = this.T.length, L = Array.from({ length: n - 1 }, (_, j) => (this.k + 1 + j) % n); i = L.find(j => this.T[j].end === undefined && this.pos(this.T[j]).turn === this.T[j].me); if (i === undefined) i = L.find(j => this.T[j].end === undefined); if (i === undefined) return; } if (i === this.k) return; const dir = i > this.k || (i === 0 && this.k === this.T.length - 1) ? 1 : -1; this.k = i; this.keep(); this.sit(dir); this.row();
+  }
+  up() { const t = this.T[this.k]; if (t.end !== undefined) return; t.end = 'l'; this.keep(); this.row(); this.free(); this.say(); this.finish(); }
+  leave() { const t = this.T[this.k], d = sheet(`<h2 class="h">Leave the room?</h2><p class="sub">The boards stay exactly like this.</p><div class="mnu"><button data-k="go">${icon('door-open')}<span><b>Leave, and come back later</b></span></button>${t.end === undefined ? `<button data-k="up">${icon('flag')}<span><b>Give up this board</b><small>Against ${esc(t.bot.name)}</small></span></button>` : ''}</div>`); d.root.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; d.close(); if (b.dataset.k === 'up') this.up(); else this.nav('simul'); }); }
+  finish() {
+    if (this.fin || this.T.some(t => t.end === undefined)) return false; this.fin = true; const s = S(), w = this.T.filter(t => t.end === 'w').length, dr = this.T.filter(t => t.end === 'd').length, n = this.T.length, best = w > (s.best || 0); s.n9 = (s.n9 || 0) + 1; if (best) { s.best = w; s.bn = n; } s.now = null; save(); xp(12 * w + 6, 'simul'); setTimeout(() => { if (!this.on) return; if (w > n / 2) confetti(140); snd(w ? 'win' : 'lose'); const d = el(`<div class="pen8"><h2>${w} of ${n}</h2><p>${w === n ? 'All of them. They stand up and clap, one after the other.' : w > n / 2 ? 'More than half. That is what they pay people for.' : w ? 'Nobody wins all of them on the first evening.' : 'Your feet hurt, and nothing else worked either.'}${dr ? ` ${dr === 1 ? 'One draw' : `${dr} draws`}.` : ''}</p><div class="smf9">${this.T.map(t => `<div class="s-${t.end}"><img src="img/bots/${t.bot.id}_${t.end === 'w' ? 'sad' : t.end === 'l' ? 'happy' : 'neutral'}.webp" alt=""><b>${esc(t.bot.name)}</b><small>${{ w: 'won', l: 'lost', d: 'draw' }[t.end]}</small></div>`).join('')}</div><div class="row wrap"><button class="b p big" data-do="again">${icon('footprints')}Another evening</button><button class="b big" data-do="out">All games</button></div></div>`); $('.sim9', this.host).append(d); requestAnimationFrame(() => d.classList.add('on')); clicks(d, { again: () => this.nav('simul'), out: () => this.nav('fun') }); }, 1700); return true;
+  }
+}

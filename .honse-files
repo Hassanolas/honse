@@ -10,6 +10,8 @@ data/b3.bin
 data/clock.json
 data/course.js
 data/gambits.js
+data/gte.json
+data/masters.js
 data/names.js
 data/neigh.json
 data/openings.json
@@ -502,6 +504,7 @@ js/basewho.js
 js/board.js
 js/boards.js
 js/boss.js
+js/botmove.js
 js/bots.js
 js/botsay.js
 js/brain.js
@@ -518,6 +521,7 @@ js/cloud.js
 js/cloudcfg.js
 js/coach.js
 js/crew.js
+js/cup.js
 js/days.js
 js/design.js
 js/dio.js
@@ -540,6 +544,7 @@ js/gotham.js
 js/graves.js
 js/grey.js
 js/grid.js
+js/gte.js
 js/guide.js
 js/heist.js
 js/heistlv.js
@@ -560,6 +565,7 @@ js/lines.js
 js/looks.js
 js/maia-worker.js
 js/maker.js
+js/masters.js
 js/match.js
 js/miku.js
 js/mikubot.js
@@ -578,6 +584,7 @@ js/openings.js
 js/ophelp.js
 js/ownles.js
 js/pair.js
+js/park.js
 js/partner.js
 js/pass.js
 js/path.js
@@ -603,6 +610,7 @@ js/seek.js
 js/setfx.js
 js/sets.js
 js/settings.js
+js/simul.js
 js/site.js
 js/sky.js
 js/solo.js

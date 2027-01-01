@@ -3,6 +3,13 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01zf', t: 'At the table', items: [
+    ['trophy', 'The Cup', 'Eight players, three rounds. Lose once, and you are out', ['cup']],
+    ['eye', 'The Park', 'He talks, he is fast, and he cheats. Shout "Hey!" when you see it', ['park']],
+    ['footprints', 'Simul', 'You against four boards at the same time', ['simul']],
+    ['landmark', 'Like them', 'Twelve famous matches. Find the moves people still talk about', ['masters']],
+    ['circle-question-mark', 'Guess the level', 'Watch a match, say how strong they are', ['gte']],
+  ] },
   { id: '2027-01-01ze', t: 'Ten new things', items: [
     ['video', 'A clip of your best move', 'Seven seconds, upright, with sound. In the album, and after a win', ['album']],
     ['scissors', 'Make somebody', 'Face, name, level, last words. Then play against it', ['maker']],
