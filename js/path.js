@@ -19,9 +19,9 @@ function smooth(P, per = 14) { const o = []; for (let i = 0; i < P.length - 1; i
 export function path(host, o, nav) { return new Path(host, o, nav); }
 class Path {
   constructor(host, o, nav) {
-    this.nav = nav; this.on = true; this.host = host; host.innerHTML = `<div class="pth"><div class="pbn"></div><div class="pscr" tabindex="-1"><div class="world"></div></div><div class="wth" aria-hidden="true"></div><aside class="pcard" aria-live="polite"></aside></div>`; this.wth = $('.wth', host); this.scr = $('.pscr', host); this.world = $('.world', host); this.card = $('.pcard', host); this.bn = $('.pbn', host);
+    this.nav = nav; this.on = true; this.host = host; host.innerHTML = `<div class="pth"><div class="pbn"></div><div class="pscr" tabindex="-1" data-grab><div class="world"></div></div><div class="wth" aria-hidden="true"></div><aside class="pcard" aria-live="polite"></aside></div>`; this.wth = $('.wth', host); this.scr = $('.pscr', host); this.world = $('.world', host); this.card = $('.pcard', host); this.bn = $('.pbn', host);
     clicks(host, { node: x => this.pick(...x.split('-').map(Number)), go: () => this.go(), back: () => { this.sel = null; this.show(); this.look(this.spot(this.w.c, this.w.i).y, true); }, resume: () => { const g = live.get(); nav('game', { ...g.cfg, resume: g }); } });
-    pull(this.card, this.scr); pull(this.bn, this.scr); for (const e of ['touchstart', 'wheel']) this.host.firstElementChild.addEventListener(e, () => { this.hand = true; }, { passive: true }); // somebody scrolls: the camera lets go of Honse
+    pull(this.card, this.scr); pull(this.bn, this.scr); for (const e of ['touchstart', 'wheel', 'grab']) this.host.firstElementChild.addEventListener(e, () => { this.hand = true; }, { passive: true }); // somebody scrolls: the camera lets go of Honse
     this.scr.addEventListener('scroll', () => this.banner(), { passive: true }); this.rs = new ResizeObserver(() => { const w = this.scr.clientWidth; if (w && w !== this.W && this.ready) { this.draw(); this.look(this.spot(this.w.c, this.w.i).y); } }); this.rs.observe(this.scr);
     you().then(() => { if (!this.on) return; this.ready = true; this.start(); });
   }

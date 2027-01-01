@@ -3,6 +3,10 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01e', t: 'Hold still', items: [
+    ['hand', 'Grab the road with the mouse', 'Hold the Path and pull it, like with a finger. Let go, and it glides on', ['path']],
+    ['anchor', 'The Basement stands still', 'The floor never moves and nobody trembles any more', ['basement']],
+  ] },
   { id: '2027-01-01d', t: 'Squeak!', items: [
     ['heart', 'A plushie as a coach', 'Miku, but soft: button eyes, stitches, and very afraid of the washing machine', ['settings', { tab: 'miku' }]],
   ] },

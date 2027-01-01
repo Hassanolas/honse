@@ -2,7 +2,7 @@
 import { greySoon } from './grey.js';
 import { partner } from './partner.js';
 import { book } from './brain.js';
-import { $, $$, icon, toast, sheet, esc, forget, untoast } from './ui.js';
+import { $, $$, icon, toast, sheet, esc, forget, untoast, grabs } from './ui.js';
 import { state, connect, save, refresh, link } from './store.js';
 import { user } from './cloud.js';
 import { setPieces } from './board.js';
@@ -53,11 +53,12 @@ import { clock } from './clock.js';
 import { fresh as unread, whatsNew } from './whatsnew.js';
 
 const view = $('#view'), NAV = { fun: 'gamepad-2', home: 'house', path: 'map', play: 'swords', learn: 'graduation-cap', puzzles: 'puzzle', gotham: 'play', games: 'chart-no-axes-column-increasing', settings: 'settings' };
-$$('nav [data-go]').forEach(b => { const v = b.dataset.go; b.innerHTML = `${v === 'path' ? '<i class="hcn"><img alt=""></i>' : ''}${icon(NAV[v])}<span>${b.textContent}</span>`; b.addEventListener('click', () => { if (name === v) return view.scrollTo({ top: 0, behavior: 'smooth' }); play('tab'); nav(v); }); });
+$$('nav [data-go]').forEach(b => { const v = b.dataset.go; b.title = b.ariaLabel = b.textContent.trim(); b.innerHTML = `${v === 'path' ? '<i class="hcn"><img alt=""></i>' : ''}${icon(NAV[v])}<span>${b.textContent}</span>`; b.addEventListener('click', () => { if (name === v) return view.scrollTo({ top: 0, behavior: 'smooth' }); play('tab'); nav(v); }); });
 /** what is new: a small newspaper next to the gear, with a dot as long as he has not read it */
 { const g = $('nav [data-go=settings]'), b = document.createElement('button'); b.className = 'n sp nwb nvw' + (unread() ? ' unr' : ''); b.type = 'button'; b.title = 'What is new'; b.innerHTML = `${icon('newspaper')}<span>What's new</span>`; b.addEventListener('click', () => { play('tab'); whatsNew(nav); }); if (g) g.before(b); }
 /** the way back on a phone, for pages that are not in the bar at the bottom */
 const PAR = { partner: 'play', rival: 'play', pass: 'fun', online: 'fun', duel: 'fun', fun: 'home', levels: 'puzzles', album: 'games', gotham: 'home', games: 'home', settings: 'home', me: 'home', mistakes: 'home', openings: 'learn' }; view.addEventListener('click', e => { const p = document.body.dataset.par; if (p && e.target.closest('.pt>.sy') && innerWidth <= 860) { play('tab'); nav(p); } });
+grabs();
 /** scrolled away from the top: then the clock of the phone gets a ground of its own */
 view.addEventListener('scroll', () => document.body.classList.toggle('scd', view.scrollTop > 210), { passive: true });
 const V = { rival: mirror, partner, home, path, album, play: tower, game: (h, o, n) => new Game(h, o, n), learn, lesson, openings, opening, puzzles, puzzle, levels, drill, clock, gotham, games, mistakes, me, review, settings, basement, solo, ride, fun: funPage, pass, free, duel, online, year }, TAB = { year: 'home', ride: 'fun', basement: 'fun', solo: 'fun', pass: 'fun', free: 'fun', game: 'play', lesson: 'learn', opening: 'openings', puzzle: 'puzzles', drill: 'puzzles', review: 'games' }, UP = { online: 'fun', duel: 'fun', levels: 'puzzles', openings: 'learn', mistakes: 'games', me: 'home', album: 'games' }, BACK = { opening: 'openings' }, FULL = ['year', 'pass', 'free', 'ride', 'basement', 'solo', 'game', 'lesson', 'opening', 'puzzle', 'drill', 'review'];
