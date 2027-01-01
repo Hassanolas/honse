@@ -3,6 +3,18 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01ze', t: 'Ten new things', items: [
+    ['video', 'A clip of your best move', 'Seven seconds, upright, with sound. In the album, and after a win', ['album']],
+    ['scissors', 'Make somebody', 'Face, name, level, last words. Then play against it', ['maker']],
+    ['dices', 'The wheel', 'Twelve dares for your next match', ['wheel']],
+    ['timer', 'Speedrun', 'Ten boards, one clock, your best run next to it', ['speed']],
+    ['armchair', 'Their chair', 'Your own lost moments, from the other side', ['puzzles']],
+    ['smile', 'Faces', 'Tap the face of your opponent. They answer', ['play']],
+    ['pencil', 'Draw on the board', 'Hold your finger on an empty square, or take the pen', ['play']],
+    ['cloud-rain', 'The sound of the room', 'Rain, a fire, a night train, a hall full of players', ['settings', { tab: 'sound' }]],
+    ['wind', 'Three lost in a row', 'Then the newspaper sends you outside for a minute', ['settings', { tab: 'me' }]],
+    ['clock', 'Hit the clock yourself', 'Like on a real table. In Settings, under Board', ['settings', { tab: 'board' }]],
+  ] },
   { id: '2027-01-01zd', t: 'Small comforts', items: [
     ['search', 'Find any setting', 'Type a word, and it takes you there', ['settings', { tab: 'me' }]],
     ['list-filter', 'Find any match', 'Won, lost, kept, with a note, or by name', ['games']],

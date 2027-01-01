@@ -24,6 +24,12 @@ export function mine(skill, n = 2, phase = null, tag = '') {
   (state.oops || []).forEach(x => { const s = x.s; if ((tag ? about(s, tag) : !skill || (s.why && s.why.skill === skill)) && (!phase || s.phase === phase)) o.push({ id: `u${x.at}`, fen: s.fen, g: { at: x.at, bot: x.bot, me: x.me, fen: s.fen, steps: [], res: '' }, i: 0, s, mine: true, prev: s.prev, w: (s.loss || .1) * 1.6 }); });
   const done = state.mineDone || {}; return o.sort((a, b) => (done[a.id] || 0) - (done[b.id] || 0) || dull(a.s, skill) - dull(b.s, skill) || b.w - a.w).slice(0, n * 3).sort(() => Math.random() - .5).slice(0, n);
 }
+/** the other side of the board: what you allowed, and now it is you who does it. from your own matches */
+export function chair(n = 6) {
+  const G = [...((YOU && YOU.games) || []), ...state.games.slice(-25).map(g => getGame(g.id)).filter(g => g && !g.duo)], o = [], done = state.chr || {};
+  G.forEach((g, gi) => { let p = new Pos(g.fen || undefined); g.steps.forEach((s, i) => { const m = p.find(s.uci); if (m && s.turn === g.me && ['blunder', 'mistake'].includes(s.c) && s.reply && s.reply[0] && ((s.drop || 0) >= 2 || s.loss > .15)) { const q = p.play(m), r = q.find(s.reply[0]), t = r && q.play(r), mate = t && t.inCheck() && !t.moves().length; if (r && (mate || (r.cap && q.seeMove(r) >= 2) || (t.inCheck() && (s.drop || 0) >= 2.5))) { const id = `ch${g.date || g.at}-${i}`; o.push({ id, own9: 1, fen: p.fen(), moves: [s.uci, s.reply[0]], rating: 600, themes: ['chair'], from: whichGame(g).text, w: (done[id] || 0) * 9 - gi / G.length + Math.random() * .9 }); } } p = onward(p, s) || p; }); });
+  return o.sort((a, b) => a.w - b.w).slice(0, n);
+}
 /** all such moments of one game, the worst first. the ones nobody can explain well come last */
 export function moments(g) {
   const o = []; let p = new Pos(g.fen || undefined); g.steps.forEach((s, i) => { if (s.turn === g.me && !s.lim && ['blunder', 'miss', 'mistake'].includes(s.c) && s.bestUci && s.pv && s.pv.length && (s.loss > .07 || (s.drop || 0) > 1.8)) o.push({ id: `${g.date || g.at}-${i}`, fen: p.fen(), g, i, s, mine: true, prev: i ? g.steps[i - 1].uci : null, w: s.loss }); p = onward(p, s) || p; });
@@ -37,8 +43,8 @@ export function whichGame(g) {
 }
 
 // ---------- a puzzle in the smallest form, so a round can be put away and opened again, here or on another device
-export const packZ = z => (z.mine ? { m: { id: z.id, i: z.i, prev: z.prev, fen: z.fen, s: z.s, g: { id: z.g.id, date: z.g.date, at: z.g.at, bot: z.g.bot, oppName: z.g.oppName, me: z.g.me, fen: z.g.fen, steps: z.g.steps.slice(0, z.i + 1).map(s => ({ uci: s.uci, c: s.c, turn: s.turn, why: s.why ? { text: s.why.text } : undefined })) } } } : { r: z.id, want: z.want });
-export const openZ = x => { if (x.m) return { ...x.m, mine: true }; const r = row(x.r); return r ? { ...asPz(r), want: x.want } : null; };
+export const packZ = z => (z.own9 ? { x: z } : z.mine ? { m: { id: z.id, i: z.i, prev: z.prev, fen: z.fen, s: z.s, g: { id: z.g.id, date: z.g.date, at: z.g.at, bot: z.g.bot, oppName: z.g.oppName, me: z.g.me, fen: z.g.fen, steps: z.g.steps.slice(0, z.i + 1).map(s => ({ uci: s.uci, c: s.c, turn: s.turn, why: s.why ? { text: s.why.text } : undefined })) } } } : { r: z.id, want: z.want });
+export const openZ = x => { if (x.x) return x.x; if (x.m) return { ...x.m, mine: true }; const r = row(x.r); return r ? { ...asPz(r), want: x.want } : null; };
 
 // ---------- 120 levels in twelve worlds, from before. always the same puzzles, for everybody
 export const WORLDS = [

@@ -6,8 +6,9 @@ import { CLASS } from './coach.js';
 import { pic, stage, STAGES } from './cast.js';
 import { SITE } from './build.js';
 import { Pos } from './chess.js';
+import { dollPic } from './maker.js';
 
-const W = 1080, H = 1350, img = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; }), SERIF = "Georgia, 'Times New Roman', serif", SANS = 'Archivo, system-ui, sans-serif';
+const W = 1080, H = 1350, img = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = dollPic(u) || u; }), SERIF = "Georgia, 'Times New Roman', serif", SANS = 'Archivo, system-ui, sans-serif';
 /** words in lines that fit. gives back the lines */
 function lines(x, t, w) { const o = []; let l = ''; for (const k of t.split(/\s+/)) { const n = l ? `${l} ${k}` : k; if (x.measureText(n).width > w && l) { o.push(l); l = k; } else l = n; } if (l) o.push(l); return o; }
 /** the biggest size at which a text needs at most n lines */

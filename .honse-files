@@ -478,6 +478,7 @@ js/account.js
 js/acts.js
 js/after.js
 js/again.js
+js/air.js
 js/album.js
 js/app.js
 js/ask.js
@@ -511,6 +512,7 @@ js/chainlv.js
 js/charts.js
 js/chess.js
 js/chesscom.js
+js/clip.js
 js/clock.js
 js/cloud.js
 js/cloudcfg.js
@@ -524,6 +526,7 @@ js/drills.js
 js/duel.js
 js/duo.js
 js/ease.js
+js/emote.js
 js/engine.js
 js/fight.js
 js/film.js
@@ -556,6 +559,7 @@ js/linerules.js
 js/lines.js
 js/looks.js
 js/maia-worker.js
+js/maker.js
 js/match.js
 js/miku.js
 js/mikubot.js
@@ -603,6 +607,7 @@ js/site.js
 js/sky.js
 js/solo.js
 js/sound.js
+js/speed.js
 js/stage.js
 js/starts.js
 js/stats.js
@@ -632,6 +637,7 @@ js/ui.js
 js/variants.js
 js/voice.js
 js/whatsnew.js
+js/wheel.js
 js/year.js
 js/yearmath.js
 js/yeartalk.js

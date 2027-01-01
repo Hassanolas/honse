@@ -10,10 +10,11 @@ import { moment } from './moments.js';
 import { sacrifice, did, headline } from './coach.js';
 import { words } from './say.js';
 import { play as snd } from './sound.js';
+import { clip, canClip } from './clip.js';
 
 /** the pages of one game that belong into the album */
 export function best(g, who) {
-  const o = []; let p = new Pos(g.fen || START); (g.steps || []).forEach((s, i) => { const q = onward(p, s); if (!q) return; if (s.turn === g.me) { const mate = q.inCheck() && !q.moves().length; if (mate || s.c === 'brilliant') o.push({ f: p.fen(), u: s.uci, k: mate ? 'm' : 'b', me: g.me, who, at: g.at || g.date * 1000, i, h: g.coached ? 1 : undefined }); } p = q; }); return o;
+  const o = [], was = []; let p = new Pos(g.fen || START); (g.steps || []).forEach((s, i) => { const q = onward(p, s); if (!q) return; if (s.turn === g.me) { const mate = q.inCheck() && !q.moves().length; if (mate || s.c === 'brilliant') o.push({ ...(was.length ? { v: [was[0][0], was.map(w => w[1])] } : {}), f: p.fen(), u: s.uci, k: mate ? 'm' : 'b', me: g.me, who, at: g.at || g.date * 1000, i, h: g.coached ? 1 : undefined }); } was.push([p.fen(), s.uci]); if (was.length > 4) was.shift(); p = q; }); return o;
 }
 /** a new game is over: keep what was great */
 export function keep(g) { const n = best(g, g.bot); if (!n.length) return 0; state.album = [...(state.album || []), ...n].slice(-60); save(); return n.length; }
@@ -30,7 +31,7 @@ export function album(host, o, nav) {
   const show = async i => {
     const x = list[i], P = new Pos(x.f), m = P.find(x.u), Q = P.play(m), id = ++run, ok = () => on && id === run; if (!st) { host.innerHTML = ''; host.classList.add('lock'); st = new Stage(host, { strips: false, bar: false, cls: 'albm' }); st.root.addEventListener('leave', e => { e.stopPropagation(); run++; st = null; grid(); }); } const b = st.board; b.turn(x.me === 'b'); b.noFall = true; b.set(P, { anim: false, quiet: true }); b.enable(null);
     st.head({ ic: 'sparkles', col: 'var(--teal)', title: x.k === 'm' ? 'Checkmate' : 'Brilliant', sub: `${vs(x).replace(/^./, c => c.toUpperCase())}, ${when(x.at)}`, dots: list.length > 1 ? [list.length, i] : null }); st.say({ mood: 'happy', head: x.k === 'm' ? 'Remember this one?' : 'Look what you found!', text: x.h ? 'You had a little help in this game, but it still counts!' : 'Watch!', instant: true });
-    st.controls(`<div class="act4 two"><button class="b" data-do="re">${icon('repeat')}Once more</button>${list.length > 1 ? `<button class="b p" data-do="nx">Next one${icon('arrow-right')}</button>` : `<button class="b" data-do="all">${icon('sparkles')}All of them</button>`}</div>`, { re: () => show(i), nx: () => show((i + 1) % list.length), all: () => { run++; st = null; grid(); } });
+    st.controls(`<div class="act4${canClip() ? '' : ' two'}"><button class="b" data-do="re">${icon('repeat')}Once more</button>${canClip() ? `<button class="b" data-do="clp">${icon('video')}Clip</button>` : ''}${list.length > 1 ? `<button class="b p" data-do="nx">Next one${icon('arrow-right')}</button>` : `<button class="b" data-do="all">${icon('sparkles')}All of them</button>`}</div>`, { re: () => show(i), clp: () => { run++; clip({ f: x.f, u: x.u, k: x.k, me: x.me, pre: x.v, vs: vs(x).replace(/^./, c => c.toUpperCase()) }); }, nx: () => show((i + 1) % list.length), all: () => { run++; st = null; grid(); } });
     await wait(1100); if (!ok()) return; b.marks({ arrows: [[m.from, m.to, 'green']] }); await wait(900); if (!ok()) return; b.set(Q, { move: m, slow: true }); await wait(620); if (!ok()) return; b.judge(m.to, x.k === 'm' ? 'great' : 'brilliant', { big: 'soft' });
     if (x.k === 'm') { const k = Q.king(Q.turn), by = Q.attackers(k, x.me)[0]; st.ro.mood('hype', true); if (!(await moment(b, 'mate', { k, by, me: x.me }))) b.fall(k); } else { st.ro.mood('mind', true); await moment(b, 'brilliant', { s: m.to, piece: m.piece, t: sacrifice(P, m) === 'r' ? 'THE ROOOOK!!' : 'BRILLIANT!!' }); } if (!ok()) return;
     snd('good'); st.say({ mood: 'hype', head: x.k === 'm' ? 'And that was the game!' : 'Still brilliant!', text: `${words(headline(P, m, x.me))}.`, instant: true });

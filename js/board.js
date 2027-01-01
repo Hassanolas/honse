@@ -127,8 +127,8 @@ export class Board {
   down(e) {
     if (this.act) this.act.end();
     this.root.classList.remove('kb');
-    if (e.button === 2) return this.sketch(e); if (e.button) return; const s = this.at(e); if (s < 0) return; if (this.user.length) { this.user = []; this.paint(); }
-    if (this.o.onTap && this.o.onTap(s) === true) return; if (this.early && this.plan) { this.plan = null; this.paint(); }
+    if (e.button === 2 || (this.pen && !e.button)) { e.preventDefault(); return this.sketch(e); } if (e.button) return; const s = this.at(e); if (s < 0) return; const drawn = this.user; if (drawn.length) { this.user = []; this.paint(); }
+    if (this.o.onTap && this.o.onTap(s) === true) return; if (e.pointerType === 'touch' && this.sel < 0 && !this.can(s)) this.press(e, drawn); if (this.early && this.plan) { this.plan = null; this.paint(); }
     if (this.want) { const w = this.want; $$('.sure', this.root).forEach(x => x.remove()); this.lit = []; if (s === w.to) return this.choose([w], true); this.want = null; const p = this.els.get(w.from); if (p) this.put(p, w.from); this.paint(); }
     if (this.sel >= 0 && s !== this.sel) { const m = this.goes(this.sel, s); if (m.length) { e.preventDefault(); return this.choose(m, false); } }
     if (!this.can(s)) { if (this.sel >= 0) { this.sel = -1; this.paint(); } return; }
@@ -156,7 +156,12 @@ export class Board {
     sh.addEventListener('pointerdown', e => { e.stopPropagation(); done(null); }); d.addEventListener('pointerdown', e => e.stopPropagation()); d.addEventListener('click', e => { const b = e.target.closest('button'); if (b) done(b.dataset.t); }); $('button', d).focus({ preventScroll: true });
   }
   promoOff() { this.want = null; $$('.promo,.pshade,.sure', this.root).forEach(x => x.remove()); }
-  sketch(e) { const a = this.at(e); const up = ev => { removeEventListener('pointerup', up); const b = this.at(ev); if (b < 0) return; const u = a === b ? [a] : [a, b], i = this.user.findIndex(z => z.join() === u.join()); if (i >= 0) this.user.splice(i, 1); else this.user.push(u); this.paint(); }; addEventListener('pointerup', up); }
+  /** an arrow or a mark by hand: right mouse button, the pen, or a finger that stays on an empty square for a moment */
+  sketch(e) {
+    const a = this.at(e), id = e.pointerId, was = this.user; if (a < 0) return; let b = a; const u = () => (a === b ? [a] : [a, b]), show = () => { this.user = [...was, u()]; this.paint(); }, mv = ev => { if (ev.pointerId !== id) return; const s = this.at(ev); if (s >= 0 && s !== b) { b = s; show(); } };
+    const up = ev => { if (ev.pointerId !== id) return; for (const k of ['pointerup', 'pointercancel']) removeEventListener(k, up); removeEventListener('pointermove', mv); const k = u().join(), had = was.some(z => z.join() === k); this.user = ev.type === 'pointercancel' ? was : had ? was.filter(z => z.join() !== k) : [...was, u()]; this.paint(); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); show();
+  }
+  press(e, drawn) { const id = e.pointerId, x = e.clientX, y = e.clientY, off = ev => { if (ev && ev.pointerId !== id) return; if (ev && ev.type === 'pointermove' && Math.hypot(ev.clientX - x, ev.clientY - y) < 9) return; clearTimeout(t); for (const k of ['pointerup', 'pointercancel', 'pointermove']) removeEventListener(k, off); }, t = setTimeout(() => { off(); this.user = drawn; if (navigator.vibrate) try { navigator.vibrate(10); } catch (q) { /* not here */ } this.sketch(e); }, 380); for (const k of ['pointerup', 'pointercancel', 'pointermove']) addEventListener(k, off); }
   key(e) {
     const D = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]; if (!this.free) return;
     if (D) { this.root.classList.add('kb'); e.preventDefault(); e.stopPropagation(); if (this.cur < 0) this.cur = this.sel >= 0 ? this.sel : sq(this.flip ? 'd7' : 'e2'); else { const [x, y] = this.xy(this.cur), a = Math.max(0, Math.min(7, x + D[0])), b = Math.max(0, Math.min(7, y + D[1])); this.cur = this.flip ? b * 8 + 7 - a : (7 - b) * 8 + a; } this.paint(); const c = this.pos.b[this.cur]; this.root.setAttribute('aria-label', nameOf(this.cur) + (c ? `, ${colorOf(c) === 'w' ? 'white' : 'black'} ${NAME[typeOf(c)]}` : ', empty')); } else if ((e.key === 'Enter' || e.key === ' ') && this.cur >= 0) { e.preventDefault(); if (this.o.onTap && this.o.onTap(this.cur) === true) return; const m = this.sel >= 0 ? this.pos.moves(this.sel).filter(z => z.to === this.cur) : []; if (m.length) this.choose(m, false); else { this.sel = this.can(this.cur) ? this.cur : -1; this.paint(); } } else if (e.key === 'Escape' && this.sel >= 0) { this.sel = -1; this.paint(); }

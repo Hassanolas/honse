@@ -10,6 +10,7 @@ import { diff } from './tower.js';
 import { play as snd, babble } from './sound.js';
 import { shake, fxOn } from './fx.js';
 import { sayAs } from './voice.js';
+import { DARES } from './wheel.js';
 
 const BAD = ['inaccuracy', 'mistake', 'miss', 'blunder'], S = () => (YOU && YOU.ins && YOU.ins.skills) || {}, G = () => (YOU && YOU.ins && YOU.ins.n) || 0;
 /** how often this usually happens in one game. null: too few games to say */
@@ -32,15 +33,16 @@ MISSION.combos2 = MISSION.combos; // old name in saved games
 export function goal(prac) {
   const f = ((YOU && YOU.ins && YOU.ins.focus) || ['threats', 'safety', 'opening']).map(k => (k === 'combos' ? 'free' : k)).filter((k, i, a) => MISSION[k] && a.indexOf(k) === i).slice(0, 3), a = f[0] || 'threats', L = [a, f[1] || 'safety', a, f[2] || 'blunders', 'blunders', a, 'combos'].filter(x => !prac || x !== 'opening'), k = L[state.games.length % L.length]; return { k, t: MISSION[k].t };
 }
-/** a mission somebody asked for */
-export const goalOf = k => (MISSION[k] ? { k, t: MISSION[k].t } : goal());
-export const goalMet = (k, steps, me) => (MISSION[k] || MISSION.blunders).look(steps.filter(s => s.turn === me), steps, me).ok;
-export const goalEnd = (k, steps, me) => (MISSION[k] || MISSION.blunders).look(steps.filter(s => s.turn === me), steps, me).end;
-export const goalHow = k => (MISSION[k] || MISSION.blunders).how;
+/** a mission somebody asked for, or a dare of the wheel */
+const M9 = k => MISSION[k] || DARES[k] || MISSION.blunders;
+export const goalOf = k => (MISSION[k] || DARES[k] ? { k, t: M9(k).t } : goal());
+export const goalMet = (k, steps, me) => M9(k).look(steps.filter(s => s.turn === me), steps, me).ok;
+export const goalEnd = (k, steps, me) => M9(k).look(steps.filter(s => s.turn === me), steps, me).end;
+export const goalHow = k => M9(k).how;
 
 /** the small button on top of the board: how it stands. taps tell what the mission was */
 export class Mission {
-  constructor(st, g) { this.st = st; this.g = g; this.m = MISSION[g.k] || MISSION.blunders; const h = $('.hd .more', st.root); this.e = el(`<button class="msn" aria-label="Your mission: ${esc(this.m.t)}">${icon(this.m.ic)}<b></b></button>`); h.before(this.e); this.e.addEventListener('click', () => this.tell()); this.last = null; }
+  constructor(st, g) { this.st = st; this.g = g; this.m = M9(g.k); const h = $('.hd .more', st.root); this.e = el(`<button class="msn" aria-label="Your mission: ${esc(this.m.t)}">${icon(this.m.ic)}<b></b></button>`); h.before(this.e); this.e.addEventListener('click', () => this.tell()); this.last = null; }
   /** steps: everything played so far */
   set(steps, me) {
     const r = this.r = this.m.look(steps.filter(s => s.turn === me), steps, me), b = $('b', this.e), p = this.last; b.textContent = r.x; b.hidden = !r.x; this.e.classList.toggle('no', !r.ok && !r.open); this.e.classList.toggle('ok', !!r.done); if (p && !calm()) { if (r.bad > p.bad) this.e.animate([0, -6, 6, -4, 4, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 380 }); else if (r.x !== p.x || r.done !== p.done) this.e.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'cubic-bezier(.3,1.6,.5,1)' }); } this.last = r;

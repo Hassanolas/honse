@@ -27,7 +27,7 @@ import { proof } from './play.js';
 import { words } from './say.js';
 import { videoFor, videoCard } from './gotham.js';
 import { talkOf, long, word } from './talklevel.js';
-import { P, puzzleData, take, asPz, mine, whichGame, TH, packZ, openZ, levelSet, worldOf, levels, lvDone, stars, daily } from './pzdata.js';
+import { P, puzzleData, take, asPz, mine, whichGame, TH, packZ, openZ, levelSet, chair, worldOf, levels, lvDone, stars, daily } from './pzdata.js';
 import { lookFor } from './looks.js';
 
 const LOOK = { rated: ['puzzle', 'var(--grn)'], theme: ['puzzle', 'var(--grn)'], check: ['dumbbell', '#5fb7e8'], daily: ['calendar', '#5fb7e8'], rush: ['timer', 'var(--gold)'], surv: ['heart', '#ff6b7d'], mine: ['rotate-ccw', '#ff8ac0'], after: ['rotate-ccw', '#ff8ac0'], mix: ['sliders-horizontal', '#b79cf2'], set: ['repeat', '#ff8ac0'], lvl: ['layers', 'var(--gold)'], race: ['swords', '#ff8ac0'] };
@@ -58,7 +58,7 @@ class Puzzle {
       if (back.q) this.queue = back.q.map(openZ).filter(Boolean); if (o.mode === 'after' && !o.game && o.gid) { o.game = getGame(o.gid) || await fetchGame(o.gid); if (!this.on) return; }
       this.log = back.log.map(x => this.unpack(x)).filter(Boolean); if (this.log.length) { Object.assign(this, { k: clamp(back.k, 0, this.log.length - 1), streak: back.streak || 0, lives: back.lives ?? 3, rr: back.rr || this.rr, cr: back.cr, res: back.res, g0: back.g0 }); if (this.rush) { this.left = back.left || RUSH; return this.paused(); } return this.go(this.k, true); }
     }
-    const L = o.mode === 'mine' ? mine(o.skill, o.n || 5, o.phase) : o.mode === 'after' ? misses(o.game) : o.mode === 'set' ? (o.zs || []).map(openZ).filter(Boolean) : o.mode === 'lvl' ? levelSet(o.lvl) : null; if (L) { this.queue = L; o.n = L.length; }
+    const L = o.mode === 'mine' ? mine(o.skill, o.n || 5, o.phase) : o.mode === 'after' ? misses(o.game) : o.mode === 'set' ? (o.zs || []).map(openZ).filter(Boolean) : o.mode === 'lvl' ? levelSet(o.lvl) : o.mode === 'chair' ? chair(o.n || 6) : null; if (L) { this.queue = L; o.n = L.length; }
     if (o.mode === 'after') { o.gid = o.game.id; if (!o.n) return this.finish(); }
     if (L && !o.n) { this.st.head({ ic: 'rotate-ccw', title: 'My mistakes', sub: 'Nothing here yet.' }); this.st.say({ mood: 'happy', head: 'Nothing to fix yet!', text: 'Play a few games first. Then we look at them together.' }); this.st.controls(`<button class="b p big wide" data-do="gp">${icon('swords')}Play a game</button>`, { gp: () => this.nav('play') }); return; }
     if (this.rush) { this.left = RUSH; this.run(); } this.next();
@@ -130,7 +130,7 @@ class Puzzle {
   /** the board, the buttons and the title for the place we are at. how: 'back', 'fwd' or nothing */
   put(how) {
     const s = this.s, n = s.path[s.at], mv = how === 'fwd' && n.m; this.b.noFall = true; this.b.set(n.pos, { quiet: !mv, move: mv || null, last: n.m ? [n.m.from, n.m.to] : null, slow: !!mv }); if (n.c && n.m && s.at > s.from) { this.b.badge = { sq: n.m.to, c: n.c }; this.b.paint(); } if (how === 'back') { rewind(this.b); snd('rewind'); }
-    s.task = s.done ? s.task || 'Solved!' : s.z.mine ? 'What would you play now?' : 'Find the best move'; this.ui(); this.b.enable(n.fin || n.pos.turn !== s.me ? null : s.me); if (s.done) this.doneBtns(s.dot === 'no' && this.o.mode === 'check'); else this.normal();
+    s.task = s.done ? s.task || 'Solved!' : s.z.mine ? 'What would you play now?' : s.z.own9 ? 'Punish yourself' : 'Find the best move'; this.ui(); this.b.enable(n.fin || n.pos.turn !== s.me ? null : s.me); if (s.done) this.doneBtns(s.dot === 'no' && this.o.mode === 'check'); else this.normal();
   }
   undo() {
     const s = this.s; if (!s || !s.path || this.xpl || this.fin) return; if (this.st.showing) return void this.st.stopShow(); if (s.bad) return this.back(); let j = s.at - 1; if (!s.done) while (j > s.from && s.path[j].pos.turn !== s.me) j--; if (j < s.from) return; this.id++; s.at = j; this.put('back'); this.tell('back');
@@ -155,8 +155,8 @@ class Puzzle {
       s.task = 'Watch what happened'; this.ui(); this.controls(`<button class="b p" data-do="skip">${icon('skip-forward')}Skip the replay</button>`); await this.replay(s, p, same); if (!same()) return;
       s.task = 'What would you play now?'; this.ui(); this.b.set(p, { quiet: true, last: ls }); rewind(this.b); snd('rewind'); this.st.say({ mood: 'point', head: 'Your turn!', text: 'You get a second chance. Find a better move.', loud: true });
     } else {
-      s.task = 'Find the best move'; this.ui(); this.b.set(s.path[0].pos, { anim: false, quiet: true }); this.normal(); await wait(this.rush ? 260 : 750); if (!same()) return; this.b.set(p, { move: last, slow: !this.rush }); const k = this.k, th = o.theme || (o.mode === 'lvl' && worldOf(o.lvl).th.length === 1 && worldOf(o.lvl).th[0]), kinds = o.theme ? [o.theme] : th && o.lvl % 10 ? [th] : null;
-      if (!this.rush) this.st.say({ mood: 'think', head: `You have the ${s.me === 'w' ? 'white' : 'black'} pieces`, text: kinds ? `${k ? '' : `The trick here: <b>${TH[th] ? TH[th][0].toLowerCase() : 'tactics'}</b>. `}${lookFor(kinds, z.themes, k)}` : o.mode === 'check' && k < 1 ? 'No hints this time, so I can see what you already know. Find the best move!' : k < 2 ? 'Find the best move! Look at every check, then every capture, then every threat.' : 'Find the best move!' }); else if (k < 1) this.st.say({ mood: 'happy', head: 'Go go go!', text: 'Find the best move, as fast as you can!', instant: true });
+      s.task = z.own9 ? 'Punish yourself' : 'Find the best move'; this.ui(); this.b.set(s.path[0].pos, { anim: false, quiet: true }); this.normal(); await wait(this.rush ? 260 : 750); if (!same()) return; this.b.set(p, { move: last, slow: !this.rush }); const k = this.k, th = o.theme || (o.mode === 'lvl' && worldOf(o.lvl).th.length === 1 && worldOf(o.lvl).th[0]), kinds = o.theme ? [o.theme] : th && o.lvl % 10 ? [th] : null;
+      if (!this.rush) this.st.say({ mood: 'think', head: `You have the ${s.me === 'w' ? 'white' : 'black'} pieces`, text: z.own9 ? k ? `${esc(z.from[0].toUpperCase() + z.from.slice(1))}. What did they do to you?` : `This was ${esc(z.from)}. You just saw your own mistake. Now you sit on their side: what do you do to yourself?` : kinds ? `${k ? '' : `The trick here: <b>${TH[th] ? TH[th][0].toLowerCase() : 'tactics'}</b>. `}${lookFor(kinds, z.themes, k)}` : o.mode === 'check' && k < 1 ? 'No hints this time, so I can see what you already know. Find the best move!' : k < 2 ? 'Find the best move! Look at every check, then every capture, then every threat.' : 'Find the best move!' }); else if (k < 1) this.st.say({ mood: 'happy', head: 'Go go go!', text: 'Find the best move, as fast as you can!', instant: true });
     }
     this.b.enable(s.me); this.normal();
   }

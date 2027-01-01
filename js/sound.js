@@ -2,6 +2,9 @@
 let ctx = null, out = null, on = true, blips = true, vol = 1, pack = 'wood', mg = null;
 export const setSound = (s, b = true, v = 1, p = 'wood') => { on = s; blips = b; vol = v; pack = p; if (mg) mg.gain.value = .8 * vol; };
 function ac() { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); out = ctx.createDynamicsCompressor(); const g = mg = ctx.createGain(); g.gain.value = .8 * vol; out.connect(g); g.connect(ctx.destination); } if (ctx.state === 'suspended') ctx.resume().catch(() => {}); return ctx; }
+/** everything one hears, as a stream for a video. off: and no longer */
+export function tapOut() { try { const c = ac(); if (!c || !on || !c.createMediaStreamDestination) return null; const d = c.createMediaStreamDestination(); mg.connect(d); return { stream: d.stream, off: () => { try { mg.disconnect(d); } catch (e) { /* gone */ } } }; } catch (e) { return null; } }
+export const actx = () => { try { return ac(); } catch (e) { return null; } };
 /** for games with sounds of their own: the tools, or null when everything is quiet */
 export const synth = () => { try { return on && ac() ? { ctx, out } : null; } catch (e) { return null; } };
 export const wake = () => { try { ac(); } catch (e) { /* no audio here */ } };

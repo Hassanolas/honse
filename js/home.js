@@ -28,7 +28,7 @@ import { room, dio } from './dio.js';
 import { sky, skyOn } from './sky.js';
 
 /** what was done today: a game, a puzzle, something else */
-const didIt = k => { const t = (state.days[day()] || {}).t || {}; return k === 'game' ? !!t.game : k === 'puz' ? !!t.puz : k === 'les' ? !!(t.lesson || t.line || t.road) : ['neigh', 'ride', 'base', 'line', 'solo', 'heist', 'trap', 'thread', 'td', 'clock', 'warm', 'duel', 'larp', 'lesson'].some(x => t[x]); };
+const didIt = k => { const t = (state.days[day()] || {}).t || {}; return k === 'game' ? !!t.game : k === 'puz' ? !!t.puz : k === 'les' ? !!(t.lesson || t.line || t.road) : ['neigh', 'ride', 'base', 'line', 'solo', 'heist', 'trap', 'thread', 'td', 'clock', 'speed', 'warm', 'duel', 'larp', 'lesson'].some(x => t[x]); };
 /** how many of today's three things are still open */
 export const openToday = () => 3 - ['game', 'puz', 'other'].filter(didIt).length;
 /** one of the three for today, with a picture of what waits there. the last one can be changed for another */
