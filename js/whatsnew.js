@@ -3,6 +3,15 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01zn', t: 'Let Him Sleep and the Basement, made new', items: [
+    ['moon', 'Let Him Sleep', 'Six more nights, three helpers, two new dreams and upgrades you buy with stars', ['night']],
+    ['door-open', 'The Basement: items', 'You see at once what every item does, with a small board for many of them', ['basement']],
+    ['hammer', 'The Basement: upgrades', 'Rooms and bosses give buttons. Buy permanent upgrades with them', ['basement']],
+    ['infinity', 'The Basement: Endless', 'The floors start again and get harder each round', ['basement']],
+    ['bfly', 'The Big Moth', 'It can only be hit after a lamp brought it down. One hit per landing', ['basement']],
+    ['music-4', 'Night Ride: clear view', 'The camera is higher, nothing flickers, and less stands in front of the road', ['ride']],
+    ['message-circle', 'Clearer texts', 'Games, settings, lessons and items now say exactly what they do', ['fun']],
+  ] },
   { id: '2027-01-01zm', t: 'One Chain and Night Ride, made new', items: [
     ['hand', 'Nothing jumps any more', 'Pages stand still when you move the mouse', ['play']],
     ['link', 'One Chain', 'Everybody you take hangs on the chain, and your way stays on the floor', ['solo']],

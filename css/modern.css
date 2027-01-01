@@ -344,3 +344,12 @@ body:has(.oc9) #view.lock{overflow:hidden auto;-webkit-overflow-scrolling:touch}
 @media(hover:hover){.b:not(:disabled):hover{background-image:linear-gradient(#ffffff16,#ffffff16)}}
 .fl img,.fl .wh1,.fl.rm img,.wh1,.door>img,.md1 .mdl,.fnc img{transition:none!important}.fl.rm[aria-pressed=true] .wh1,.fl[aria-pressed=true] img{transform:none}
 .you,.str,.hey,.flg,.fl.door .win,.scene .go,.hbig img,.rm.drk .wh1,.wcd.drk .wh1,.hz,.tap,.bod,.rays,.fsc .ry,.yrc::before,.contb.wtg,.pkd.wtg,.lvg button.nx,.nwb.unr::after,.gear.unr::after{animation:none!important}
+
+/* Let Him Sleep, new: the dresser, the second part */
+.tdp{background-size:500% 500%!important}.drs8{display:flex;align-items:center;gap:15px;width:100%;padding:17px 19px;border-radius:19px;border:0;background:linear-gradient(100deg,#3a2a6a,#1b1838);color:#fff;text-align:left;cursor:pointer}.drs8>.ic{width:28px;height:28px;color:#ffd98a}.drs8 span{display:grid;gap:2px}.drs8 b{font-size:19px;font-weight:850}.drs8 small{font-size:15px;opacity:.8}.drs8 em,.tre8 em{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-style:normal;font-weight:900;font-size:20px;color:#ffd98a}.drs8 em .ic,.tre8 em .ic,.bud8 .ic{width:18px;height:18px;fill:#ffd98a;color:#ffd98a}
+.bud8{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;padding:8px 15px;border-radius:15px;background:#0004;font-size:16px}.bud8 b{font-size:21px;color:#ffd98a}.tre8{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:9px}.tre8 button{display:flex;align-items:center;gap:13px;padding:13px 15px;border-radius:16px;border:2px solid #ffffff14;background:#ffffff0c;color:inherit;text-align:left;cursor:pointer}.tre8 button>.ic{width:25px;height:25px;flex:none;opacity:.85}.tre8 span{display:grid;gap:2px}.tre8 b{font-size:16.5px}.tre8 small{font-size:14.5px;line-height:1.25;opacity:.8}.tre8 [aria-pressed=true]{border-color:#ffd98a;background:#ffd98a22}.tre8 .po{opacity:.5}.tre8 em{font-size:17px}.act8{grid-column:1/-1;margin:20px 0 4px;font-size:20px;font-weight:850}
+.tdn [data-p=school]{--nc:#b98a4a}.tdn [data-p=pool]{--nc:#3fb0c6}.tdn [data-p=desert]{--nc:#e0925a}.tdn [data-p=meadow]{--nc:#7fc25a}.tdn [data-p=ballroom]{--nc:#b06ad0}.tdn [data-p=void]{--nc:#c0162f}
+.tde i .ic{color:#ff4d62;fill:#ff4d62}.tde i.op .ic{color:#ffffff55;fill:none}
+
+.wcd .wh1,.wcd.rm .wh1,.wcd img,.dk.in,.dk{animation:none!important}
+@media(hover:hover){button,a,.dk,.mec,.fl,.wcd,[role=button]{transition:none!important}}

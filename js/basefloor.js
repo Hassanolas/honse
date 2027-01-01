@@ -34,7 +34,7 @@ export class Floor {
   /** a board breaks away */
   fall(i) { const c = this.fl.children[i]; if (!c) return; const q = $('.crk', c); if (q) q.remove(); if (!calm()) { const g = el('<i class="brd"></i>'); c.append(g); setTimeout(() => g.remove(), 620); } setTimeout(() => c.classList.add('ho'), 60); }
   /** the room opens like an eye, from where he stands */
-  iris(x, y, shut) { if (calm()) return Promise.resolve(); const c = `${100 * (x + .5) / this.w}% ${100 * (y + .5) / this.h}%`, a = [{ clipPath: `circle(0% at ${c})` }, { clipPath: `circle(150% at ${c})` }]; return this.root.animate(shut ? a.reverse() : a, { duration: shut ? 380 : 620, easing: 'cubic-bezier(.5,0,.2,1)', fill: shut ? 'forwards' : 'none' }).finished.catch(() => 0); }
+  iris(x, y, shut) { if (calm()) return Promise.resolve(); void x; void y; const a = [{ opacity: 0 }, { opacity: 1 }]; return this.root.animate(shut ? a.reverse() : a, { duration: shut ? 380 : 620, easing: 'cubic-bezier(.5,0,.2,1)', fill: shut ? 'forwards' : 'none' }).finished.catch(() => 0); }
   /** what would be possible from there? small rings, before he goes */
   peek(L) { $$('.pkn', this.fl).forEach(x => x.remove()); (L || []).forEach(([x, y, f]) => { const c = this.cell(x, y); if (c) c.insertAdjacentHTML('beforeend', `<i class="pkn${f ? ' tk' : ''}"></i>`); }); }
   light(x, y) { this.lt.style.setProperty('--x', `${100 * (x + .5) / this.w}%`); this.lt.style.setProperty('--y', `${100 * (y + .5) / this.h}%`); }
