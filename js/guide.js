@@ -51,7 +51,9 @@ export const MODES = {
   solo: { t: 'One Chain', s: 'Take everybody in one single go.', ic: 'link', col: '#ff7d74', min: 3, pic: 'solo', gd: 'thinking a few moves ahead', r: 'Three small riddles. Look ahead before you jump.', sk: ['combos', 'trades'], go: o => ['solo', { ...o, next: 1 }] },
   neigh: { t: 'Neigh or yeah?', s: 'He holds up his sign. Is he right this time?', ic: 'ban', col: '#c99a62', min: 3, art: [1, 'img/bots/neigh_neutral.webp'], gd: 'looking before you move', r: 'Somebody wants to play a move. Say no when it loses something.', sk: ['threats', 'safety', 'count'], go: o => ['neigh', o] },
   line: { t: 'The Last Line', s: 'They come down. Everybody shows where they go. Hold on!', ic: 'shield', col: '#e07a4a', min: 5, art: [12, 'R'], gd: 'seeing what they want next', r: 'Every arrow is a threat. Which one comes first?', sk: ['threats', 'combos', 'safety'], go: o => ['line', o] },
-  rush: { t: 'Rush', s: 'Three minutes, three lives, as many puzzles as you can.', ic: 'timer', col: '#ffc94d', min: 3, gd: 'seeing tricks at first sight', r: 'Three minutes. How many do you see at once?', sk: ['mates', 'combos', 'forks'], go: o => ['puzzle', { mode: 'rush', ...o }] },
+  heist: { t: 'The Heist', s: 'Get the crown. Nobody may see you.', ic: 'eye-off', col: '#6f7fd8', min: 4, art: [3, 'N'], gd: 'knowing which squares are attacked', r: 'Red is what they see. Stay out of it.', sk: ['safety', 'threats'], go: o => ['heist', o] },
+  trap: { t: 'The Trap', s: 'The king is there. Your pieces are missing. Checkmate!', ic: 'target', col: '#c3504a', min: 3, art: [5, 'Q'], gd: 'knowing every checkmate by heart', r: 'Put them on the board so that he can\'t get away.', sk: ['mates', 'attack'], go: o => ['trap', o] },
+  rush: { t: 'Rush', s: 'Three minutes, three lives, as many puzzles as you can.', ic: 'timer', col: '#ffc94d', min: 3, art: [9, 'K'], gd: 'seeing tricks at first sight', r: 'Three minutes. How many do you see at once?', sk: ['mates', 'combos', 'forks'], go: o => ['puzzle', { mode: 'rush', ...o }] },
   horses: kind('horses', 'Six horses each. Nowhere can you practise forks better.', 'forks, yours and theirs', ['tacticsD', 'forks']),
   pawns: kind('pawns', 'Only pawns and kings: who gets a queen first?', 'making a new queen', ['promotion', 'pawnends', 'endgames']),
   checks: kind('checks', 'Three checks win. So look at every check!', 'finding every check', ['mates', 'attack', 'defence']),
@@ -84,10 +86,10 @@ export function gamePick(nav) {
 }
 /** something short or something different. another one every day, and after every tap on the arrows */
 export function funPick(nav) {
-  const m = bestMinute(), L = []; if (state.puz.daily !== day()) L.push({ t: 'Puzzle of the day', s: 'A new one every day', ic: 'calendar', col: '#5fb7e8', min: 1, f: () => nav('puzzle', { mode: 'daily' }) });
+  const m = bestMinute(), L = []; if (state.puz.daily !== day()) L.push({ t: 'Puzzle of the day', s: 'A new one every day', ic: 'calendar', col: '#5fb7e8', min: 1, art: [11, 'B'], f: () => nav('puzzle', { mode: 'daily' }) });
   const M = k => ({ t: MODES[k].t, s: `Good for ${MODES[k].gd}`, ic: MODES[k].ic, col: MODES[k].col, min: MODES[k].min, pic: MODES[k].pic, art: MODES[k].art, f: () => nav(...MODES[k].go({})) }); const by = Object.keys(MODES).sort((a, b) => helps(MODES[b].sk) - helps(MODES[a].sk));
-  if (needsClock()) L.unshift({ t: 'Beat the clock', s: 'You lose games on time. Two minutes against that.', ic: 'timer', col: '#5fb7e8', min: 2, f: () => nav('clock', { m: (state.clk && state.clk.fastn || 0) <= (state.clk && state.clk.tenn || 0) ? 'fast' : 'ten' }) });
-  L.push({ t: MINUTE[m][0], s: MINUTE[m][1], ic: MINUTE[m][2], col: '#ff8ac0', min: 1, f: () => nav('drill', { d: m }) }, ...by.map(M)); const P = state.pick && state.pick.d === day() ? state.pick : (state.pick = { d: day(), i: 0 }); return L[P.i % L.length];
+  if (needsClock()) L.unshift({ t: 'Beat the clock', s: 'You lose games on time. Two minutes against that.', ic: 'timer', col: '#5fb7e8', min: 2, art: [9, 'P'], f: () => nav('clock', { m: (state.clk && state.clk.fastn || 0) <= (state.clk && state.clk.tenn || 0) ? 'fast' : 'ten' }) });
+  L.push({ t: MINUTE[m][0], s: MINUTE[m][1], ic: MINUTE[m][2], col: '#ff8ac0', min: 1, art: [8, 'Q'], f: () => nav('drill', { d: m }) }, ...by.map(M)); const P = state.pick && state.pick.d === day() ? state.pick : (state.pick = { d: day(), i: 0 }); return L[P.i % L.length];
 }
 /** not this one? another one */
 export function another() { const P = state.pick && state.pick.d === day() ? state.pick : (state.pick = { d: day(), i: 0 }); P.i++; save(); }

@@ -27,7 +27,7 @@ export class Grid {
     const H = this.h * 10; this.sv.innerHTML = A.map(([a, b, c, d, col = '#e5544a']) => { const x1 = a * 10 + 5, y1 = H - b * 10 - 5, x2 = c * 10 + 5, y2 = H - d * 10 - 5, L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L, sx = x1 + ux * 3.4, sy = y1 + uy * 3.4, ex = x2 - ux * 3.2, ey = y2 - uy * 3.2, px = -uy, py = ux; return `<g fill="${col}" stroke="#14181d" stroke-width=".34" stroke-linejoin="round" paint-order="stroke"><path d="M${sx + px * .6} ${sy + py * .6}L${ex + px * .6} ${ey + py * .6}L${ex + px * 1.7} ${ey + py * 1.7}L${x2 - ux * .4} ${y2 - uy * .4}L${ex - px * 1.7} ${ey - py * 1.7}L${ex - px * .6} ${ey - py * .6}L${sx - px * .6} ${sy - py * .6}z"/></g>`; }).join('');
   }
   /** a word that jumps up from a square */
-  pop(x, y, t, cls = '') { const n = el(`<b class="gpop ${cls}">${t}</b>`); n.style.left = `${(x + .5) * 100 / this.w}%`; n.style.top = `${(this.h - y - .5) * 100 / this.h}%`; this.tp.append(n); setTimeout(() => n.remove(), 1000); }
+  pop(x, y, t, cls = '') { this.tp.innerHTML = ''; const n = el(`<b class="gpop ${cls}">${t}</b>`); n.style.left = `${(x + .5) * 100 / this.w}%`; n.style.top = `${(this.h - y - .5) * 100 / this.h}%`; this.tp.append(n); setTimeout(() => n.remove(), 1000); }
   /** a small jump towards a square and back: a hit that did not take */
   bump(id, x, y) { const p = this.P.get(id); if (!p || calm()) return; const t = p.style.transform, m = this.at(x, y); p.animate([{ transform: t }, { transform: m, offset: .45 }, { transform: t }], { duration: 300, easing: 'ease-in-out' }); }
 }

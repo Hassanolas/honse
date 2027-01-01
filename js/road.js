@@ -1,4 +1,4 @@
-// The Path: thirteen chapters made for this player. What stands on it, what is done, and what comes next. The picture of it is in path.js.
+// The Path: fifteen chapters made for this player. What stands on it, what is done, and what comes next. The picture of it is in path.js.
 import { FRIENDS } from './build.js';
 import { state, save, xp } from './store.js';
 import { YOU } from './you.js';
@@ -20,11 +20,13 @@ export const TOPICS = {
   mate: { t: 'Checkmate!', ic: 'crown', sk: ['mates', 'defence', 'attack', 'stalemate'], les: ['mate1', 'backrank', 'scholar', 'kq', 'attack', 'gift', 'ladder'], plan: ['L', 'P:mateIn1', 'L', 'P:backRankMate', 'X:checks', 'M', 'L', 'P:mateIn2', 'X:rush'] },
   end: { t: 'Win the endgame', ic: 'flag', sk: ['endgames', 'pawnends', 'promotion'], les: ['kingactive', 'passed', 'opposition', 'stoppawn', 'kr', 'convert'], plan: ['L', 'P:pawnEndgame', 'X:pawns', 'L', 'P:promotion', 'G:end', 'L', 'M', 'X:odds'] },
   time: { t: 'Make friends with the clock', ic: 'timer', sk: ['time'], les: ['clock', 'cct', 'tilt', 'reviewing'], plan: ['D:fast', 'L', 'P:mateIn1', 'D:ten', 'X:rush', 'M', 'L', 'D:fast', 'L'] },
-  safe2: { t: 'Look twice', ic: 'eye', after: 'safe', sk: ['threats', 'safety', 'count'], les: ['loose', 'defend', 'cct', 'protect'], plan: ['D:threat', 'L', 'P:defensiveMove', 'X:base', 'L', 'M', 'P:trappedPiece', 'L', 'D:safe'] },
+  safe2: { t: 'Look twice', ic: 'eye', after: 'safe', sk: ['threats', 'safety', 'count'], les: ['loose', 'defend', 'cct', 'protect'], plan: ['D:threat', 'L', 'P:defensiveMove', 'X:neigh', 'L', 'M', 'P:trappedPiece', 'L', 'D:safe'] },
   trick2: { t: 'Tricks for two', ic: 'sparkles', after: 'trick', sk: ['discovered', 'trapping', 'removing', 'tacticsD'], les: ['discovered', 'removing', 'traps', 'trapping', 'queenearly'], plan: ['L', 'P:discoveredAttack', 'L', 'P:deflection', 'X:horses', 'M', 'P:skewer', 'L', 'P:doubleCheck'] },
   mid2: { t: 'Make a plan', ic: 'map', after: 'mid', sk: ['plans', 'kingsafety', 'opening'], les: ['pawnplay', 'files', 'noplan', 'tradeup'], plan: ['L', 'G:middle', 'P:quietMove', 'L', 'X:hill', 'M', 'L', 'O:e5', 'G:middle'] },
   mate2: { t: 'Hunt the king', ic: 'swords', after: 'mate', sk: ['attack', 'mates', 'defence'], les: ['attack', 'gift', 'traps', 'backrank'], plan: ['L', 'P:kingsideAttack', 'P:mateIn2', 'L', 'X:checks', 'M', 'P:attackingF2F7', 'L', 'P:sacrifice'] },
   end2: { t: 'Rooks and pawns', ic: 'castle', after: 'end', sk: ['endgames', 'pawnends', 'promotion'], les: ['rookend', 'break', 'kr', 'opposition', 'stoppawn'], plan: ['L', 'P:rookEndgame', 'L', 'X:pawns', 'P:endgame', 'G:end', 'L', 'M', 'X:odds'] },
+  hold: { t: 'When it goes wrong', ic: 'shield', after: 'safe', sk: ['defence', 'stalemate', 'threats'], les: ['defend', 'stalemate', 'tilt', 'protect'], plan: ['L', 'P:defensiveMove', 'X:neigh', 'L', 'P:backRankMate', 'M', 'L', 'D:threat', 'G:end'] },
+  calc: { t: 'Think two moves ahead', ic: 'footprints', after: 'free', sk: ['combos', 'count', 'trades'], les: ['cct', 'count', 'convert', 'removing'], plan: ['D:safe', 'L', 'P:mateIn2', 'X:solo', 'L', 'M', 'P:deflection', 'X:line', 'L'] },
   all: { t: 'Everything together', ic: 'star', late: 1, sk: ['threats', 'combos', 'mates'], les: ['convert', 'reviewing', 'tilt'], plan: ['P:fork', 'G:middle', 'L', 'P:mateIn2', 'X:rush', 'M', 'G:end', 'P:defensiveMove', 'D:ten'] },
 };
 const SAID = {};
@@ -79,11 +81,11 @@ export function roadDone(at, res) {
 export function news() { const n = state.road && state.road.new; if (n) { delete state.road.new; save(); } return n || null; }
 
 // ---------- whatever somebody does anywhere in the app moves Honse on
-const KIND_OF = { les: 'les', op: 'les', pz: 'pz', dr: 'pz', mine: 'pz', prac: 'gm' }, FUN = ['ride', 'base', 'solo'];
+const KIND_OF = { les: 'les', op: 'les', pz: 'pz', dr: 'pz', mine: 'pz', prac: 'gm' }, FUN = ['ride', 'base', 'solo', 'neigh', 'line', 'heist', 'trap'];
 /** what kind of work a step is: a lesson, puzzles, a match, or one of the other games */
 const kindOf = (C, i) => { if (i >= C.s.length) return 'gm'; const s = C.s[i]; return s.k === 'mode' ? (FUN.includes(s.id) ? 'fn' : s.id === 'rush' ? 'pz' : 'gm') : KIND_OF[s.k]; };
 /** everything that was ever done, in four numbers */
-const counters = () => { const F = state.fun || {}, c = F.cnt || {}; return { les: Object.keys(state.done || {}).length + Object.keys(state.book || {}).length, pz: Math.max((state.puz.seen || []).length, c.pz || 0), gm: Math.max(c.g || 0, state.games.filter(g => g.bot && g.bot !== 'chesscom').length), fn: ((F.base || {}).n || 0) + ((F.ride || {}).n || 0) + Math.floor(Object.keys((F.solo || {}).st || {}).length / 3) }; };
+const counters = () => { const F = state.fun || {}, c = F.cnt || {}; return { les: Object.keys(state.done || {}).length + Object.keys(state.book || {}).length, pz: Math.max((state.puz.seen || []).length, c.pz || 0), gm: Math.max(c.g || 0, state.games.filter(g => g.bot && g.bot !== 'chesscom').length), fn: ((F.base || {}).n || 0) + ((F.ride || {}).n || 0) + ((F.line || {}).n || 0) + ((F.heist || {}).n || 0) + ((F.trap || {}).n || 0) + ((state.neigh || {}).n || 0) + Math.floor(Object.keys((F.solo || {}).st || {}).length / 3) }; };
 const NAME = { les: ['lesson', 'lessons'], pz: ['round of puzzles', 'rounds of puzzles'], gm: ['match', 'matches'], fn: ['other game', 'other games'] };
 /** looks at what happened in the other tabs, and lets it count. gives back how many steps that was, and tells the Path to show it */
 export function credit() {

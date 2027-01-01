@@ -268,6 +268,8 @@ img/land/i1.webp
 img/land/i10.webp
 img/land/i11.webp
 img/land/i12.webp
+img/land/i13.webp
+img/land/i14.webp
 img/land/i2.webp
 img/land/i3.webp
 img/land/i4.webp
@@ -281,6 +283,8 @@ img/land/s1.webp
 img/land/s10.webp
 img/land/s11.webp
 img/land/s12.webp
+img/land/s13.webp
+img/land/s14.webp
 img/land/s2.webp
 img/land/s3.webp
 img/land/s4.webp
@@ -294,6 +298,8 @@ img/land/w1.webp
 img/land/w10.webp
 img/land/w11.webp
 img/land/w12.webp
+img/land/w13.webp
+img/land/w14.webp
 img/land/w2.webp
 img/land/w3.webp
 img/land/w4.webp
@@ -510,6 +516,9 @@ js/gotham.js
 js/grey.js
 js/grid.js
 js/guide.js
+js/heist.js
+js/heistlv.js
+js/heistrules.js
 js/home.js
 js/honse.js
 js/icons.js
@@ -585,6 +594,8 @@ js/three.js
 js/tower.js
 js/track.js
 js/trail.js
+js/trap.js
+js/traplv.js
 js/ui.js
 js/variants.js
 js/voice.js

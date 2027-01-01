@@ -1,4 +1,4 @@
-// The thirteen lands of the Path. Every land is one tall picture, made with art/lands3.py. The places of the steps in the pictures come from the same sum as here.
+// The fifteen lands of the Path. Every land is one tall picture, made with art/lands3.py. The places of the steps in the pictures come from the same sum as here.
 import { state } from './store.js';
 
 /** the measures of the pictures. one unit is a square of the picture's own grid: 21 wide, H high. N steps and a gate, the first one LOW above the lower edge, GAP between them. the top FADE units melt into the next land */
@@ -8,9 +8,11 @@ export const LANDS = [
   { id: 'meadow', n: 0, t: 'The meadow', col: '#4f9f45', bd: 'meadow', sg: 'meadow', sky: '#f6b27a,#f7d9a6 70%', bg: '#3c5a22', lt: '#5b3f38', dk: '#f3dccb' },
   { id: 'village', n: 1, t: 'The village', col: '#c08a3e', bd: 'walnut', sg: 'village', sky: '#8a7fb0,#f2b88a 72%', bg: '#7d6b3f', lt: '#5a5047', dk: '#f6ead2' },
   { id: 'storm', n: 5, t: 'The dark forest', col: '#5f86ad', bd: 'storm', sg: 'storm', sky: '#0b1018,#26344a 74%', bg: '#1f2a2c', lt: '#1d2530', dk: '#b9dcf5' },
+  { id: 'cemetery', n: 13, t: 'The cemetery', col: '#7d8f9c', bd: 'night', sg: 'cemetery', sky: '#0a1020,#2c3c58 74%', bg: '#1f2926', lt: '#3a4048', dk: '#e6ecf0' },
   { id: 'city', n: 3, t: 'City at night', col: '#4b5fd0', bd: 'city', sg: 'city', sky: '#0a0d24,#2a2c66 74%', bg: '#12162c', lt: '#0e1020', dk: '#8ff7ea' },
   { id: 'maretu', n: 6, t: 'The grey place', col: '#8d8d93', bd: 'concrete', sg: 'maretu', sky: '#3a3a3f,#a3a3a8 74%', bg: '#58585d', lt: '#2a2a2e', dk: '#f3f1ec' },
   { id: 'hollow', n: 7, t: 'The black water', col: '#b3162c', bd: 'hall', sg: 'hollow', sky: '#050506,#141418 74%', bg: '#0c0c0f', lt: '#1a1a1e', dk: '#ffffff' },
+  { id: 'parade', n: 14, t: 'The parade', col: '#c3122d', bd: 'poster', sg: 'parade', sky: '#1a1216,#4a3038 74%', bg: '#2a2a30', lt: '#16161a', dk: '#f3f0ea' },
   { id: 'sea', n: 4, t: 'Under the sea', col: '#2f9aa8', bd: 'ice2', sg: 'sea', sky: '#0f4a66,#3fa6b4 74%', bg: '#3f8a90', lt: '#1f5a66', dk: '#dff6f2' },
   { id: 'attic', n: 2, t: 'The attic', col: '#b5683a', bd: 'playroom', sg: 'attic', sky: '#4a2f22,#9a6a44 74%', bg: '#5f3e29', lt: '#8c3b28', dk: '#ffe9c8' },
   { id: 'concert', n: 8, t: 'Concert road', col: '#c0479a', bd: 'concert', sg: 'concert', sky: '#170a33,#5a2390 74%', bg: '#24103f', lt: '#3a1a66', dk: '#ffb9dc' },

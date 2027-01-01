@@ -3,14 +3,21 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01n', t: 'Black and roses', items: [
+    ['moon', 'The cemetery', 'Right behind the dark forest', ['path']],
+    ['music', 'The parade', 'Somebody is waiting for you there', ['path']],
+    ['eye-off', 'The Heist', 'Get the crown. Don\'t be seen', ['heist']],
+    ['target', 'The Trap', 'Put the pieces back. Checkmate', ['trap']],
+    ['palette', 'Black and roses', 'A new look. Settings, Design', ['settings', { tab: 'look' }]],
+  ] },
   { id: '2027-01-01m', t: 'Two small games', items: [
     ['ban', 'Neigh or yeah?', 'The Neighsayer says no. Is he right?', ['neigh']],
     ['shield', 'The Last Line', 'They come down. Hold the line', ['line']],
   ] },
-  { id: '2027-01-01l', t: 'Thirteen lands', items: [
+  { id: '2027-01-01l', t: 'The lands', items: [
     ['map', 'The road is new', 'Every land is a real place now. Scroll up and look', ['path']],
-    ['clapperboard', 'The story goes on', 'Thirteen acts. If you leave, it waits for you', ['path']],
-    ['mail', '26 letters', 'The ones you have are still yours', ['path']],
+    ['clapperboard', 'The story goes on', 'Fifteen acts. If you leave, it waits for you', ['path']],
+    ['mail', 'The letters', 'The ones you have are still yours', ['path']],
     ['brush', 'Three styles', '3D, drawn or pixels. Settings, Design', ['settings', { tab: 'look' }]],
     ['house', 'A new Home', 'Honse stands where you are. Tap him', ['home']],
   ] },
