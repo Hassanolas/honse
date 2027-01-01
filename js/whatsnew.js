@@ -3,6 +3,10 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01v', t: 'The Path, deeper', items: [
+    ['map', 'Air, and things close to you', 'Scroll and see', ['path']],
+    ['footprints', 'You can see where Honse walked', 'And somebody sits on the road', ['path']],
+  ] },
   { id: '2027-01-01u', t: 'A new Home', items: [
     ['house', 'The next step stands in the picture', 'And three things for today', ['home']],
     ['sparkles', 'A star for every day', 'Tap one to see what you did', ['home']],
