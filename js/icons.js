@@ -1,5 +1,12 @@
 // Icon paths from Lucide (ISC license, lucide.dev)
 export const ICONS = {
+  'shield-off': '<path d="m2 2 20 20" /> <path d="M5 5a1 1 0 0 0-1 1v7c0 5 3.5 7.5 7.67 8.94a1 1 0 0 0 .67.01c2.35-.82 4.48-1.97 5.9-3.71" /> <path d="M9.309 3.652A12.3 12.3 0 0 0 11.24 2.28a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1v7a10 10 0 0 1-.08 1.264" />',
+  'ruler': '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" /> <path d="m14.5 12.5 2-2" /> <path d="m11.5 9.5 2-2" /> <path d="m8.5 6.5 2-2" /> <path d="m17.5 15.5 2-2" />',
+  'scan-search': '<path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> <circle cx="12" cy="12" r="3" /> <path d="m16 16-1.9-1.9" />',
+  'move-diagonal': '<path d="M11 19H5v-6" /> <path d="M13 5h6v6" /> <path d="M19 5 5 19" />',
+  'calculator': '<rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" />',
+  'grid-2x2': '<path d="M12 3v18" /> <path d="M3 12h18" /> <rect x="3" y="3" width="18" height="18" rx="2" />',
+  'unlink': '<path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /> <path d="M17 20v2" /> <path d="M2 7h2" /> <path d="M20 17h2" /> <path d="M7 2v2" />',
   'doll2': '<circle cx="12" cy="6.5" r="4"/><path d="M8.5 5.5c2-1.5 5-1.5 7 0M12 10.5 6 21.5h12z"/><path d="M8.5 13.5 5 11.5M15.5 13.5l3.5-2"/>',
   'whis': '<path d="M9 9h12.5v3.5H15.5"/><circle cx="9" cy="14" r="5.5"/><path d="M9 14v.01M6 5 4.5 3M9 4.5V2M12 5l1.5-2"/>',
   'candle2': '<path d="M9 22V11h6v11M6.5 22h11M12 11V9"/><path d="M12 2c2 2.2 2.4 3.2 2.4 4.3a2.4 2.4 0 0 1-4.8 0C9.6 5.2 10 4.2 12 2z"/>',

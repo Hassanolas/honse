@@ -40,7 +40,7 @@ export class Board {
 
   /** show a position. o.move: the move that led here (animated), o.quiet: no sound */
   set(pos, o = {}) {
-    const m = o.move, old = this.pos; this.root.classList.toggle('slow', !!o.slow); this.pos = pos; if (!(this.early && m && this.sel >= 0 && m.to !== this.sel)) this.sel = -1; this.last = m ? [m.from, m.to] : o.last || null; this.badge = null; this.arrows = o.arrows || []; this.lit = o.lit || []; this.extra = {}; this.user = []; this.promoOff();
+    const m = o.move, old = this.pos; this.root.classList.toggle('slow', !!o.slow); this.pos = pos; if (!(this.early && m && this.sel >= 0 && m.to !== this.sel)) this.sel = -1; this.last = m ? [m.from, m.to] : o.last || null; this.badge = null; this.arrows = o.arrows || []; this.lit = o.lit || []; this.extra = {}; this.user = []; this.lz = null; this.promoOff(); if (this.onpos) queueMicrotask(() => this.onpos());
     const anim = o.anim !== false && !calm(), next = new Map();
     if (m && old && this.els.has(m.from)) {
       const p = this.els.get(m.from), foe = m.enp ? m.to + (m.piece === 'P' ? -8 : 8) : m.to;
@@ -76,8 +76,8 @@ export class Board {
 
   // ---- marks
   paint() {
-    let h = ''; const put = (s, c, x = '') => { const [a, b] = this.xy(s); h += `<i class="${c}" style="transform:translate(${a * 100}%,${b * 100}%);${x}"></i>`; };
-    if (this.last) for (const s of this.last) put(s, 'last');
+    let h = ''; const Z = this.lz; const put = (s, c, x = '') => { const [a, b] = this.xy(s); h += `<i class="${c}" style="transform:translate(${a * 100}%,${b * 100}%);${x}"></i>`; };
+    if (this.last) for (const s of this.last) put(s, 'last'); if (Z) for (const [s, c, x] of Z.cls) put(s, 'lz ' + c, x || '');
     const x = this.extra; (x.danger || []).forEach(s => put(s, 'danger')); (x.guard || []).forEach(s => put(s, 'guard')); (x.free || []).forEach(s => put(s, 'freeP'));
     for (const l of this.lit) { const [s, c] = Array.isArray(l) ? l : [l, 'orange']; put(s, 'lit', `--c:${COL[c] || c}`); }
     if (this.badge) { const c = CLASS[this.badge.c]; put(this.badge.sq, 'tint', `--c:${c.col}`); }
@@ -86,10 +86,10 @@ export class Board {
     if (this.sel >= 0) { put(this.sel, 'sel'); if (this.early) { for (const t of this.pos.dream(this.sel)) if (state.set.dots !== 0) put(t, 'dot'); } else if (this.o.dots !== false && state.set.dots !== 0) for (const m of this.pos.moves(this.sel)) if (!m.promo || m.promo === 'q') put(m.to, m.cap ? 'cap' : 'dot'); }
     this.user.forEach(u => { if (u.length === 1) put(u[0], 'lit', '--c:#f0453a'); }); if (this.cur >= 0) put(this.cur, 'cur');
     this.mk.innerHTML = h; this.draw();
-    const b = this.badge; this.tops.innerHTML = b ? (() => { const [a, c] = this.xy(b.sq), k = CLASS[b.c]; return `<span class="bdg${a === 7 ? ' in' : ''}${c === 0 ? ' dn' : ''}" style="left:${(a + 1) * 12.5}%;top:${c * 12.5}%;background:${k.col}">${k.mark}</span>`; })() : '';
+    const b = this.badge; this.tops.innerHTML = b ? (() => { const [a, c] = this.xy(b.sq), k = CLASS[b.c]; return `<span class="bdg${a === 7 ? ' in' : ''}${c === 0 ? ' dn' : ''}" style="left:${(a + 1) * 12.5}%;top:${c * 12.5}%;background:${k.col}">${k.mark}</span>`; })() : ''; if (Z) this.tops.insertAdjacentHTML('beforeend', Z.tag.map(([s, t, c]) => { const [a, r] = this.xy(s); return `<div class="lzt ${c}" style="left:${a * 12.5}%;top:${r * 12.5}%"><span>${t}</span></div>`; }).join(''));
   }
   draw() {
-    const A = [...this.arrows, ...this.user.filter(u => u.length > 1).map(u => [u[0], u[1], 'orange'])], n = v => (typeof v === 'string' ? sq(v) : v);
+    const A = [...this.arrows, ...(this.lz ? this.lz.ar : []), ...this.user.filter(u => u.length > 1).map(u => [u[0], u[1], 'orange'])], n = v => (typeof v === 'string' ? sq(v) : v);
     this.svg.innerHTML = A.map(([a, b, c = 'orange']) => {
       a = n(a); b = n(b); const [x1, y1] = this.xy(a).map(v => v + .5), [x2, y2] = this.xy(b).map(v => v + .5), dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), k = COL[c] || c; if (!L) return '';
       const kn = (Math.abs(dx) === 1 && Math.abs(dy) === 2) || (Math.abs(dx) === 2 && Math.abs(dy) === 1);

@@ -27,7 +27,7 @@ let sheet = null; const fill = () => document.querySelectorAll('img[data-yt]').f
 export const shot = id => { if (!globalThis.__yt) return `src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" referrerpolicy="no-referrer"`; if (!sheet) { sheet = { p: {} }; fetch(globalThis.__yt).then(r => r.json()).then(p => { sheet.p = p; fill(); new MutationObserver(fill).observe(document.body, { childList: true, subtree: true }); }).catch(() => { sheet = null; }); } return sheet.p[id] ? `src="${sheet.p[id]}"` : `src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-yt="${id}"`; };
 /** a small one that pops up next to an explanation: his real video about exactly this. seldom, and never the same twice in a game */
 export function popUp(G, n) {
-  if (state.set.gvid === 0 || !n.why || !['mistake', 'miss', 'blunder'].includes(n.c)) return ''; const id = videoFor(n.why.skill), S = (G.gv = G.gv || []); if (!id || S.includes(id) || S.length >= 3 || (G.gvAt && G.nodes.length - G.gvAt < 8)) return ''; S.push(id); G.gvAt = G.nodes.length;
+  if (state.set.gvid !== 1 || !n.why || !['mistake', 'miss', 'blunder'].includes(n.c)) return ''; const id = videoFor(n.why.skill), S = (G.gv = G.gv || []); if (!id || S.includes(id) || S.length >= 3 || (G.gvAt && G.nodes.length - G.gvAt < 8)) return ''; S.push(id); G.gvAt = G.nodes.length;
   return gvCard(id, 'GothamChess on this');
 }
 /** the small card itself: his picture, one line, and the title */

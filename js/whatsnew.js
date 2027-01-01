@@ -3,6 +3,12 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01j', t: 'See it, don\'t read it', items: [
+    ['eye', 'Look', 'A new button in every match: danger, who rules which square, who is alone, what they want', ['play']],
+    ['circle-dot', 'Dots you can see', 'Strong on grey boards. Pick your colour in Settings, Board', ['settings', { tab: 'board' }]],
+    ['volume-x', 'She is quiet now', 'No stop after every small thing. Only real mistakes count', ['play']],
+    ['map', 'The Path shows who you played', 'And how it ended', ['path']],
+  ] },
   { id: '2027-01-01i', t: 'Everything counts', items: [
     ['footprints', 'The Path walks with you', 'Lessons, puzzles, matches and games from every tab move Honse on. Everything you did before counts too', ['path']],
     ['graduation-cap', 'Learn, cleaned up', 'One plan, one next lesson', ['learn']],

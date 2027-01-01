@@ -512,6 +512,7 @@ js/intro.js
 js/labels.js
 js/lands.js
 js/learn.js
+js/lens.js
 js/lines.js
 js/looks.js
 js/maia-worker.js

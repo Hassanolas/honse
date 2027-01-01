@@ -11,6 +11,7 @@ import { engine } from './brain.js';
 import { state } from './store.js';
 import { ref } from './talk.js';
 import { AskBar } from './ask.js';
+import { see, bar as lensBar, LENS } from './lens.js';
 
 export const badge = (c, x = '') => `<span class="mk ${x}" style="background:${CLASS[c].col}" title="${CLASS[c].name}">${CLASS[c].mark}</span>`;
 export const BAD = ['inaccuracy', 'mistake', 'miss', 'blunder'];
@@ -23,14 +24,23 @@ export class Stage {
     host.innerHTML = ''; this.root = el(`<div class="stage ${cls}${strips ? '' : ' nostrip'}"><header class="hd"><button class="leave" aria-label="Leave">${icon('arrow-left')}</button><span class="sy"></span><div class="ht"><h1></h1><p></p></div><span class="dots"></span><button class="more" aria-label="More">${icon('ellipsis')}</button></header><div class="col"><div class="strip top"></div><div class="mid">${bar && state.set.evb !== 0 ? '<div class="ev" title="Who is winning" aria-hidden="true"><i></i></div>' : ''}<div class="fit"></div></div><div class="strip bot"></div></div><div class="rt"><div class="sc"></div><div class="tb" role="toolbar" aria-label="Tools" hidden></div><div class="ctl"></div><div class="lowr"></div><div class="xtra"></div><div class="mvs" role="list" aria-label="Your moves so far"></div><div class="ask"></div></div></div>`); host.append(this.root);
     this.ro = new Miku($('.sc', this.root)); this.ro.box.addEventListener('click', () => { if (this.showing && this.hurry) this.hurry(); }); this.board = new Board($('.fit', this.root), { onMove, onTap: s => { if (this.held) { this.stopShow(); return true; } return this.onTap && this.onTap(s); } }); this.ctl = $('.ctl', this.root); this.tb = $('.tb', this.root); this.extra = $('.xtra', this.root); this.low = $('.lowr', this.root); this.mvs = $('.mvs', this.root); this.ev = $('.ev', this.root); this.map = {}; this.run = 0;
     clicks(this.root, new Proxy({}, { get: (_, k) => this.map[k] })); $('.leave', this.root).addEventListener('click', () => this.root.dispatchEvent(new CustomEvent('leave', { bubbles: true })));
-    $('.more', this.root).addEventListener('click', e => { e.stopPropagation(); this.openMenu(); }); this.root.addEventListener('ping', e => this.board.ping(e.detail)); if (ask) this.asker = new AskBar($('.ask', this.root), this, ask); else $('.ask', this.root).remove();
+    Object.assign(this.map, { look: () => this.look(), lens: k => this.look(k) }); $('.more', this.root).addEventListener('click', e => { e.stopPropagation(); this.openMenu(); }); this.root.addEventListener('ping', e => this.board.ping(e.detail)); if (ask) this.asker = new AskBar($('.ask', this.root), this, ask); else $('.ask', this.root).remove();
+  }
+  /** "Look": another way of seeing the board. it stays on while the game goes on. off: this board may not help (a game against a friend) */
+  look(k) {
+    if (this.nolook || !this.board.pos) return; const B = this.board; if (k === undefined) { if (this.lens) return this.look(''); if (this.helped) this.helped(); return this.say({ mood: 'point', head: 'How do you want to look?', text: '', instant: true, extra: lensBar('') }); }
+    this.lens = k === this.lens ? '' : k; this.lsq = -1; $$('[data-do=look]', this.root).forEach(b => b.classList.toggle('p', !!this.lens)); if (this.helped && this.lens) this.helped(); if (!this.held2) { this.held2 = B.o.onTap; B.o.onTap = s => { if (this.lens === 'count' && B.pos && B.pos.b[s]) { this.lsq = s; this.lensDraw(true); return B.sel < 0 && !B.pos.moves(s).length; } return this.held2(s); }; B.onpos = () => this.lensDraw(false); }
+    if (!this.lens) { B.lz = null; B.paint(); return this.say({ mood: 'neutral', head: 'Back to normal.', text: '', instant: true, extra: lensBar('') }); } return this.lensDraw(true);
+  }
+  async lensDraw(tell) {
+    const B = this.board, P = B.pos, k = this.lens; if (!k || !P) return; if (k === 'want' && tell) this.say({ mood: 'think', head: 'Let me look…', text: '', instant: true, extra: lensBar(k) }); const me = this.meOf ? this.meOf() : B.flip ? 'b' : 'w', r = await see(k, P, me, { sq: this.lsq }); if (this.lens !== k || B.pos !== P) return; B.lz = r; B.paint(); if (tell) return this.say({ mood: k === 'danger' ? 'sus' : 'point', head: r.head, text: r.text, instant: true, extra: lensBar(k) });
   }
   /** the line on top: where am I, what do I do. dots: [how many, which one now, [results]] */
   head({ ic, title, sub, dots, col }) {
     if (ic) $('.hd .sy', this.root).innerHTML = icon(ic); if (col) $('.hd .sy', this.root).style.background = col; if (title !== undefined) { const h = $('.hd h1', this.root); h.textContent = title; h.dataset.l = title.length > 21 ? 2 : title.length > 14 ? 1 : 0; } if (sub !== undefined) $('.hd p', this.root).innerHTML = sub; const d = $('.hd .dots', this.root);
     if (dots !== undefined) d.innerHTML = !dots ? '' : dots[0] > 15 ? `<i class="bar"><b style="width:${Math.max(4, 100 * dots[1] / dots[0])}%"></b></i>` : Array.from({ length: dots[0] }, (_, i) => `<i class="${i === dots[1] ? 'nw' : ''} ${dots[2] && dots[2][i] ? dots[2][i] : i < dots[1] && !dots[2] ? 'ok' : ''}"></i>`).join('');
   }
-  say(o) { return this.ro.say(o); }
+  say(o) { this.root.classList.remove('hushd'); return this.ro.say(o); }
   /** wait until she is done and everybody could read it */
   async done() { for (;;) { const c = this.ro.cur; await c; if (this.showing) { await this.showing; await wait(1500); } if (c === this.ro.cur && !this.showing) return; } }
   /** the game waits while she talks. one button, always at the same place, goes on at once. tap: nothing goes on without it. and when somebody presses anything in her box, they want to know more: then it waits for the button, too */
@@ -58,7 +68,7 @@ export class Stage {
   }
   /** for every board */
   common() {
-    const B = this.board; return [['refresh-cw', 'Turn the board around', '', () => { B.turn(!B.flip); if (this.turned) this.turned(); }], ...(Stage.extra ? Stage.extra(this) : []), ['copy', 'Copy this position', 'For chess.com or anywhere else', () => { const f = B.pos && B.pos.fen(); if (f) copy(f); }]];
+    const B = this.board; return [...(this.nolook ? [] : [['eye', 'Look at the board', 'Danger, who rules which square, who is alone, and more', () => this.look()]]), ['refresh-cw', 'Turn the board around', '', () => { B.turn(!B.flip); if (this.turned) this.turned(); }], ...(Stage.extra ? Stage.extra(this) : []), ['copy', 'Copy this position', 'For chess.com or anywhere else', () => { const f = B.pos && B.pos.fen(); if (f) copy(f); }]];
   }
   strip(where, html) { $('.strip.' + where, this.root).innerHTML = html; }
   score(l, turn) { if (!this.ev) return; const w = l ? (turn === 'w' ? win(l) : 1 - win(l)) : .5; this.ev.style.setProperty('--v', (Math.max(.03, Math.min(.97, w)) * 100).toFixed(1) + '%'); this.ev.classList.toggle('flip', this.board.flip); }

@@ -8,7 +8,7 @@ import { play as snd, babble } from './sound.js';
 import { confetti, burst, mid as midOf, ring } from './fx.js';
 import { you } from './you.js';
 import { music } from './music.js';
-import { videoFor, shot } from './gotham.js';
+import { shot } from './gotham.js';
 import { live } from './store.js';
 import { ROOM } from './tower.js';
 import { BOTS } from './bots.js';
@@ -47,7 +47,7 @@ class Path {
     for (let c = N - 1; c >= 0; c--) {
       const { top, h: H } = this.H[c], L = landOf(c), seg = this.line.filter(p => p[1] >= top - 30 && p[1] <= top + H + 30), d = 'M' + seg.map(p => `${p[0].toFixed(1)} ${(p[1] - top).toFixed(1)}`).join('L'), lab = i => { const q = this.at[c][i]; return q.x >= W / 2 ? 'l' : 'r'; };
       const free = (y, side) => { const Y = y + top; let x = this.roadX(Y); let room = (side ? W - x : x) - rw / 2 - 12; this.at[c].forEach((q, i) => { if (q.gate) { if (Math.abs(q.y - 60 - Y) < 150) room = Math.min(room, W / 2 - (ph ? 128 : 170)); return; } if (Math.abs(q.y - Y) < 62) { const e = (side ? W - q.x : q.x) - 52; room = Math.min(room, lab(i) === (side ? 'r' : 'l') ? e - (ph ? 112 : 190) : e - (i === w.i && c === w.c ? 96 : 0)); } }); return room; };
-      const TV = C[c] && videoFor(TOPICS[C[c].t].sk.find(k => videoFor(k)) || ''), tvAt = this.at[c][3] || this.at[c][0], side = tvAt.x >= W / 2 ? 'l' : 'r';
+      const TV = '', tvAt = this.at[c][3] || this.at[c][0], side = tvAt.x >= W / 2 ? 'l' : 'r';
       h += `<section class="land near ${L.id}${c > w.c ? ' lk' : ''}" data-c="${c}" style="top:${top}px;height:${H}px"><div class="lscn">${scenery(c, W, H, free)}</div><svg class="rd" width="${W}" height="${H}" aria-hidden="true">${/city|concert/.test(L.id) ? `<path class="gl" d="${d}" stroke-width="${rw + 36}"/><path class="gl" d="${d}" stroke-width="${rw + 24}"/>` : ''}<path class="e" d="${d}" stroke-width="${rw + 12}"/><path class="r" d="${d}" stroke-width="${rw}"/><path class="ds" d="${d}" stroke-width="${ph ? 4 : 5}"/></svg>${this.at[c].map((q, i) => this.node(c, i, q, top, lab(i))).join('')}${this.folk(c, H, (y, s) => (TV && !ph && s === (side === 'l' ? 0 : 1) && Math.abs(y - (tvAt.y - top - 110)) < 190 ? 0 : free(y, s)), top)}${TV && !ph ? `<a class="tv ${side}" style="top:${tvAt.y - top - 200}px" href="https://www.youtube.com/watch?v=${TV}" target="_blank" rel="noopener" title="GothamChess explains it"><img ${shot(TV)} alt="" loading="lazy"><b>GothamChess explains it</b></a>` : ''}</section>`;
     }
     this.world.innerHTML = h + `<div class="hns"><img src="${pic('honse', 'cool')}" alt="Honse, that is you"></div>`; this.hn = $('.hns', this.world); this.stand(); this.eye && this.eye.disconnect(); this.eye = new IntersectionObserver(E => E.forEach(e => e.target.classList.toggle('vis', e.isIntersecting)), { root: this.scr, rootMargin: '80px' }); $$('.land', this.world).forEach(l => this.eye.observe(l));
@@ -61,7 +61,7 @@ class Path {
     const w = this.w, C = chapters()[c], known = !!C, ok = known && isDone(c, i), now = c === w.c && i === w.i && !w.end, x = q.x.toFixed(0), y = (q.y - top).toFixed(0);
     if (q.gate) { const S = known ? step(c, i) : null; return `<div class="gate${ok ? ' op' : ''}${now ? ' nw' : ''}" style="left:${x}px;top:${y}px"><img class="ar" src="img/land/g_${landOf(c).id}.webp" alt=""><span class="bw"><img class="bs" src="img/land/bars.webp" alt=""></span>${known ? `<button data-do="node" data-x="${c}-${i}" aria-label="${esc(S.t)}"><img src="img/bots/${S.bot.id}_${ok ? 'happy' : 'neutral'}.webp" alt=""></button>${ok || now ? '' : `<b class="lb">${esc(S.bot.name)} guards the gate</b>`}` : `<span class="qm">${icon('lock')}</span>`}${now ? '<span class="gob">GO!</span>' : ''}</div>`; }
     if (!known) return `<div class="nd q" style="left:${x}px;top:${y}px"><i>?</i></div>`; const S = step(c, i);
-    return `<button class="nd${ok ? ' ok' : now ? ' nw' : ''}" data-do="node" data-x="${c}-${i}" style="left:${x}px;top:${y}px;--c:${S.col}" aria-label="${esc(S.t)}${ok ? ', done' : now ? ', next' : ''}"><i>${icon(S.ic)}</i>${ok ? `<em>${icon('check')}</em>` : ''}${now ? '<span class="gob">GO!</span>' : ''}<b class="lb ${lab}">${esc(S.t)}</b></button>`;
+    return `<button class="nd${ok ? ' ok' : now ? ' nw' : ''}" data-do="node" data-x="${c}-${i}" style="left:${x}px;top:${y}px;--c:${S.col}" aria-label="${esc(S.t)}${ok ? ', done' : now ? ', next' : ''}"><i${S.face ? ' class="fcn1"' : ''}>${S.face ? `<img src="img/bots/${S.face}_${S.won ? 'sad' : 'happy'}.webp" alt="">` : icon(S.ic)}</i>${ok ? `<em>${icon('check')}</em>` : ''}${now ? '<span class="gob">GO!</span>' : ''}<b class="lb ${lab}">${esc(S.t)}</b></button>`;
   }
   /** Honse next to the step that comes now */
   place(c, i) { const q = this.spot(c, i), s = q.gate ? -1 : q.x >= this.W / 2 ? 1 : -1, d = q.gate ? (this.phone() ? 104 : 132) : this.phone() ? 74 : 92; return { x: q.x + s * d, y: q.y + (q.gate ? 64 : 30), f: s > 0 ? -1 : 1 }; }
