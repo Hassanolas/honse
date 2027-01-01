@@ -191,3 +191,17 @@ body[data-tex] .grd .sqs::after{background-size:calc(800%/var(--gw)) calc(800%/v
 
 /* phones: no endless turning behind somebody, and the big pictures fade out with a colour instead of a mask */
 @media(max-width:860px){.rays,.yrc::before,.ry8,.ys::before{animation:none!important}.mhb{-webkit-mask-image:none!important;mask-image:none!important}.mh .mhb::after{background:linear-gradient(#05070b80,#0000 20%,#05070b00 40%,#05070b8c 66%),linear-gradient(#0000 50%,color-mix(in srgb,var(--bg) 78%,#0000) 76%,var(--bg) 99%)}}
+
+/* the signs: one that never came up is there too, only quieter */
+.sgb .nix,.fqs .nix,.dsg9 .nix{opacity:.45}.nms .gem9{text-align:center;color:inherit}.nms .gem9 .mk{position:static;margin:0 auto 2px;width:30px;height:30px;transform:none;animation:none}
+.dsg9{background:var(--pan);border-radius:20px;padding:12px 18px 14px;display:grid;max-width:520px}.dsg9 header,.dsg9>div{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(56px,auto);align-items:center}.dsg9 header{padding:2px 0 8px;color:var(--mut)}.dsg9 header b:last-child,.dsg9>div>b:last-child{text-align:right}.dsg9>div{padding:5px 0;font-size:16px}.dsg9>div>b{font-size:19px;font-weight:800}.dsg9 span{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:650}.dsg9 .mk{position:static;width:26px;height:26px;flex:none;transform:none;animation:none}
+.np .fqs{justify-content:center;margin:12px 0 4px;color:#1d1a16}
+
+/* Let Him Sleep: placing. a number over its head, and under the board what it would change */
+.td3c,.tdm9 button{touch-action:none}.tdi{min-height:44px}.tdi p small{display:block;font-size:14px;font-weight:600;opacity:.72;margin-top:1px}
+.tdgn{position:absolute;left:0;top:0;z-index:3;width:36px;height:36px;margin:-18px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:880;background:#f3ecd9;color:#1c1a24;box-shadow:0 3px 12px #000a;opacity:0;pointer-events:none}.tdgn.on{opacity:1}.tdgn.g{background:#ffc43a;color:#2b1c00}.tdgn.r{background:#c3122d;color:#fff}
+.tdi .tdch{display:flex;flex:1;flex-wrap:wrap;gap:5px;min-width:0}.tdch span{display:inline-flex;align-items:center;gap:5px;padding:5px 10px 5px 8px;border-radius:12px;background:#1b2236;font-size:14.5px;font-weight:700;line-height:1.1;text-shadow:none}.tdch .ic{width:16px;height:16px;stroke-width:2.6;flex:none}.tdch .g .ic{color:#ffc43a}.tdch .r{background:#5a1322}.pl9 .tdgo{opacity:.35}
+
+.nms>button{font:inherit;cursor:pointer}.nms>button:hover{filter:brightness(1.15)}.tdch span{white-space:nowrap}
+/* a short line never lies on the buttons after a match */
+body:has(.fin) #toast{bottom:auto;top:calc(14px + var(--st))}

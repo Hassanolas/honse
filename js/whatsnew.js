@@ -3,6 +3,12 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01zc', t: 'Let Him Sleep, easier to play', items: [
+    ['hand', 'Pull your pieces onto the board', 'You see what they hit, and who protects them', ['td']],
+    ['undo-2', 'Undo', 'As long as the lights are on', ['td']],
+    ['move-right', 'Arrows on the road', 'And who is still to come', ['td']],
+    ['sparkles', 'Brilliant, in your numbers', 'First box on your page. Every match shows all its signs', ['me', { to: 'stats' }]],
+  ] },
   { id: '2027-01-01zb', t: 'Faster on the phone', items: [
     ['zap', 'Much less work for your phone', 'Home, Path and matches run smoother and stay cooler', ['home']],
     ['sparkles', 'The fireworks are over', 'They ran all day and cost the most', ['home']],

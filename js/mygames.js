@@ -35,6 +35,7 @@ import { hasGraves } from './graves.js';
 import { side } from './lands.js';
 import { FRIENDS } from './build.js';
 import { pages, card } from './album.js';
+import { duelSigns } from './charts.js';
 
 const how = { win: 'You won', checkmated: 'Lost by checkmate', timeout: 'Lost on time', resigned: 'You gave up', abandoned: 'Somebody left', agreed: 'A draw', draw: 'A draw', stalemate: 'Stalemate', repetition: 'A draw', insufficient: 'A draw' };
 export const wl = g => (g.res === 'win' ? 'win' : /draw|agreed|stalemate|repetition|insufficient/.test(g.res) ? '' : 'loss');
@@ -67,7 +68,7 @@ function lastCard(g) {
   const pos = []; let p = new Pos(g.fen || START); for (const s of g.steps) { const m = p.find(s.uci); if (!m) break; p = s.fx ? new Pos(s.fx) : p.play(m); pos.push([p, m]); } const end = pos[pos.length - 1], n = my.filter(([s]) => ['blunder', 'mistake', 'miss'].includes(s.c)).length;
   // the land behind it knows how it went
   const top = heroTop({ page: 'My games', k: `Your last match, ${W.when}`, t: r === 'win' ? 'You won!' : r ? 'You lost' : 'A draw', s: `${b ? `Against ${esc(b.name)}` : 'On chess.com'}${r ? r === 'win' ? '' : `, ${(how[g.res] || '').replace(/^Lost /, '') || 'this time'}` : ''}. ${n ? `${n} ${n === 1 ? 'move' : 'moves'} to look at again.` : 'No big mistake of yours.'}`, act: bad ? 'lmf' : 'lmg', ic: bad ? (can(g) ? 'graduation-cap' : 'rotate-ccw') : 'eye', btn: bad ? (can(g) ? 'My lesson' : 'Fix them') : 'See the game', more: `${bad ? '<button class="b gl big" data-do="lmg">See the game</button>' : ''}${hasGraves(g) ? `<button class="b gl big grb9" data-do="grv" aria-label="The graves" title="The graves">${icon('flower-2')}</button>` : ''}`, back: side(r === 'win' ? 14 : r ? 3 : 8), side: end ? dio(end[0].fen(), { flip: g.me === 'b', last: [end[1].from, end[1].to], view: 'review' }) : '' }, esc, icon);
-  return `${top}${K.length ? `<section class="sec lmk9"><h2>The moments that decided it</h2><div class="shv" style="--n:3">${K.map(([s, i]) => (pos[i] ? `<button class="tl3" data-do="lmo" data-x="${i}"><span class="tl3p">${mini(pos[i][0].fen(), { flip: g.me === 'b', last: [pos[i][1].from, pos[i][1].to] })}<i class="bd9">${badge(s.c)}</i></span><span class="tl3t"><b>${CLASS[s.c].name}</b><small>${esc(s.why ? s.why.head : '')}</small></span></button>` : '')).join('')}</div></section>` : ''}`;
+  return `${top}${K.length ? `<section class="sec lmk9"><h2>The moments that decided it</h2><div class="shv" style="--n:3">${K.map(([s, i]) => (pos[i] ? `<button class="tl3" data-do="lmo" data-x="${i}"><span class="tl3p">${mini(pos[i][0].fen(), { flip: g.me === 'b', last: [pos[i][1].from, pos[i][1].to] })}<i class="bd9">${badge(s.c)}</i></span><span class="tl3t"><b>${CLASS[s.c].name}</b><small>${esc(s.why ? s.why.head : '')}</small></span></button>` : '')).join('')}</div></section>` : ''}<section class="sec dsx9"><h2>Every move of it</h2>${duelSigns(g, b ? esc(b.name) : 'Them')}</section>`;
 }
 const ends = new WeakMap(); export const endOf = g => { if (!ends.has(g)) { let p = new Pos(g.fen || START); for (const s of g.steps) p = onward(p, s) || p; ends.set(g, p.fen()); } return ends.get(g); };
 

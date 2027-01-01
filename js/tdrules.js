@@ -28,21 +28,21 @@ export const DREAMS = {
 };
 /** things one may take during a night, one out of three */
 export const ORDERS = {
-  fork: { n: 'Hoof and hoof', s: 'Two at once: a knight hits twice as hard when it hits two or more.', ic: 'chess-knight' },
+  fork: { n: 'Hoof and hoof', s: 'A knight hits twice as hard when it hits two or more at once.', ic: 'chess-knight' },
   skewer: { n: 'Long spear', s: 'Rooks hit the one behind, too.', ic: 'chess-rook' },
-  pin: { n: 'Pin', s: 'Whoever a bishop hits stands still for a moment.', ic: 'chess-bishop' },
+  pin: { n: 'Pin', s: 'Whoever a bishop hits stops for a moment.', ic: 'chess-bishop' },
   chain: { n: 'Pawn chain', s: 'A pawn that is protected by a pawn hits twice as hard.', ic: 'chess-pawn' },
-  early: { n: 'Short way up', s: 'Pawns become something better after 8 instead of 14.', ic: 'chevrons-up' },
-  battery: { n: 'Battery', s: 'Two on one line: a rook or queen with another one behind it hits 3 times instead of 2.', ic: 'zap' },
-  milk: { n: 'Warm milk', s: 'One more eye may open.', ic: 'milk' },
+  early: { n: 'Short way up', s: 'A pawn can become something better after 8 catches, not 14.', ic: 'chevrons-up' },
+  battery: { n: 'Battery', s: 'A rook or queen with another one behind it, on the same line, hits faster. 3 hits instead of 2.', ic: 'zap' },
+  milk: { n: 'Warm milk', s: 'One more of them may reach the bed.', ic: 'milk' },
   purse: { n: 'Under the pillow', s: '4 points, right now.', ic: 'coins' },
-  crumbs: { n: 'Crumbs in the bed', s: 'Every dream leaves one crumb more.', ic: 'cookie' },
-  wind: { n: 'Draught', s: 'The first five squares of the road are slower for them.', ic: 'wind' },
-  legs: { n: 'Long legs', s: 'Everybody may make two moves between the hours.', ic: 'footprints' },
-  guard: { n: 'Back to back', s: 'Whoever two of yours protect hits 5 times instead of 4.', ic: 'shield' },
-  castle: { n: 'Castling', s: 'Once every hour: swap a rook with any other piece, in the middle of everything.', ic: 'arrow-left-right' },
-  light: { n: 'Night light', s: 'Sheets can be caught everywhere.', ic: 'lamp' },
-  queen: { n: 'Her good side', s: 'The next queen costs 6.', ic: 'crown' },
+  crumbs: { n: 'Crumbs in the bed', s: 'Everybody you catch leaves more crumbs. 8 crumbs make a point.', ic: 'cookie' },
+  wind: { n: 'Draught', s: 'They walk slower on the first five squares.', ic: 'wind' },
+  legs: { n: 'Long legs', s: 'Each of your pieces may move twice between the hours.', ic: 'footprints' },
+  guard: { n: 'Back to back', s: 'A piece that two others protect hits faster. 5 hits instead of 4.', ic: 'shield' },
+  castle: { n: 'Castling', s: 'Once every hour a rook can swap places with any piece. Even in the middle of a fight.', ic: 'arrow-left-right' },
+  light: { n: 'Night light', s: 'You can hit sheets on every square.', ic: 'lamp' },
+  queen: { n: 'Her good side', s: 'Your next queen costs 6, not 9.', ic: 'crown' },
 };
 const inb = (G, x, y) => x >= 0 && y >= 0 && x < G.w && y < G.h, key = (x, y) => x + ',' + y;
 /** is this square a light one? as on a board: the lower left corner is dark */
@@ -69,6 +69,13 @@ export function rays(G, t, x, y, side = 1) {
 export const covers = (G, t, x, y, side) => rays(G, t, x, y, side).flat();
 /** how many squares of the road would be guarded from here */
 export const worth = (G, t, x, y, side) => covers(G, t, x, y, side).filter(([a, b]) => G.road.has(key(a, b))).length;
+/** the squares of the road that are guarded right now. but: somebody who doesn't count */
+export const held = (G, but) => { const H = { ...G, men: G.men.filter(m => m !== but) }, S = new Set(); for (const m of H.men) if (!m.out) for (const q of covers(H, m.t, m.x, m.y, m.side)) if (G.road.has(key(...q))) S.add(key(...q)); return S; };
+/** what would change if t stood there: road squares, new ones among them, who protects it, whom it protects, and in whose way it stands. but: where it stands now, when it only moves */
+export function ahead(G, t, x, y, side = 1, but = null) {
+  const H = { ...G, men: G.men.filter(m => m !== but) }, me = { id: -1, t, x, y, side, st: but ? but.st : 0 }, W = { ...H, men: [...H.men, me] }, was = held(H), on = covers(W, t, x, y, side).filter(q => G.road.has(key(...q))), less = (m, A) => covers(A, m.t, m.x, m.y, m.side).filter(q => G.road.has(key(...q))).length;
+  return { road: on.length, fresh: on.filter(q => !was.has(key(...q))).length, by: guards(W, me), helps: H.men.filter(m => !m.out && guards(W, m).includes(me) && guards(W, m).length === 1), blocks: H.men.filter(m => less(m, W) < less(m, H)), pace: pace(W, me), plus: pace(W, me) < pace({ ...W, up: {} }, me) };
+}
 /** who of your own pieces protects this one */
 export const guards = (G, m) => G.men.filter(o => o !== m && !o.out && covers(G, o.t, o.x, o.y, o.side).some(([a, b]) => a === m.x && b === m.y));
 
