@@ -3,6 +3,23 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01zk', t: 'Eleven new things, five on the Path, five at night', items: [
+    ['eye', 'Guess their move', 'While they think: move their piece, and see if you were right', ['play']],
+    ['scale', 'Who is winning?', 'Ten positions, three buttons', ['whowin']],
+    ['undo-2', 'Win it this time', 'Your own matches that were nearly won. Sit down again', ['rewin']],
+    ['chess-queen', 'Your pieces', 'What each of them does for you, in the stats', ['me']],
+    ['newspaper', 'The Weekly Neigh', 'Your last seven days. Find it with the magnifying glass', ['home']],
+    ['armchair', 'Swap chairs', 'After a match: the same one, from the other side', ['play']],
+    ['flame', 'Warm up first', 'Three puzzles, then the match starts', ['play']],
+    ['brain', 'Where was it?', 'The board is gone. Who stood where?', ['drill', { d: 'mem' }]],
+    ['history', 'Where were we?', 'Back after a break, and the last moves play once more', ['play']],
+    ['volume-x', 'Quiet now', 'One tap, and everything is silent', ['home']],
+    ['smartphone', 'Board at the bottom', 'For your thumb. Settings, Board', ['settings', { tab: 'board' }]],
+    ['map', 'The Path', 'Day and night, somebody who walks with you, detours, postcards, and steps you can swap', ['path']],
+    ['message-circle', 'More to say', 'More than 300 new lines for everybody', ['play']],
+    ['gauge', 'Smoother', 'Matches and pages stop and jump much less. And nothing shakes any more', ['home']],
+    ['moon', 'Let Him Sleep', 'Pawns look in all four directions, and five new things', ['td']],
+  ] },
   { id: '2027-01-01zj', t: 'Everything can be found', items: [
     ['search', 'Find anything', 'The magnifying glass on top of every page. Games, lessons, tools, settings', ['home']],
     ['wand-sparkles', 'Fights with a twist', 'All of them in one list, under Games', ['fun']],

@@ -22,12 +22,12 @@ import { simBest } from './simul.js';
 import { mastersDone } from './masters.js';
 import { mini } from './board.js';
 import { twists } from './find.js';
-import { you } from './you.js';
+import { you, here } from './you.js';
 
 /** the three big ones, with the best result so far */
 export const covers = () => { const F = fun(), r = F.ride || {}, b = F.base || {}, s = soloDone(), one = (k, best) => { const M = MODES[k]; return `<button class="fnc" data-do="mode" data-x="${k}"><img src="img/fun/${M.pic}.webp" alt="">${best ? `<i class="rcd">${best}</i>` : ''}<span><b>${M.t}</b><small>Good for ${M.gd}</small></span></button>`; }; const t = Object.keys((F.td && F.td.st) || {}).length; return `<div class="fng">${one('td', t ? `Night ${Math.min(12, t + 1)}` : 'New')}${one('ride', r.pts ? `Best: ${r.pts}` : '')}${one('base', b.w ? `Back up ${b.w === 1 ? 'once' : b.w + ' times'}` : b.deep ? `Room ${b.deep}` : '')}${one('solo', s ? `${s} of ${N}` : '')}</div>`; };
 /** the small ones: a few minutes each */
-const SMALL = ['gte', 'speed', 'thread', 'neigh', 'line', 'heist', 'trap', 'rush'];
+const SMALL = ['whowin', 'gte', 'speed', 'thread', 'neigh', 'line', 'heist', 'trap', 'rush'];
 /** games that rest. they still work, but nobody has to look at them any more */
 const ASIDE = ['shuffle', 'queens', 'bishops'];
 /** who should play against you? */
@@ -48,7 +48,7 @@ export function games(host, o, nav) {
     <section class="sec"><h2>Somebody special</h2><div class="shv" style="--n:3"><button class="tl3 wd3" data-do="mk"><span class="tl3p" style="--c:#39c5bb"><img class="cv" src="img/land/s8.webp" alt=""><img class="who" src="${pic('miku', 'happy')}" alt=""></span><span class="tl3t"><b>Miku</b><small>Any level from 200 to 3600</small></span></button>${rvOn() ? `<button class="tl3 wd3" data-do="rvl"><span class="tl3p" style="--c:#c3122d"><img class="cv" src="img/land/s7.webp" alt=""><img class="who" src="img/bots/rv_${seen ? 'happy' : 'neutral'}.webp" alt=""></span><span class="tl3t"><b>${seen ? 'Esnoh' : 'Who is that?'}</b><small>${seen ? 'He knows how you play' : 'Somebody in the mirror looks like you'}</small></span></button>` : ''}<button class="tl3 wd3" data-do="mkr"><span class="tl3p dlx9">${doll({ head: 'ball', eyes: 'button', mouth: 'sewn', hair: 'fringe', more: 'thread', c: 0 })}</span><span class="tl3t"><b>${owns().length ? 'Your own ones' : 'Make somebody'}</b><small>${owns().length ? 'Made by you. Your fault' : 'Face, name, level, last words'}</small></span></button></div></section>
     <section class="sec"><h2>And also</h2><div class="lsx">${L9('whl', 'dices', 'The wheel', 'A dare for your next match')}${L9('odd', 'shuffle', 'Chess with a strange rule', 'Six horses each, three checks win, only pawns, and more')}${L9('skipo', 'swords', 'Skip the opening', 'Start right in the middle game, or in an endgame')}${L9('two2', 'users', 'With a friend', can() ? 'On one screen, or online' : 'On one screen, or the same puzzles')}${L9('free', 'hand', 'Free board', 'Move anything, set up anything, and see what is best')}</div></section></div>`; waitClicks(host, W, nav);
   };
-  draw(); you().then(() => alive && draw());
+  draw(); if (!here()) you().then(() => alive && draw());
   const odds = () => { const d = sheet(`<h2 class="h">What do they leave at home?</h2><div class="mnu">${Object.entries(LEAVE).map(([k, [t, i]]) => `<button data-l="${k}">${icon(i)}<span><b>${t}</b></span></button>`).join('')}</div>`); d.root.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) { d.close(); against(LEAVE[b.dataset.l][0], 'Against whom? Try somebody you could never beat.', w => nav('game', funGame('odds', w, null, b.dataset.l)), false); } }); }, kind = k => against(KINDS[k][0], KINDS[k][1], b => nav('game', funGame(k, b)));
   /** a short list to choose from: [key, symbol, title, one line, a tag] */
   const choose = (t, sub, L, go) => { const d = sheet(`<h2 class="h">${t}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}<div class="mnu">${L.map(([k, i, a, b, tag]) => `<button data-k="${k}">${icon(i)}<span><b>${a}${tag ? ` <i class="fyt">${tag}</i>` : ''}</b><small>${b}</small></span></button>`).join('')}</div>`); d.root.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { d.close(); go(b.dataset.k); } }); };

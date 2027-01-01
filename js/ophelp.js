@@ -26,7 +26,7 @@ function* growing() {
 }
 function tree() { if (T) return T; G9 = G9 || growing(); let r; do r = G9.next(); while (!r.done); return (T = r.value); }
 /** ahead of time and in small bites, so the first move of a match doesn't have to wait for it */
-export async function warmTree() { G9 = G9 || growing(); while (!T) { const r = G9.next(); if (r.done) { T = r.value; return; } await new Promise(f => setTimeout(f, 12)); } }
+export async function warmTree() { G9 = G9 || growing(); while (!T) { const r = G9.next(); if (r.done) { T = r.value; return; } await new Promise(f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 40))); } }
 /** does this game get any? */
 export const fits = g => on() && g.coach && !g.clk && !g.cfg.rule && !g.cfg.start && !g.cfg.prac && g.oph !== false && talkOf().id !== 'silent';
 /** for the move that comes now: {arrow, say}, or null. slip: their last move was a mistake */

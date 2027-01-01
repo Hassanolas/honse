@@ -37,6 +37,7 @@ import { graves } from './graves.js';
 import { larp } from './larp.js';
 import { td, night } from './td.js';
 import { findOn, been } from './find.js';
+import { whowin, rewin } from './extra.js';
 import { landOf } from './lands.js';
 import { landNow } from './road.js';
 import { trail } from './trail.js';
@@ -68,7 +69,7 @@ import { pic, rename } from './cast.js';
 import { mirror } from './mirror.js';
 import './strip.js';
 import { clock } from './clock.js';
-import { easeOn, lastPage } from './ease.js';
+import { easeOn, lastPage, quiet8 } from './ease.js';
 import { openToday } from './home.js';
 import { fresh as unread, whatsNew } from './whatsnew.js';
 
@@ -86,7 +87,7 @@ grabs();
 view.addEventListener('scroll', () => document.body.classList.toggle('scd', view.scrollTop > 210), { passive: true });
 /** big games are only loaded when somebody opens them */
 const later = (load, k) => (h, o, n) => { let c = null, on = true; const w = { destroy() { on = false; if (c) c.destroy(); } }, go = () => load().then(m => { if (!on) return; c = m[k](h, o, n); const d = Object.getOwnPropertyDescriptors(c); delete d.destroy; Object.defineProperties(w, d); }).catch(e => { console.error(e); if (!on) return; h.innerHTML = '<div class="page"><h1>Not there yet</h1><p class="sub">This game could not be loaded. Check your internet and try again.</p><button class="b p">Try again</button></div>'; $('.b', h).onclick = () => { h.innerHTML = ''; go(); }; }); go(); return w; }, basement = later(() => import('./basement.js'), 'basement');
-const V = { awards: awardPage, rival: mirror, partner, home, path, album, play: tower, game: (h, o, n) => new Game(h, o, n), learn, lesson, openings, opening, puzzles, puzzle, levels, drill, clock, gotham, games, mistakes, me, review, settings, neigh, line, speed, wheel, maker, park, cup, simul, masters, gte, heist, trap, thread, graves, td, night, larp, basement, solo, ride, fun: funPage, pass, free, duel, online, year }, TAB = { year: 'home', larp: 'learn', neigh: 'fun', line: 'fun', speed: 'fun', gte: 'fun', heist: 'fun', trap: 'fun', thread: 'fun', td: 'fun', night: 'fun', ride: 'fun', basement: 'fun', solo: 'fun', pass: 'fun', free: 'fun', game: 'play', lesson: 'learn', opening: 'openings', puzzle: 'puzzles', drill: 'puzzles', review: 'games', graves: 'games' }, UP = { wheel: 'fun', maker: 'fun', cup: 'fun', park: 'fun', simul: 'fun', masters: 'fun', online: 'fun', duel: 'fun', levels: 'puzzles', openings: 'learn', mistakes: 'games', me: 'home', album: 'games', awards: 'home' }, BACK = { opening: 'openings' }, FULL = ['year', 'speed', 'gte', 'neigh', 'line', 'heist', 'trap', 'thread', 'pass', 'free', 'ride', 'basement', 'solo', 'game', 'lesson', 'opening', 'puzzle', 'drill', 'review', 'night'];
+const V = { awards: awardPage, rival: mirror, partner, home, path, album, play: tower, game: (h, o, n) => new Game(h, o, n), learn, lesson, openings, opening, puzzles, puzzle, levels, drill, clock, gotham, games, mistakes, me, review, settings, neigh, line, speed, wheel, maker, park, cup, simul, masters, gte, heist, trap, thread, graves, td, night, whowin, rewin, larp, basement, solo, ride, fun: funPage, pass, free, duel, online, year }, TAB = { year: 'home', larp: 'learn', neigh: 'fun', line: 'fun', speed: 'fun', gte: 'fun', heist: 'fun', trap: 'fun', thread: 'fun', td: 'fun', night: 'fun', whowin: 'fun', rewin: 'games', ride: 'fun', basement: 'fun', solo: 'fun', pass: 'fun', free: 'fun', game: 'play', lesson: 'learn', opening: 'openings', puzzle: 'puzzles', drill: 'puzzles', review: 'games', graves: 'games' }, UP = { wheel: 'fun', maker: 'fun', cup: 'fun', park: 'fun', simul: 'fun', masters: 'fun', online: 'fun', duel: 'fun', levels: 'puzzles', openings: 'learn', mistakes: 'games', me: 'home', album: 'games', awards: 'home' }, BACK = { opening: 'openings' }, FULL = ['year', 'speed', 'gte', 'neigh', 'line', 'heist', 'trap', 'thread', 'pass', 'free', 'ride', 'basement', 'solo', 'game', 'lesson', 'opening', 'puzzle', 'drill', 'review', 'night', 'whowin'];
 /** pages that need the whole screen. some of them only when a table is taken */
 const lockd = (v, o) => FULL.includes(v) || (v === 'clock' && o && o.m) || (v === 'park' && o && o.who) || (v === 'simul' && o && o.on) || (v === 'masters' && o && o.i);
 let cur = null, name = '', from = ''; const way = trail(view, TAB, (v, o) => nav(v, o, true));
@@ -95,10 +96,10 @@ export function nav(v, o = {}, quiet = false) {
   try { cur = V[v](view, o, nav) || null; } catch (e) { console.error(e); view.innerHTML = `<div class="page"><h1>Something broke</h1><p class="sub">${esc(e.message)}</p><button class="b p" onclick="location.reload()">Reload</button></div>`; }
   way.enter(v, o, quiet);
 }
-Stage.extra = () => quick(nav); awardsOn(); newYear(); easeOn(nav, openToday); airOn(); findOn(nav);
+Stage.extra = () => quick(nav); awardsOn(); newYear(); easeOn(nav, openToday); Stage.quiet = quiet8; airOn(); findOn(nav);
 view.addEventListener('leave', () => { const v = name === 'year' && way.prev === 'games' ? 'games' : TAB[name] === 'fun' && way.prev === 'home' ? 'home' : from || BACK[name] || TAB[name] || 'home'; /* the games also have a door on Home */ nav(v, way.before(v)); });
 export function apply() {
-  migrate(); dress(); const s = state.set; document.body.classList.toggle('flk', !!s.flk); setPieces(s.pieces, s.psty, s.pcol); setSound(s.sound, s.blips, s.vsnd ?? 1, !s.pack || s.pack === 'auto' ? packOf() : s.pack); setFx(s.fx);
+  migrate(); dress(); const s = state.set; document.body.classList.toggle('flk', !!s.flk); document.body.classList.toggle('bb8', !!s.bb8); setPieces(s.pieces, s.psty, s.pcol); setSound(s.sound, s.blips, s.vsnd ?? 1, !s.pack || s.pack === 'auto' ? packOf() : s.pack); setFx(s.fx);
 }
 // somebody else may be the coach: her name goes away with her
 new MutationObserver(l => { if (!state.set.co) return; for (const m of l) for (const n of m.addedNodes) if (n.nodeType === 1) rename(n); else if (n.nodeType === 3 && n.parentElement && n.nodeValue.includes('Miku')) rename(n.parentElement); }).observe(document.body, { childList: true, subtree: true });

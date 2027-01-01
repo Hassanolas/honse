@@ -12,6 +12,7 @@ data/course.js
 data/gambits.js
 data/gte.json
 data/masters.js
+data/morelines.js
 data/names.js
 data/neigh.json
 data/openings.json
@@ -544,6 +545,7 @@ js/duo.js
 js/ease.js
 js/emote.js
 js/engine.js
+js/extra.js
 js/fight.js
 js/film.js
 js/filmtext.js

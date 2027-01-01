@@ -1,4 +1,5 @@
 // Small comforts for the whole app: the screen stays awake, keys for the laptop, only the board, a look at a move in the list, kept puzzles and matches, notes, and a match as text.
+import { musicSwitch } from './music.js';
 import { $, $$, el, esc, icon, sheet, toast, copy } from './ui.js';
 import { state, save, spot, live, day } from './store.js';
 import { Stage } from './stage.js';
@@ -33,13 +34,15 @@ export function timeSheet(L, go) { const mx = Math.max(1, ...L.map(x => x.s)), a
 // ---------- only the board
 export function only(on = !document.body.classList.contains('obd9')) { if (on && !$('.stage')) return; document.body.classList.toggle('obd9', on); $$('.obx9').forEach(x => x.remove()); if (on) { const b = el(`<button class="obx9" aria-label="Show everything again" title="Show everything again (Esc)">${icon('minimize-2')}</button>`); b.onclick = () => only(false); document.body.append(b); } snd('tab'); dispatchEvent(new Event('resize')); }
 
+// ---------- everything silent with one tap, and back to how it was
+export function quiet8() { const s = state.set; if (s.q8) { Object.assign(s, s.q8); delete s.q8; } else { s.q8 = { sound: s.sound ?? true, vo: s.vo ?? 1, music: s.music ?? 1, ambi: s.ambi ?? '' }; s.sound = false; s.vo = 0; s.music = 0; } save(); dispatchEvent(new Event('look9')); musicSwitch(s.music !== 0); toast(s.q8 ? 'Everything is quiet' : 'Sound is back'); return !!s.q8; }
 // ---------- keys on a laptop
-const KEYS = [['← →', 'One move back or forward'], ['Space', 'Next'], ['H', 'Hint'], ['U', 'Undo'], ['R', 'Redo'], ['F', 'Turn the board around'], ['B', 'Only the board'], ['M', 'Sound on or off'], ['/', 'Find anything'], ['Esc', 'Close, or leave'], ['?', 'This list']];
+const KEYS = [['← →', 'One move back or forward'], ['Space', 'Next'], ['H', 'Hint'], ['U', 'Undo'], ['R', 'Redo'], ['F', 'Turn the board around'], ['B', 'Only the board'], ['M', 'Sound on or off'], ['/', 'Find anything'], ['Q', 'Quiet, and back again'], ['Esc', 'Close, or leave'], ['?', 'This list']];
 export const keySheet = () => sheet(`<h2 class="h">Keys</h2><dl class="ky9">${KEYS.map(([k, t]) => `<div><dt>${k}</dt><dd>${t}</dd></div>`).join('')}</dl>`);
 const press = (...S) => { for (const s of S) { const b = $$(s).find(x => !x.disabled && x.offsetParent); if (b) { b.click(); return true; } } return false; };
 function key(e) {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.repeat || !e.target.closest || e.target.closest('input,textarea,select,[contenteditable]')) return; const k = e.key; if (k === 'Escape' && document.body.classList.contains('obd9')) return only(false); if ($('.scrim,.scene,.intro,.evo')) return; const st = $('.stage');
-  if (k === '?') return void keySheet(); if (k.toLowerCase() === 'm') { const s = state.set; s.sound = !s.sound; save(); dispatchEvent(new Event('look9')); return toast(s.sound ? 'Sound on' : 'Sound off'); } if (!st || !$('.hd', st)) return; const v = view9(), b = v && (v.b || (v.st && v.st.board) || v.board);
+  if (k === '?') return void keySheet(); if (k.toLowerCase() === 'q') return void quiet8(); if (k.toLowerCase() === 'm') { const s = state.set; s.sound = !s.sound; save(); dispatchEvent(new Event('look9')); return toast(s.sound ? 'Sound on' : 'Sound off'); } if (!st || !$('.hd', st)) return; const v = view9(), b = v && (v.b || (v.st && v.st.board) || v.board);
   if (k.toLowerCase() === 'f' && b && b.turn) { b.turn(!b.flip); const q = v.st || (v.x && v.x.st); if (q && q.turned) q.turned(); else if (v.strips && v.pos && v.pos[v.i]) v.strips(v.pos[v.i]); snd('tab'); } else if (k.toLowerCase() === 'h') press('.stage [data-do=hint]'); else if (k.toLowerCase() === 'u') press('.stage [data-do=back]', '.stage [data-do=undo]'); else if (k.toLowerCase() === 'r') press('.stage [data-do=fwd]', '.stage [data-do=redo]'); else if (k.toLowerCase() === 'b') only(); else if (k === ' ' && e.target === document.body) { if (press('.stage [data-do=next]', '.stage [data-do=go]', '.stage .b.p')) e.preventDefault(); }
 }
 

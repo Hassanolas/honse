@@ -21,10 +21,15 @@ const dull = (s, k) => (!s.bestSay || /^(Calm move|Useful square|Check$|Better s
 const DAY = 864e5, GAP = [1, 3, 8, 21];
 export function stuck(id, ok) { const R = (state.sr = state.sr || {}), n = ok ? ((R[id] || {}).n || 0) + 1 : 0; R[id] = { n, at: Date.now() + GAP[Math.min(n, 3)] * DAY }; const K = Object.keys(R); if (K.length > 400) for (const k of K.sort((a, b) => R[a].at - R[b].at).slice(0, K.length - 400)) delete R[k]; save(); }
 export const isDue = id => { const r = (state.sr || {})[id]; return !!r && r.n < 4 && r.at <= Date.now(); };
+/** which moves of a match went wrong, and how the board stood. worked out once per match, not at every opening of a page */
+const SL = new Map(), slips = g => {
+  const k = `${g.date || g.at || g.id}:${g.steps.length}:${g.steps.map(s => (s.c || '-')[0]).join('')}`; if (SL.has(k)) return SL.get(k);
+  const o = []; let p = new Pos(g.fen || undefined); g.steps.forEach((s, i) => { if (s.turn === g.me && !s.lim && ['blunder', 'miss', 'mistake'].includes(s.c) && s.bestUci && s.pv && s.pv.length && (s.loss > .1 || (s.drop || 0) > 2.3)) o.push([i, p.fen()]); p = onward(p, s) || p; }); SL.set(k, o); return o;
+};
 /** positions from the player's own games where one move spoiled it. tag: only those about one trick */
 export function mine(skill, n = 2, phase = null, tag = '') {
   const G = [...((YOU && YOU.games) || []), ...state.games.slice(-25).map(g => getGame(g.id)).filter(g => g && !g.duo)], o = [];
-  G.forEach((g, gi) => { let p = new Pos(g.fen || undefined); g.steps.forEach((s, i) => { if (s.turn === g.me && !s.lim && ['blunder', 'miss', 'mistake'].includes(s.c) && s.bestUci && s.pv && s.pv.length && (s.loss > .1 || (s.drop || 0) > 2.3) && (tag ? about(s, tag) : !skill || (s.why && s.why.skill === skill)) && (!phase || s.phase === phase)) o.push({ id: `${g.date || g.at}-${i}`, fen: p.fen(), g, i, s, mine: true, prev: i ? g.steps[i - 1].uci : null, w: s.loss * (1 + gi / G.length) }); p = onward(p, s) || p; }); });
+  G.forEach((g, gi) => { slips(g).forEach(([i, fen]) => { const s = g.steps[i]; if ((tag ? about(s, tag) : !skill || (s.why && s.why.skill === skill)) && (!phase || s.phase === phase)) o.push({ id: `${g.date || g.at}-${i}`, fen, g, i, s, mine: true, prev: i ? g.steps[i - 1].uci : null, w: s.loss * (1 + gi / G.length) }); }); });
   (state.oops || []).forEach(x => { const s = x.s; if ((tag ? about(s, tag) : !skill || (s.why && s.why.skill === skill)) && (!phase || s.phase === phase)) o.push({ id: `u${x.at}`, fen: s.fen, g: { at: x.at, bot: x.bot, me: x.me, fen: s.fen, steps: [], res: '' }, i: 0, s, mine: true, prev: s.prev, w: (s.loss || .1) * (x.wn ? 4 : 1.6) }); });
   const done = state.mineDone || {}, D = o.filter(x => isDue(x.id)).sort((a, b) => state.sr[a.id].at - state.sr[b.id].at).slice(0, n); if (D.length >= n) return D; /* what wants to come back today comes first */ return [...D, ...rest()]; function rest() { const m = n - D.length; return o.filter(x => !D.includes(x)).sort((a, b) => (done[a.id] || 0) - (done[b.id] || 0) || dull(a.s, skill) - dull(b.s, skill) || b.w - a.w).slice(0, m * 3).sort(() => Math.random() - .5).slice(0, m); }
 }

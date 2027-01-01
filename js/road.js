@@ -73,7 +73,15 @@ export const nextStep = () => { const w = where(); return w.end ? null : { ...st
 /** starts a step */
 export const start = (S, nav) => nav(...(typeof S.go === 'function' ? S.go() : S.go));
 /** a step is finished. the picture of the road shows it when the player comes back to it */
+/** a detour next to the road: harder, and nobody has to. one in every land */
+export const side8 = c => ((state.road && state.road.side) || {})[c] || null;
+export const detour = c => { const C = road().ch[c], th = ({ safe: 'defensiveMove', free: 'hangingPiece', mid: 'opening', trick: 'fork', mate: 'mateIn2', end: 'endgame', time: 'mateIn1' })[String(C.t).replace(/\d/g, '')] || 'fork'; return ['puzzle', { mode: 'mix', th: [th], lv: String(Math.min(1500, (state.puzzle || 500) + 170)), n: 4, road: { c, side: 1 }, fresh: 1 }]; };
+/** another step instead of this one, of the same worth. only for what is not done yet */
+export function swap8(c, v, x) { const C = road().ch[c], i = ord(C)[v]; if (i === undefined || i >= C.s.length || C.d[i]) return; C.s[i] = { ...x, sw: 1 }; save(); }
+export const other8 = (c, v) => { const C = road().ch[c], T = TOPICS[C.t], now = C.s[ord(C)[v]], th = T.plan.filter(p => p[0] === 'P').map(p => p.slice(2)).find(t => t !== now.id) || 'hangingPiece', dr = T.plan.filter(p => p[0] === 'D').map(p => p.slice(2)).find(t => t !== now.id) || 'safe'; return [{ k: 'pz', id: th }, { k: 'dr', id: dr }, { k: 'mine', sk: T.sk[0] }, { k: 'prac', id: 'middle' }].filter(x => x.k !== now.k || x.id !== now.id).slice(0, 3); };
+export const peek8 = (c, x) => { const C = road().ch[c], i = C.s.length, o = C.s; C.s = [...o, x]; const d = C.d; C.d = { ...d }; delete C.d[i]; const v = ord(C).indexOf(i), S = step(c, v); C.s = o; C.d = d; return S; };
 export function roadDone(at, res) {
+  if (at && at.side) { if (state.road) { const S = (state.road.side = state.road.side || {}); if (!S[at.c]) { S[at.c] = { at: Date.now(), res }; state.road.pts = (state.road.pts || 0) + 25; xp(25, 'road'); } save(); } return; }
   if (!at || !state.road || !state.road.ch[at.c]) return; const C = state.road.ch[at.c], first = !C.d[at.i]; C.d[at.i] = { at: Date.now(), res }; if (first) { const o = (state.road.own = state.road.own || {}), k = kindOf(C, at.i); if (k) o[k] = (o[k] || 0) + (k === 'pz' ? 5 : 1); state.road.pts = (state.road.pts || 0) + 10; state.road.new = { c: at.c, i: ord(C).indexOf(at.i), res }; xp(10, 'road'); }
   if (first && at.i >= C.s.length) grow(); save();
 }

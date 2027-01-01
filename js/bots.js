@@ -3,6 +3,7 @@ import { rival, arm } from './rival.js';
 import { mikuBot, MINE } from './mikubot.js';
 import { FRIENDS } from './build.js';
 import { MORE, AGAIN } from './botsay.js';
+import { SAY9 } from '../data/morelines.js';
 import { ownBot } from './maker.js';
 import { state } from './store.js';
 import { typeOf, colorOf, dist, sq, nameOf, VAL, other, rank } from './chess.js';
@@ -52,7 +53,7 @@ export const BOTS = [
   { id: 'miku', name: 'Miku', lvl: 3939, engine: { depth: 24, time: 1500 }, secret: true, col: '#1f9d94', job: '初音ミク. The end of the tower', about: 'Your own coach. She was never guessing. If you ever beat her, take a screenshot.', train: 'World is Mine',
     say: { hi: ['Let me show you something.', 'Are you ready? I am always ready!'], take: ['Thank you! Hehe.', 'I saw that a long time ago.'], lost: ['You can have that one!', 'That was a present.'], check: ['Check! Is this not fun?', 'Miku miku ni shite ageru!'], win: ['Good game! You lasted long! Leek?'], lose: ['You... beat me? For real? ...39.'] } },
 ];
-for (const b of BOTS) Object.assign(b.say, MORE[b.id], AGAIN[b.id]);
+for (const b of BOTS) { Object.assign(b.say, MORE[b.id], AGAIN[b.id]); for (const [k, L] of Object.entries(SAY9[b.id] || {})) b.say[k] = [...(b.say[k] || []), ...L]; }
 export const botById = id => BOTS.find(b => b.id === id) || (id === 'rv' ? rival() : /^mk-/.test(id || '') ? mikuBot(id) : /^own-/.test(id || '') ? ownBot(id) : undefined);
 
 const bend = {

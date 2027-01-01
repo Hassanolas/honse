@@ -70,11 +70,17 @@ export class Stage {
   }
   /** for every board */
   common() {
-    const B = this.board; return [['pencil', 'Draw on the board', 'Arrows and marks. Or hold your finger on an empty square', () => this.draw9(true)], ...(this.nolook ? [] : [['eye', 'Look at the board', 'Danger, who rules which square, who is alone, and more', () => this.look()]]), ['refresh-cw', 'Turn the board around', '', () => { B.turn(!B.flip); if (this.turned) this.turned(); }], ...(Stage.extra ? Stage.extra(this) : []), ...(Stage.only ? [['maximize-2', 'Only the board', 'Everything else goes away', () => Stage.only(true)]] : []), ...(Stage.keys && matchMedia('(hover: hover) and (pointer: fine)').matches ? [['keyboard', 'Keys', 'What the keyboard can do', () => Stage.keys()]] : []), ['copy', 'Copy this position', 'For chess.com or anywhere else', () => { const f = B.pos && B.pos.fen(); if (f) copy(f); }]];
+    const B = this.board; return [['pencil', 'Draw on the board', 'Arrows and marks. Or hold your finger on an empty square', () => this.draw9(true)], ...(this.nolook ? [] : [['eye', 'Look at the board', 'Danger, who rules which square, who is alone, and more', () => this.look()]]), ['refresh-cw', 'Turn the board around', '', () => { B.turn(!B.flip); if (this.turned) this.turned(); }], ...(Stage.extra ? Stage.extra(this) : []), ...(Stage.quiet ? [[state.set.q8 ? 'volume-2' : 'volume-x', state.set.q8 ? 'Sound back on' : 'Quiet now', 'All sounds with one tap', () => Stage.quiet()]] : []), ...(Stage.only ? [['maximize-2', 'Only the board', 'Everything else goes away', () => Stage.only(true)]] : []), ...(Stage.keys && matchMedia('(hover: hover) and (pointer: fine)').matches ? [['keyboard', 'Keys', 'What the keyboard can do', () => Stage.keys()]] : []), ['copy', 'Copy this position', 'For chess.com or anywhere else', () => { const f = B.pos && B.pos.fen(); if (f) copy(f); }]];
   }
   /** the pen: everything on the board draws until it is put away */
   draw9(on) { const B = this.board; B.pen = on; B.sel = -1; B.paint(); $$('.pnp9', this.root).forEach(x => x.remove()); if (!on) return; const d = el(`<div class="pnp9"><span>${icon('pencil')}Drawing</span><button data-k="c" aria-label="Wipe it">${icon('trash-2')}</button><button data-k="x">${icon('check')}Done</button></div>`); d.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; if (b.dataset.k === 'c') { B.user = []; B.paint(); } else this.draw9(false); }); $('.mid', this.root).append(d); }
-  strip(where, html) { $('.strip.' + where, this.root).innerHTML = html; }
+  /** the names above and below. only what really changed is drawn again, and a face that is already there stays there */
+  strip(where, html) {
+    const e = $('.strip.' + where, this.root), K = (this.stK = this.stK || {}), R = /(data-c="\w">)([^<]*)/g, key = html.replace(R, '$1');
+    if (K[where] === key && e.firstChild) { const m = [...html.matchAll(R)][0], c = m && $('.clk', e); if (c && c.textContent !== m[2]) c.textContent = m[2]; return; }
+    K[where] = key; const old = new Map($$('img', e).map(i => [i.getAttribute('src'), i])); e.innerHTML = html;
+    $$('img', e).forEach(i => { const o = old.get(i.getAttribute('src')); if (o && o.className === i.className) { old.delete(i.getAttribute('src')); i.replaceWith(o); } });
+  }
   score(l, turn) { if (!this.ev) return; const w = l ? (turn === 'w' ? win(l) : 1 - win(l)) : .5; this.ev.style.setProperty('--v', (Math.max(.03, Math.min(.97, w)) * 100).toFixed(1) + '%'); this.ev.classList.toggle('flip', this.board.flip); }
   /** the game as a row of small pictures: [{m, c, mine}]. tapping one goes there */
   moves(list, cur, act = 'goto') {

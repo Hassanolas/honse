@@ -11,6 +11,10 @@ export const MEN = {
   R: { n: 'Rook', c: 5, d: 3, cd: 15, s: 'Straight lines, as far as they are free.' },
   Q: { n: 'Queen', c: 9, d: 3, cd: 10, s: 'Everywhere, straight and diagonally.' },
 };
+/** where a pawn looks. 1: up the board, -1: down, 2: to the right, -2: to the left */
+export const FWD = { 1: [0, -1], '-1': [0, 1], 2: [1, 0], '-2': [-1, 0] }, TURN = { 1: 2, 2: -1, '-1': -2, '-2': 1 }, SIDES = [1, -1, 2, -2];
+/** whom a piece takes when it can choose */
+export const AIMS = { far: ['First', 'flag'], big: ['Strongest', 'weight'], small: ['Weakest', 'feather'], new: ['Last', 'undo-2'] };
 const ORTH = [[0, -1], [1, 0], [0, 1], [-1, 0]], DIAG = [[1, -1], [1, 1], [-1, 1], [-1, -1]], JUMP = [[1, -2], [2, -1], [2, 1], [1, 2], [-1, 2], [-2, 1], [-2, -1], [-1, -2]];
 /** the dreams. hp, sp: tenths of a second per square, v: crumbs, h: how they attack your pieces, a: armour, hits below it do nothing */
 export const DREAMS = {
@@ -63,12 +67,14 @@ export const cost = (G, t) => (t === 'Q' && G.up.queen ? 6 : MEN[t].c);
 /** the squares a piece attacks, as rays: every ray is a list of squares, the nearest first. walls and own pieces stop it. stop: what else stops it */
 export function rays(G, t, x, y, side = 1) {
   const o = [], go = D => D.forEach(([dx, dy]) => { const r = []; let a = x + dx, b = y + dy; while (inb(G, a, b) && !G.wall.has(key(a, b))) { r.push([a, b]); if (manAt(G, a, b)) break; a += dx; b += dy; } if (r.length) o.push(r); });
-  if (t === 'P') for (const dx of [-1, 1]) { if (inb(G, x + dx, y - side) && !G.wall.has(key(x + dx, y - side))) o.push([[x + dx, y - side]]); } else if (t === 'N') JUMP.forEach(([dx, dy]) => inb(G, x + dx, y + dy) && !G.wall.has(key(x + dx, y + dy)) && o.push([[x + dx, y + dy]])); else if (t === 'B') go(DIAG); else if (t === 'R') go(ORTH); else go([...ORTH, ...DIAG]); return o;
+  if (t === 'P') { const [fx, fy] = FWD[side] || FWD[1]; for (const d of [-1, 1]) { const a = x + fx + fy * d, b = y + fy + fx * d; if (inb(G, a, b) && !G.wall.has(key(a, b))) o.push([[a, b]]); } } else if (t === 'N') JUMP.forEach(([dx, dy]) => inb(G, x + dx, y + dy) && !G.wall.has(key(x + dx, y + dy)) && o.push([[x + dx, y + dy]])); else if (t === 'B') go(DIAG); else if (t === 'R') go(ORTH); else go([...ORTH, ...DIAG]); return o;
 }
 /** all squares a piece attacks */
 export const covers = (G, t, x, y, side) => rays(G, t, x, y, side).flat();
 /** how many squares of the road would be guarded from here */
 export const worth = (G, t, x, y, side) => covers(G, t, x, y, side).filter(([a, b]) => G.road.has(key(a, b))).length;
+/** the best way for a pawn to look from here */
+export const look = (G, x, y) => SIDES.reduce((a, s) => (worth(G, 'P', x, y, s) > worth(G, 'P', x, y, a) ? s : a), 1);
 /** the squares of the road that are guarded right now. but: somebody who doesn't count */
 export const held = (G, but) => { const H = { ...G, men: G.men.filter(m => m !== but) }, S = new Set(); for (const m of H.men) if (!m.out) for (const q of covers(H, m.t, m.x, m.y, m.side)) if (G.road.has(key(...q))) S.add(key(...q)); return S; };
 /** what would change if t stood there: road squares, new ones among them, who protects it, whom it protects, and in whose way it stands. but: where it stands now, when it only moves */
@@ -79,12 +85,14 @@ export function ahead(G, t, x, y, side = 1, but = null) {
 /** who of your own pieces protects this one */
 export const guards = (G, m) => G.men.filter(o => o !== m && !o.out && covers(G, o.t, o.x, o.y, o.side).some(([a, b]) => a === m.x && b === m.y));
 
+/** some nights only so many may stay awake */
+export const full = G => !!G.L.max && G.men.length >= G.L.max;
 /** puts a piece down. gives back the piece, or null */
-export function put(G, t, x, y, side = 1) { const c = cost(G, t); if (!G.L.men.includes(t) || G.pts < c || !freeAt(G, x, y)) return null; G.pts -= c; if (t === 'Q') delete G.up.queen; const m = { id: G.id++, t, x, y, side, cd: 4, k: 0, st: 0, c, new: !G.run }; G.men.push(m); return m; }
+export function put(G, t, x, y, side = 1) { const c = cost(G, t); if (!G.L.men.includes(t) || G.pts < c || full(G) || !freeAt(G, x, y)) return null; G.pts -= c; if (t === 'Q') delete G.up.queen; const m = { id: G.id++, t, x, y, side, cd: 4, k: 0, st: 0, c, new: !G.run }; G.men.push(m); return m; }
 /** sends one home. right after it came it gives everything back, later one point less */
 export const back = (G, m) => (m.new && !G.run ? m.c : Math.max(0, m.c - 1)); export function home(G, m) { const c = back(G, m); G.pts += c; G.men = G.men.filter(o => o !== m); return c; }
 /** where a piece may go between the hours: one real move. a pawn only forwards */
-export function steps(G, m) { if (G.run || (G.moved[m.id] || 0) >= (G.up.legs ? 2 : 1)) return []; if (m.t === 'P') { const y = m.y - m.side, o = []; if (freeAt(G, m.x, y)) { o.push([m.x, y]); if (!G.moved[m.id] && freeAt(G, m.x, y - m.side)) o.push([m.x, y - m.side]); } return o; } return covers(G, m.t, m.x, m.y, m.side).filter(([a, b]) => freeAt(G, a, b)); }
+export function steps(G, m) { if (G.run || (G.moved[m.id] || 0) >= (G.up.legs ? 2 : 1)) return []; if (m.t === 'P') { const [fx, fy] = FWD[m.side] || FWD[1], x = m.x + fx, y = m.y + fy, o = []; if (freeAt(G, x, y)) { o.push([x, y]); if (!G.moved[m.id] && freeAt(G, x + fx, y + fy)) o.push([x + fx, y + fy]); } return o; } return covers(G, m.t, m.x, m.y, m.side).filter(([a, b]) => freeAt(G, a, b)); }
 export function move(G, m, x, y) { if (!steps(G, m).some(s => s[0] === x && s[1] === y)) return false; G.moved[m.id] = (G.moved[m.id] || 0) + 1; m.x = x; m.y = y; m.new = false; return true; }
 /** a rook changes places with somebody, even in the middle of an hour */
 export function castle(G, a, b) { if (!G.up.castle || G.swap || a.t !== 'R' && b.t !== 'R') return false; [a.x, b.x, a.y, b.y] = [b.x, a.x, b.y, a.y]; G.swap = 1; return true; }
@@ -108,11 +116,11 @@ const reach = (G, f) => { const [x, y] = placeOf(G, f); return rays(G, DREAMS[f.
 
 /** one tenth of a second. gives back what happened, for the picture and the sound */
 export function tick(G) {
-  const E = []; if (!G.run || G.over) return E; G.t++;
+  const E = []; if (!G.run || G.over) return E; G.t++; if (G.lull > 0) G.lull--;
   while (G.q.length && G.q[0].at <= G.t) { const q = G.q.shift(), f = spawn(G, q.t, q.road); E.push({ k: 'in', f }); }
   // ---------- they walk
   for (const f of [...G.foes]) {
-    const D = DREAMS[f.t], R = G.L.roads[f.road]; if (f.still > 0) { f.still--; continue; } f.tm++;
+    const D = DREAMS[f.t], R = G.L.roads[f.road]; if (f.still > 0) { f.still--; continue; } if (G.lull > 0 && G.t % 2) continue; f.tm++;
     if (D.ring && f.tm % D.ring === 0) { const [x, y] = placeOf(G, f), deaf = G.men.filter(m => !m.out && Math.max(Math.abs(m.x - x), Math.abs(m.y - y)) <= 2); deaf.forEach(m => { m.deaf = 26; }); E.push({ k: 'ring', f, deaf: deaf.map(m => m.id) }); }
     if (D.call && f.tm % D.call === 0) { const a = Math.max(0, f.i - 1); for (let j = 0; j < 2; j++) { const g = spawn(G, 'p', f.road, Math.max(0, a - j), .8); E.push({ k: 'call', f, g }); } }
     if (D.king) { const ph = f.hp > f.max * .66 ? 0 : f.hp > f.max * .33 ? 1 : 2; if (ph !== f.ph) { f.ph = ph; f.still = 18; const L = ph === 1 ? ['n', 'n', 'b'] : ['q', 'r', 'r', 'r']; L.forEach((t, j) => { const g = spawn(G, t, f.road, Math.max(0, f.i - 1 - j)); E.push({ k: 'call', f, g }); }); E.push({ k: 'phase', f, ph }); continue; } }
@@ -127,7 +135,7 @@ export function tick(G) {
   for (const m of G.men) {
     if (m.out) continue; if (m.deaf > 0) { m.deaf--; continue; } if (m.cd > 0) { m.cd--; if (m.cd > 0) continue; } const B = MEN[m.t], T = [];
     for (const r of rays(G, m.t, m.x, m.y, m.side)) { let n = 0; for (const [x, y] of r) { const f = first(key(x, y)); if (!f) continue; T.push([f, n]); n++; if (n > (m.t === 'R' && G.up.skewer ? 1 : 0)) break; } }
-    if (!T.length) continue; /* who is furthest along the road comes first. a knight takes them all */ const far = f => f.i - G.L.roads[f.road].length + (f.hp > 0 ? 0 : -999); let H; if (m.t === 'N') H = T.map(t => t[0]); else { const a = T.filter(t => !t[1]).sort((p, q) => hurt(G, m, q[0]) > 0 && hurt(G, m, p[0]) <= 0 ? 1 : hurt(G, m, p[0]) > 0 && hurt(G, m, q[0]) <= 0 ? -1 : far(q[0]) - far(p[0]))[0][0], [ax, ay] = placeOf(G, a), dx = Math.sign(ax - m.x), dy = Math.sign(ay - m.y); H = [a, ...T.filter(t => t[1]).map(t => t[0]).filter(f => { const [x, y] = placeOf(G, f); return Math.sign(x - m.x) === dx && Math.sign(y - m.y) === dy; })]; }
+    if (!T.length) continue; /* who is furthest along the road comes first. a knight takes them all */ const far = f => f.i - G.L.roads[f.road].length + (f.hp > 0 ? 0 : -999); let H; if (m.t === 'N') H = T.map(t => t[0]); else { const like = f => (m.aim === 'big' ? f.hp * 99 : m.aim === 'small' ? -f.hp * 99 : m.aim === 'new' ? -far(f) * 2 : 0) + far(f), a = T.filter(t => !t[1]).sort((p, q) => hurt(G, m, q[0]) > 0 && hurt(G, m, p[0]) <= 0 ? 1 : hurt(G, m, p[0]) > 0 && hurt(G, m, q[0]) <= 0 ? -1 : like(q[0]) - like(p[0]))[0][0], [ax, ay] = placeOf(G, a), dx = Math.sign(ax - m.x), dy = Math.sign(ay - m.y); H = [a, ...T.filter(t => t[1]).map(t => t[0]).filter(f => { const [x, y] = placeOf(G, f); return Math.sign(x - m.x) === dx && Math.sign(y - m.y) === dy; })]; }
     const got = []; for (const f of H) { if (f.hp <= 0) continue; let d = hurt(G, m, f); if (m.t === 'N' && G.up.fork && H.length > 1) d *= 2; f.hp -= d; if (m.t === 'B' && G.up.pin && !DREAMS[f.t].boss) f.still = Math.max(f.still, 7); got.push({ f, d, dead: f.hp <= 0 }); if (f.hp <= 0) fall(G, f, m, E); }
     m.cd = pace(G, m); E.push({ k: 'hit', m, got, fork: m.t === 'N' && got.length > 1 }); if (got.some(g => g.dead)) { const s = Math.min(3, Math.floor(m.k / 14)); if (m.t !== 'P' && s > m.st) { m.st = s; E.push({ k: 'star', m }); } if (ready(G, m) && !m.rdy) { m.rdy = 1; E.push({ k: 'ready', m }); } }
   }
@@ -138,10 +146,15 @@ export function hurt(G, m, f) { const D = DREAMS[f.t]; let d = MEN[m.t].d; if (G
 /** a dream is over */
 function fall(G, f, m, E) { G.foes = G.foes.filter(o => o !== f); m.k++; G.kills++; const D = DREAMS[f.t]; G.cr += D.v + (G.up.crumbs ? 1 : 0); while (G.cr >= 8) { G.cr -= 8; G.pts++; E.push({ k: 'pt' }); } if (D.split) for (let j = 0; j < D.split; j++) { const g = spawn(G, 'p', f.road, Math.max(0, f.i - j), .7); g.go = 6 + j * 5; E.push({ k: 'split', f, g }); } }
 /** the hour is over: everybody gets up again, and there is something for the next one */
-function done(G, E) { G.run = false; G.hour++; G.moved = {}; G.men.forEach(m => { m.out = false; m.deaf = 0; }); const p = G.hour < G.L.waves.length ? (G.L.pay ? G.L.pay[G.hour - 1] ?? 3 : 3) : 0; G.pts += p; E.push({ k: 'hour', p }); if (G.hour >= G.L.waves.length && !G.L.endless) { G.over = 'morning'; E.push({ k: 'morning' }); } else if (G.hour % 2 === 0) { G.gift = offer(G); if (G.gift.length) E.push({ k: 'gift' }); } }
+function done(G, E) { G.run = false; G.hour++; G.moved = {}; G.lull = 0; G.sung = 0; G.men.forEach(m => { m.out = false; m.deaf = 0; }); const p = G.hour < G.L.waves.length ? (G.L.pay ? G.L.pay[G.hour - 1] ?? 3 : 3) : 0; G.pts += p; E.push({ k: 'hour', p }); if (G.hour >= G.L.waves.length && !G.L.endless) { G.over = 'morning'; E.push({ k: 'morning' }); } else if (G.hour % 2 === 0 && !G.L.nogift) { G.gift = offer(G); if (G.gift.length) E.push({ k: 'gift' }); } }
 /** three things to choose from, only ones that make sense tonight */
 export function offer(G) { const M = G.L.men, W = G.L.waves.slice(G.hour).join(' '), ok = { fork: M.includes('N'), skewer: M.includes('R'), pin: M.includes('B'), chain: 1, early: M.length > 1, battery: M.includes('R'), milk: G.eyes < 6, purse: 1, crumbs: G.hour < 5, wind: 1, legs: 1, guard: 1, castle: M.includes('R'), light: /g/.test(W), queen: M.includes('Q') }, L = Object.keys(ORDERS).filter(k => ok[k] && !G.up[k]), o = []; while (o.length < 3 && L.length) o.push(L.splice(Math.floor(rnd(G) * L.length), 1)[0]); return o; }
 export function take(G, k) { if (!G.gift || !G.gift.includes(k)) return false; G.gift = null; if (k === 'milk') G.eyes++; else if (k === 'purse') { G.pts += 4; } G.up[k] = 1; if (k === 'milk' || k === 'purse') delete G.up[k]; return true; }
+/** somebody hums. for three seconds they all walk half as fast. once an hour */
+export const LULL = 30;
+export function sing(G) { if (!G.run || G.sung) return false; G.sung = 1; G.lull = LULL; return true; }
+/** the next hour, if nobody does anything: who gets to the bed, and who gets kicked over. nothing really happens */
+export function foresee(G) { const C = unpack(pack(G), G.L), bed = [], out = []; C.gift = null; begin(C); let n = 0; while (C.run && !C.over && n++ < 6000) for (const e of tick(C)) { if (e.k === 'bed') bed.push(e.f.t); else if (e.k === 'kick') out.push(e.m.t); } return { bed, out, over: C.over === 'awake' }; }
 /** how well it went: three for nobody at the bed, two for one, one for the rest */
 export const stars = G => (G.over !== 'morning' ? 0 : G.eyes >= G.eyes0 ? 3 : G.eyes >= G.eyes0 - 1 ? 2 : 1);
 /** everything as plain text, and back again: for going on later */

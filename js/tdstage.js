@@ -2,6 +2,8 @@
 import * as T from './three.js';
 import { loadFigures, Figure, PAL, INK, FLAT, LEAN } from './b3fig.js';
 import { calm } from './ui.js';
+/** where a pawn looks, the same as in the rules: this file is packed on its own */
+const FWD = { 1: [0, -1], '-1': [0, 1], 2: [1, 0], '-2': [-1, 0] };
 
 Object.assign(PAL, {
   td_me: ['#f4ecda', '#d8c9a4', '#2c3f78', '#1a1a24', '#c9a04a', '#ffffff', '#ffd98a', '#8a6747', '#7c7f88', '#ffc766', '#fffaf0', '#9fb4c0', '#12121c'],
@@ -136,15 +138,15 @@ export class Night3 {
   bedAt(L, b) { const [x0, z0] = this.xz(...b[0]), [x1, z1] = this.xz(...b[1]), f = this.prop('bed', (x0 + x1) / 2, (z0 + z1) / 2, Math.atan2(x0 - x1, z0 - z1), .98, 'td_bed'); f.still = false; f.name = 'bed'; this.bed = f; this.bedB = [[x0, z0], [x1, z1]]; const h = [x1 + (x1 - x0) * .2, z1 + (z1 - z0) * .2]; this.warm.position.set(h[0], 1.5, h[1]); this.warm2.position.set(...(([a, c]) => [a, 1.1, c])(this.xz(...L.roads[0][0]))); const s = (z1 - z0) ? [.95, 0] : [0, -.95], l = this.prop('lampn', x1 + s[0], z1 + s[1], 0, .78, 'td_bed'); l.bedl = 1; }
 
   // ---------- your pieces
-  man(m, how) { const f = new Doll(this.F, m.t, 'td_me'), [x, z] = this.xz(m.x, m.y); f.root.position.set(x, 0, z); f.yaw = f.ya = this.face(m.t, 0, -m.side || -1); f.sz = SIZE; f.tall = 1.14; f.px = this.px; f.sq0 = [m.x, m.y]; f.m = m; f.u.uRim.value.set(.66, .55, .36); f.u.uLit.value = 1.9; this.s.add(f.root); this.men.set(m.id, f); if (how === 'drop') { this.anim(260, k => { f.lift = (1 - k) * 2.6; }, IN).then(() => { f.bump(4.5); this.puff(x, z, 7, '#cfd6e6'); }); } return f; }
+  man(m, how) { const f = new Doll(this.F, m.t, 'td_me'), [x, z] = this.xz(m.x, m.y); f.root.position.set(x, 0, z); f.yaw = f.ya = this.face(m.t, ...(FWD[m.side] || FWD[1])); f.sz = SIZE; f.tall = 1.14; f.px = this.px; f.sq0 = [m.x, m.y]; f.m = m; f.u.uRim.value.set(.66, .55, .36); f.u.uLit.value = 1.9; this.s.add(f.root); this.men.set(m.id, f); if (how === 'drop') { this.anim(260, k => { f.lift = (1 - k) * 2.6; }, IN).then(() => { f.bump(4.5); this.puff(x, z, 7, '#cfd6e6'); }); } return f; }
   /** the one in the hand: stands there, but only half */
   ghost(t, x, y, side = 1, ok = true) {
-    const g = this.gh; if (g && g.gt !== t) { g.free(); this.props = this.props.filter(p => p !== g); this.gh = null; } if (!t) return; const [a, b] = this.xz(x, y); let f = this.gh; if (!f) { f = new Doll(this.F, t, 'td_me'); f.gt = t; f.root.position.set(a, 0, b); f.ya = this.face(t, 0, -side); f.sz = SIZE; f.tall = 1.14; f.px = this.px; f.u.uRim.value.set(.66, .55, .36); f.u.uLit.value = 1.9; f.mat.transparent = true; f.mat.opacity = .86; f.lmat.transparent = true; f.lu.uA.value = .95; f.hov = 1; this.s.add(f.root); this.props.push(f); this.gh = f; }
-    f.to = [a, b]; f.yaw = this.face(t, 0, -side); f.no = !ok;
+    const g = this.gh; if (g && g.gt !== t) { g.free(); this.props = this.props.filter(p => p !== g); this.gh = null; } if (!t) return; const [a, b] = this.xz(x, y); let f = this.gh; if (!f) { f = new Doll(this.F, t, 'td_me'); f.gt = t; f.root.position.set(a, 0, b); f.ya = this.face(t, ...(FWD[side] || FWD[1])); f.sz = SIZE; f.tall = 1.14; f.px = this.px; f.u.uRim.value.set(.66, .55, .36); f.u.uLit.value = 1.9; f.mat.transparent = true; f.mat.opacity = .86; f.lmat.transparent = true; f.lu.uA.value = .95; f.hov = 1; this.s.add(f.root); this.props.push(f); this.gh = f; }
+    f.to = [a, b]; f.yaw = this.face(t, ...(FWD[side] || FWD[1])); f.no = !ok;
   }
   /** your pieces as they stand now: for undo */
-  people(L) { for (const [id, f] of [...this.men]) { const m = L.find(o => o.id === id); if (m && m.t === f.m.t) { const [x, z] = this.xz(m.x, m.y); f.m = m; if (f.sq0.join() !== [m.x, m.y].join()) this.walk(m); f.root.position.y = 0; f.yaw = this.face(m.t, 0, -m.side); void x; void z; } else { this.men.delete(id); f.free(); } } for (const m of L) if (!this.men.has(m.id)) this.man(m, 'drop'); }
-  turn(m) { const f = this.men.get(m.id); if (f) f.yaw = this.face(m.t, 0, -m.side); }
+  people(L) { for (const [id, f] of [...this.men]) { const m = L.find(o => o.id === id); if (m && m.t === f.m.t) { const [x, z] = this.xz(m.x, m.y); f.m = m; if (f.sq0.join() !== [m.x, m.y].join()) this.walk(m); f.root.position.y = 0; f.yaw = this.face(m.t, ...(FWD[m.side] || FWD[1])); void x; void z; } else { this.men.delete(id); f.free(); } } for (const m of L) if (!this.men.has(m.id)) this.man(m, 'drop'); }
+  turn(m) { const f = this.men.get(m.id); if (f) f.yaw = this.face(m.t, ...(FWD[m.side] || FWD[1])); }
   star(m) { const f = this.men.get(m.id); if (!f) return; const p = f.root.position; this.sparkle(p.x, 1.1, p.z, 14, '#ffd98a'); f.bump(-2); }
   face(t, dx, dy) { const a = this.dir(dx, dy); return t === 'N' ? a + Math.PI / 2 : a; }
   away(id) { const f = this.men.get(id); if (!f) return; this.men.delete(id); this.props.push(f); this.anim(220, k => { f.lift = k * 2.2; f.sz = SIZE * (1 - k * .8); }, IN).then(() => { this.props = this.props.filter(p => p !== f); f.free(); }); }

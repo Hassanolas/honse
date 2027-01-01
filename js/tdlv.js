@@ -30,6 +30,16 @@ export const NIGHTS = [
   N('inside', 'Inside', 'deep', ['P', 'N', 'B', 'R', 'Q'], 15, [6, 7, 7, 7, 8, 8, 9], ['.......', '.......', '.......', '.......', '...#...', '.......', '.......', '.......', '.......', '.......'], [[[3, 0], [3, 1], [6, 2], [6, 6], [3, 7], [0, 6], [0, 3], [2, 2], [2, 5], [4, 5], [4, 9], [3, 9]]],
     ['n4 p8', 'w3 r10', 'g12 b2@1', 'q1 t8', 'n6 b2@1 r8', 'w5 g8', 'q2 n4', 'K1'], { hp: 1.25, boss: 'K' }),
 ];
+/** the same night once more, with a rule. every night has its own, and robots have been through all of them */
+export const RULES = {
+  one: { n: 'Light sleeper', s: 'Only one of them has to get through, and he is awake.', ic: 'eye', f: L => ({ ...L, eyes: 1 }) },
+  few: { n: 'Small staff', s: 'Never more than six pieces at once.', ic: 'users', f: L => ({ ...L, max: 6 }) },
+  noP: { n: 'Without pawns', s: 'The pawns are asleep, too.', ic: 'chess-pawn', f: L => ({ ...L, men: L.men.filter(t => t !== 'P') }) },
+  noR: { n: 'Without rooks', s: 'The rooks are asleep, too.', ic: 'chess-rook', f: L => ({ ...L, men: L.men.filter(t => t !== 'R') }) },
+  none: { n: 'Nothing under the pillow', s: 'No presents tonight.', ic: 'x', f: L => ({ ...L, nogift: 1 }) },
+};
+export const RULE = { hall: 'few', stairs: 'noP', garden: 'noR', clock: 'one', laundry: 'noR', stable: 'noP', library: 'none', music: 'one', wardrobe: 'noP', roof: 'noR', empty: 'none', inside: 'one' };
+export const ruled = L => RULES[RULE[L.id]].f(L);
 /** no morning: on any road where he once slept through */
 export function endless(L) { return { ...L, endless: 1, pay: undefined, waves: new Proxy([], { get: (t, k) => (k === 'length' ? 1e9 : /^\d+$/.test(String(k)) ? more(+k, L) : t[k]) }) }; }
 const POOL = [['p', 1, 12], ['r', 1, 7], ['t', 3, 10], ['g', 2, 9], ['n', 5, 16], ['b', 5, 12], ['w', 7, 18], ['q', 20, 40]];

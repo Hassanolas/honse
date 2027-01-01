@@ -5,6 +5,7 @@ import { md } from './persona.js';
 import { wears } from './cast.js';
 import { fresh as one } from './said.js';
 import { MORE_M } from './lines.js';
+import { MIKU9 } from '../data/morelines.js';
 import { PLUSH_TALK } from './plushie.js';
 
 const M = {
@@ -28,7 +29,7 @@ const M = {
   poker: ['I say nothing.', 'My lips are sealed. With glue.', 'Do not look at my face. My face says nothing.', 'Interesting. Very interesting.', 'Hmm! No comment!', 'I know something. Or do I?', 'Whistling. Casually.'],
   talk: ['Chat, is this real?', 'Clip that. Somebody clip that.', 'No thoughts. Just pawns.', 'We listen and we do not judge. I judge a little.', 'Plot twist!', 'This board has lore.', 'Side quest unlocked.', 'The math is not mathing. Or maybe it is.', 'Somebody is humming behind that wall. I hope he sells maps.', 'The cake is not here. I checked.', 'You can leave any time. I just would not. Hehe.', 'I put headphones on the king. He likes sad songs.', 'Coin for the locker, light for the angel. I forgot what I came for.', 'My last two brain cells are playing each other.', 'I am not crying. My eyes are just low resolution.', 'Achievement unlocked: stared at the board.', 'Loading a clever comment. Failed.', 'Are you still watching? I am.', 'Two truths and a lie: I sing, I sparkle, I am calm.', 'If I had a leek for every move, I would have a soup.', 'Elevator music. Doo doo doo.', 'My hair is longer than this game.', 'Drink some water. Idol\'s orders.', 'Do the pieces talk about us at night? I think they do.', 'I named all your pawns. They are all called Steve.', 'This is the good part. I say that about every part.', 'Somewhere, somebody is playing checkers. Sad.', 'I practised my surprised face for this.', 'I bet the rooks are secretly friends.', 'It is so quiet. Very liminal in here.', 'I was singing in my head. Did you say something?', 'If you win, I eat a leek. If you lose, I also eat a leek.', 'I blinked. What did I miss?', 'I am not nervous. You are nervous.', 'This is where the music gets faster.', 'I had a dream like this. There was more soup.', 'Skip intro.', 'I hid something in this game. No, I did not. Or did I?', 'Somebody left the door to the basement open.', 'Tell me when it is over. Or do not. I like the suspense.'],
 };
-for (const k of Object.keys(MORE_M)) M[k] = [...(M[k] || []), ...MORE_M[k]];
+for (const T of [MORE_M, MIKU9]) for (const k of Object.keys(T)) M[k] = [...(M[k] || []), ...T[k]];
 /** what Miku says about the clothes she wears right now */
 const WEAR = {
   win: ['My scarf is longer than this game.', 'Cold hands, warm heart, hot cocoa.', 'Can somebody knit a hat for the rook?'],
