@@ -3,6 +3,16 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01zd', t: 'Small comforts', items: [
+    ['search', 'Find any setting', 'Type a word, and it takes you there', ['settings', { tab: 'me' }]],
+    ['list-filter', 'Find any match', 'Won, lost, kept, with a note, or by name', ['games']],
+    ['pencil', 'Notes, kept matches, kept puzzles', 'Behind the three dots', ['games']],
+    ['clock', 'Where your time went', 'Every move, and how long you thought', ['games']],
+    ['maximize-2', 'Only the board', 'Everything else goes away', ['play']],
+    ['star', 'Your own looks', 'Keep how it looks now, and come back to it', ['settings', { tab: 'look' }]],
+    ['book-open', 'The opening has a name', 'In every match, as soon as it has one', ['play']],
+    ['moon', 'Let Him Sleep', 'Big ones have a big life bar. One point, and a fallen piece stands again', ['td']],
+  ] },
   { id: '2027-01-01zc', t: 'Let Him Sleep, easier to play', items: [
     ['hand', 'Pull your pieces onto the board', 'You see what they hit, and who protects them', ['td']],
     ['undo-2', 'Undo', 'As long as the lights are on', ['td']],

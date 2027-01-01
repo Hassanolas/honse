@@ -91,6 +91,8 @@ export function castle(G, a, b) { if (!G.up.castle || G.swap || a.t !== 'R' && b
 /** up to what a pawn can become, and when */
 export const needK = G => (G.up.early ? 8 : 14); export const ready = (G, m) => m.t === 'P' && m.k >= needK(G);
 export function promote(G, m, t) { if (!ready(G, m)) return false; m.t = t; m.k = 0; m.st = 0; m.c = MEN[t].c; m.cd = 4; return true; }
+/** somebody lies on the floor: one point, and he stands again, even in the middle of a fight */
+export function lift(G, m) { if (!m.out || G.pts < 1) return false; G.pts--; m.out = false; m.cd = 8; return true; }
 /** how fast a piece is, with everything that helps */
 export function pace(G, m) { let c = MEN[m.t].cd * (1 - .14 * m.st); if (G.up.battery && 'RQ'.includes(m.t) && rays(G, m.t, m.x, m.y, m.side).some(r => { const o = manAt(G, ...r[r.length - 1]); return o && !o.out && (o.t === 'Q' || o.t === 'R' && (o.x === m.x || o.y === m.y)); })) c *= 2 / 3; if (G.up.guard && guards(G, m).length > 1) c *= .8; return Math.max(3, Math.round(c)); }
 

@@ -29,6 +29,8 @@ import { sky, skyOn } from './sky.js';
 
 /** what was done today: a game, a puzzle, something else */
 const didIt = k => { const t = (state.days[day()] || {}).t || {}; return k === 'game' ? !!t.game : k === 'puz' ? !!t.puz : k === 'les' ? !!(t.lesson || t.line || t.road) : ['neigh', 'ride', 'base', 'line', 'solo', 'heist', 'trap', 'thread', 'td', 'clock', 'warm', 'duel', 'larp', 'lesson'].some(x => t[x]); };
+/** how many of today's three things are still open */
+export const openToday = () => 3 - ['game', 'puz', 'other'].filter(didIt).length;
 /** one of the three for today, with a picture of what waits there. the last one can be changed for another */
 const small = (p, i) => `<div class="tl3w"><button class="tl3" style="--c:${p.col}" data-do="pk" data-x="${i}"><span class="tl3p">${p.img ? `${room(p.img)}<img class="who" src="${p.img}" alt="">` : p.pic || p.art ? poster(p) : p.fen ? dio(p.fen, { flip: p.flip, tilt: .46 }) : `<span class="ics">${icon(p.ic)}</span>`}${didIt(p.kd) ? `<i class="dnx">${icon('check')}</i>` : ''}</span><span class="tl3t"><b>${esc(p.t)}</b><small>${esc(p.k || p.s)}</small></span></button>${p.turn && !didIt(p.kd) ? `<button class="tl3s" data-do="turn" aria-label="Something else">${icon('refresh-cw')}</button>` : ''}</div>`;
 /** the big one: what comes next, and why. it stands right in the picture */

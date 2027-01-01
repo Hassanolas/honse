@@ -15,10 +15,12 @@ let lock = null, asked = false; async function awake() { const on = state.set.aw
 export function putAway(x, back) { const old = x.key === 'game' ? live.get() : spot.get(x.key); x.drop(); $$('.und9').forEach(q => q.remove()); const t = el(`<div class="und9" role="status"><span>Put away</span><button>${icon('undo-2')}Undo</button></div>`); document.body.append(t); const off = setTimeout(() => t.remove(), 6000); $('button', t).onclick = () => { clearTimeout(off); t.remove(); if (!old) return; if (x.key === 'game') live.set(old); else spot.set(x.key, old); snd('undo'); back && back(); }; }
 
 // ---------- kept matches, kept puzzles, notes
+/** z: a packed puzzle (packZ), key: what makes it this one and no other */
+export const keptPz = () => Object.values(state.keep || {}).filter(x => x && x.z).sort((a, b) => b.t - a.t), isKept = k => !!((state.keep || {})[k] || {}).z; export function keepPz(k, z) { const B = bag('keep'), on = !isKept(k); B[k] = on ? { z, t: Date.now() } : { t: Date.now() }; const L = Object.entries(B).sort((a, b) => b[1].t - a[1].t); for (const [x] of L.slice(60)) delete B[x]; save(); snd(on ? 'star' : 'tab'); toast(on ? 'Kept. You find it on the Puzzles page' : 'Not kept any more'); return on; }
 const bag = k => (state[k] = state[k] || {});
 export const starred = id => !!bag('star')[id], star = id => { const s = bag('star'); if (s[id]) delete s[id]; else s[id] = 1; save(); snd(s[id] ? 'star' : 'tab'); return !!s[id]; };
 export const noteOf = (id, ply) => ((state.note || {})[id] || {})[ply] || '', notes = id => Object.keys((state.note || {})[id] || {}).map(Number);
-export function noteSheet(id, ply, done) { const d = sheet(`<h2 class="h">Your note</h2><p class="sub">Only for you. You see it again whenever you come back to this move.</p><textarea class="nt9" maxlength="240" rows="3" placeholder="What do you want to remember?">${esc(noteOf(id, ply))}</textarea><div class="row"><button class="b p" data-ok="1">${icon('check')}Keep it</button>${noteOf(id, ply) ? `<button class="b" data-ok="0">${icon('trash-2')}Delete</button>` : ''}</div>`), T = $('textarea', d.root); setTimeout(() => T.focus(), 60); d.root.addEventListener('click', e => { const b = e.target.closest('[data-ok]'); if (!b) return; const N = bag('note'), v = b.dataset.ok === '1' ? T.value.trim() : ''; if (v) (N[id] = N[id] || {})[ply] = v; else if (N[id]) { delete N[id][ply]; if (!Object.keys(N[id]).length) delete N[id]; } save(); d.close(); snd(v ? 'star' : 'tab'); done && done(); }); }
+export function noteSheet(id, ply, done) { const d = sheet(`<h2 class="h">Your note</h2><p class="sub">Only for you. You see it again whenever you come back to this move.</p><textarea class="nta9" maxlength="240" rows="3" placeholder="What do you want to remember?">${esc(noteOf(id, ply))}</textarea><div class="row"><button class="b p" data-ok="1">${icon('check')}Keep it</button>${noteOf(id, ply) ? `<button class="b" data-ok="0">${icon('trash-2')}Delete</button>` : ''}</div>`), T = $('textarea', d.root); setTimeout(() => T.focus(), 60); d.root.addEventListener('click', e => { const b = e.target.closest('[data-ok]'); if (!b) return; const N = bag('note'), v = b.dataset.ok === '1' ? T.value.trim() : ''; if (v) (N[id] = N[id] || {})[ply] = v; else if (N[id]) { delete N[id][ply]; if (!Object.keys(N[id]).length) delete N[id]; } save(); d.close(); snd(v ? 'star' : 'tab'); done && done(); }); }
 
 // ---------- a match as text, the way every chess program reads it
 /** P: positions, M: moves, r: 1-0, 0-1 or 1/2-1/2 */
@@ -48,6 +50,8 @@ Stage.onNew = st => {
   for (const q of ['top', 'bot']) $('.strip.' + q, st.root).addEventListener('click', e => { if (!e.target.closest('button') && st.onStrip) st.onStrip(q); });
 };
 
+Stage.only = only; Stage.keys = keySheet;
+
 // ---------- at the start
 export function easeOn(nav, left) {
   new MutationObserver(() => { awake(); if (!LONG.includes(document.body.dataset.view) && document.body.classList.contains('obd9')) only(false); $$('.pvw9').forEach(q => q.remove()); }).observe(document.body, { attributes: true, attributeFilter: ['data-view'] }); document.addEventListener('visibilitychange', () => { awake(); badge(left); }); document.addEventListener('keydown', key); addEventListener('offline', () => toast('No internet. Everything still works')); void nav; badge(left);
@@ -55,7 +59,7 @@ export function easeOn(nav, left) {
   const note = () => { try { localStorage.setItem('rookie-page', JSON.stringify({ v: document.body.dataset.view, t: Date.now() })); } catch (e) { /* full */ } }; document.addEventListener('visibilitychange', () => document.hidden && note()); addEventListener('pagehide', note);
 }
 /** the page he was on, when that was only a few minutes ago */
-export function lastPage(min = 15) { try { const x = JSON.parse(localStorage.getItem('rookie-page') || 'null'); return x && Date.now() - x.t < min * 6e4 ? x.v : ''; } catch (e) { return ''; } }
+export function lastPage(min = 15) { if (state.set.lp9 === 0) return ''; try { const x = JSON.parse(localStorage.getItem('rookie-page') || 'null'); return x && Date.now() - x.t < min * 6e4 ? x.v : ''; } catch (e) { return ''; } }
 /** how much of today is still open, as a number on the app's symbol */
 function badge(left) { if (!navigator.setAppBadge || state.set.bdg9 === 0) return; try { const n = document.hidden && state.days && state.days[day()] ? left() : 0; if (n) navigator.setAppBadge(n).catch(() => {}); else navigator.clearAppBadge().catch(() => {}); } catch (e) { /* not here */ } }
 export { wide };

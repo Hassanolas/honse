@@ -1,4 +1,5 @@
 // Doing puzzles. Every puzzle of a round stays open: back, forward, undo, redo, skip. Leaving saves everything, and it goes on in exactly the same position.
+import { isKept, keepPz } from './ease.js';
 import { now as lesNow } from './learn.js';
 import { $, $$, esc, icon, wait, toast, clamp, sheet, clicks, copy } from './ui.js';
 import { Pos, other } from './chess.js';
@@ -97,7 +98,7 @@ class Puzzle {
   }
   controls(a) { this.st.controls(a, { hint: () => this.hint(), sol: () => this.solution(), next: () => this.next(), try: () => this.explore(), stop: () => this.nav('puzzles'), again: () => this.again(), retry: () => this.back(), skip: () => { if (this.skipIntro) this.skipIntro(); }, share: () => this.share() }); this.tools(); }
   menu() {
-    const o = this.o, s = this.s, L = []; if (this.fin || this.rush) return L; if (this.log.length > 1) L.push(['layout-grid', 'All puzzles of this round', 'Jump to any of them', () => this.overview()]); if (s && s.path && !this.xpl) L.push(['hand', 'Free board', 'Try anything from this position', () => { this.touch(); this.explore(true); }]);
+    const o = this.o, s = this.s, L = []; if (this.fin || this.rush) return L; if (s && s.z) { const k = s.z.fen + (s.z.moves || [s.z.id, s.z.i]).join(' '), on = isKept(k); L.push(['bookmark', on ? 'Don\'t keep it any more' : 'Keep this puzzle', on ? '' : 'To try it again some day', () => keepPz(k, packZ(s.z))]); } if (this.log.length > 1) L.push(['layout-grid', 'All puzzles of this round', 'Jump to any of them', () => this.overview()]); if (s && s.path && !this.xpl) L.push(['hand', 'Free board', 'Try anything from this position', () => { this.touch(); this.explore(true); }]);
     if (s && s.path) L.push(['repeat', 'This puzzle from the start', '', () => this.again()]); if (s && s.done && !this.xpl) L.push(['split', 'Look around', 'Go through the solution, or try something else', () => this.explore()]); if (o.mode === 'rated') { const h = state.puz.hard || 0; for (const [v, t] of [[-1, 'Easier puzzles'], [0, 'Puzzles at my level'], [1, 'Harder puzzles']]) if (v !== h) L.push([v < 0 ? 'leaf' : v ? 'flame' : 'gauge', t, 'From the next one on', () => { state.puz.hard = v; save(); toast(t); }]); }
     if (['theme', 'rated', 'mix', 'mine'].includes(o.mode) && !o.road && this.log.length) L.push(['sparkles', 'Start a new round', 'This one is put away', () => { this.fin = true; spot.drop(keyOf(o)); this.nav('puzzle', { ...o, game: undefined, fresh: 1 }); }]); return L;
   }

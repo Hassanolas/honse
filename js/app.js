@@ -58,6 +58,8 @@ import { pic, rename } from './cast.js';
 import { mirror } from './mirror.js';
 import './strip.js';
 import { clock } from './clock.js';
+import { easeOn, lastPage } from './ease.js';
+import { openToday } from './home.js';
 import { fresh as unread, whatsNew } from './whatsnew.js';
 
 const view = $('#view'), NAV = { fun: 'gamepad-2', home: 'house', path: 'map', play: 'swords', learn: 'graduation-cap', puzzles: 'puzzle', gotham: 'play', games: 'chart-no-axes-column-increasing', settings: 'settings' };
@@ -81,7 +83,7 @@ export function nav(v, o = {}, quiet = false) {
   try { cur = V[v](view, o, nav) || null; } catch (e) { console.error(e); view.innerHTML = `<div class="page"><h1>Something broke</h1><p class="sub">${esc(e.message)}</p><button class="b p" onclick="location.reload()">Reload</button></div>`; }
   way.enter(v, o, quiet);
 }
-Stage.extra = () => quick(nav); awardsOn(); newYear();
+Stage.extra = () => quick(nav); awardsOn(); newYear(); easeOn(nav, openToday);
 view.addEventListener('leave', () => { const v = name === 'year' && way.prev === 'games' ? 'games' : TAB[name] === 'fun' && way.prev === 'home' ? 'home' : from || BACK[name] || TAB[name] || 'home'; /* the games also have a door on Home */ nav(v, way.before(v)); });
 export function apply() {
   migrate(); dress(); const s = state.set; document.body.classList.toggle('flk', !!s.flk); setPieces(s.pieces, s.psty, s.pcol); setSound(s.sound, s.blips, s.vsnd ?? 1, !s.pack || s.pack === 'auto' ? packOf() : s.pack); setFx(s.fx);
@@ -97,7 +99,7 @@ addEventListener('hashchange', () => { const h = location.hash.slice(1); if (his
 // keep the place when a new version of the page arrives
 /** a link from a friend: the duel in it opens by itself */
 const gift = (location.hash.match(/^#duel=([A-Z0-9-]{5,12})$/i) || [])[1], room = (location.hash.match(/^#room=([a-z0-9]{8,24})$/) || [])[1];
-const start = d => (gift ? nav('duel', { code: gift }) : room && user() ? nav('online', { room }) : nav(d && d.v && !FULL.includes(d.v) ? d.v : V[location.hash.slice(1)] && !TAB[location.hash.slice(1)] ? location.hash.slice(1) : 'home', {}, true));
+const start = d => (gift ? nav('duel', { code: gift }) : room && user() ? nav('online', { room }) : nav(d && d.v && !FULL.includes(d.v) ? d.v : V[lastPage()] && !TAB[lastPage()] && !FULL.includes(lastPage()) ? lastPage() : V[location.hash.slice(1)] && !TAB[location.hash.slice(1)] ? location.hash.slice(1) : 'home', {}, true));
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ v: name })); if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 // the cast says hello once, and Honse grows if he grew on the other device
 /** the title screen goes when everything on the first page is there: letters, Honse and his land. never longer than a moment */

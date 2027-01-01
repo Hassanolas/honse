@@ -1,11 +1,12 @@
 // "Still playing": whatever was left in the middle waits here, on every page, like the small player in a music app.
-import { $, el, esc, icon, clicks, sheet, toast } from './ui.js';
+import { $, el, esc, icon, clicks, sheet } from './ui.js';
 import { waits } from './resume.js';
 import { mini } from './board.js';
 import { PIC } from './basepics.js';
 import { state, save, live } from './store.js';
 import { botById } from './bots.js';
 import { play as snd } from './sound.js';
+import { putAway } from './ease.js';
 
 /** a match shows who sits there and waits */
 const who = x => { const g = x.game && live.get(), b = g && g.cfg && botById(g.cfg.bot); return b ? `<img src="img/bots/${b.id}_neutral.webp" alt="">` : face(x.i); };
@@ -16,7 +17,7 @@ const shown = () => open().filter(x => state.dkh !== `${x.key}:${x.t}`);
 /** everything that waits, to choose from */
 export function openSheet(nav, then = () => {}) {
   const L = waits(), d = sheet(`<h2 class="h">Still playing</h2><p class="sub">Everything you left in the middle. It waits exactly where you stopped.</p><div class="dkl">${L.map((x, i) => `<div class="dki"><button data-do="w" data-x="${i}"><i class="dkm">${face(x.i)}</i><span><b>${esc(x.i.t)}</b><small>${esc(x.i.s)}</small></span>${icon('play')}</button><button class="dkd" data-do="d" data-x="${i}" aria-label="Delete ${esc(x.i.t)}" title="Delete it">${icon('trash-2')}</button></div>`).join('')}</div>`, { onClose: then });
-  let sure = -1; clicks(d.root, { w: i => { d.close(); L[+i].go(nav); }, d: (i, b) => { if (sure !== +i) { sure = +i; b.classList.add('ask'); b.innerHTML = `${icon('trash-2')}Sure?`; return; } L[+i].drop(); b.closest('.dki').remove(); toast('Deleted'); if (!$('.dki', d.root)) d.close(); } });
+  clicks(d.root, { w: i => { d.close(); L[+i].go(nav); }, d: (i, b) => { const q = b.closest('.dki'); q.hidden = true; putAway(L[+i], () => { q.hidden = false; then(); }); if (![...d.root.querySelectorAll('.dki')].some(x => !x.hidden)) d.close(); } });
 }
 /** puts it into the side bar, or on top of the bar at the bottom of a phone. off: this page needs the whole screen, or shows it already */
 export function dock(bar, nav, off = false) {
