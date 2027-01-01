@@ -205,7 +205,7 @@ class Puzzle {
   }
   score(ok) {
     const s = this.s, z = s.z; if (s.scored) return; s.scored = true; if (!z.mine && z.id) { state.puz.seen.push(z.id); if (state.puz.seen.length > 2500) state.puz.seen.splice(0, 500); const e = 1 / (1 + 10 ** ((z.rating - state.puzzle) / 400)), n = state.puz.hist.length, k = n < 15 ? 48 : 24; if (this.o.mode === 'rated' || (this.o.mode === 'daily' && !this.o.day)) { const d = Math.round(k * ((ok ? 1 : 0) - e)); state.puzzle = clamp(state.puzzle + d, 250, 2600); } state.puz.hist.push([Date.now(), ok ? 1 : 0, z.rating, z.themes.slice(0, 3).join()]); if (state.puz.hist.length > 400) state.puz.hist.shift(); state.puz.all = (state.puz.all || 0) + (ok ? 1 : 0); }
-    for (const t of z.themes || []) { const x = state.skills[t] = state.skills[t] || [0, 0]; x[ok ? 0 : 1]++; } xp(ok ? 5 : 2);
+    for (const t of z.themes || []) { const x = state.skills[t] = state.skills[t] || [0, 0]; x[ok ? 0 : 1]++; } xp(ok ? 5 : 2, 'puz');
   }
   hint() {
     const s = this.s; if (s.bad) this.back(); const h = s.path[s.at], m = h && !h.fin && h.pos.find(s.line[h.i]); if (!m) return; s.hints++; if (s.hints % 2) { this.b.marks({ lit: [[m.from, 'teal']], arrows: [] }); this.st.say({ mood: 'point', head: 'Psst! This one!', text: `It is ${esc(piece(h.pos, m.from, 'your'))}. Where does it go?`, loud: true }); } else { this.b.marks({ arrows: [[m.from, m.to, 'green']] }); this.st.say({ mood: 'point', head: 'There!', text: 'Look at the arrow. Why does that work?', loud: true }); } this.touch(); this.keep();
