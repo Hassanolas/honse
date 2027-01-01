@@ -3,6 +3,13 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01g', t: 'Ink', items: [
+    ['contrast', 'The old style is back', 'The Basement in black, white and red. One tap on its first page brings the colours back', ['basement']],
+    ['eye', 'Four ways to sleep', 'Sleepy, Awake, Restless or Nightmare', ['basement']],
+    ['bomb', 'They really break now', 'New hits for every way you move, shards that stay on the floor', ['basement']],
+    ['footprints', 'Signs over their heads', 'Who sees you, and who goes next', ['basement']],
+    ['candy', 'Strange sweets', 'Nobody knows what they do. And some walls have a crack', ['basement']],
+  ] },
   { id: '2027-01-01f', t: 'The Basement is new', items: [
     ['box', 'Real rooms', 'Everything in 3D now: light, shadows, pieces that break, seven worlds', ['basement']],
     ['chess-knight', 'Nine horses', 'Each of them has a power of its own. Take enough of them, and you can use it', ['basement']],

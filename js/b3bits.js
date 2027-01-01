@@ -1,0 +1,28 @@
+// The Basement in 3D: what flies around when something breaks. Shards of porcelain, dark outside and white inside. They bounce once, lie there, and go.
+import * as T from './three.js';
+const N = 190, r = (a = 1, b = 0) => b + Math.random() * (a - b), _m = new T.Matrix4(), _p = new T.Vector3(), _s = new T.Vector3(), _q = new T.Quaternion(), _e = new T.Euler(), _c = new T.Color();
+/** one crooked piece of a shell. part: outside, or inside with the edges */
+function shell(part) { const P = [[-.5, -.34], [.16, -.5], [.52, .02], [.1, .5], [-.44, .26]], bend = ([x, z]) => .17 - (x * x + z * z) * .5, O = P.map(p => [p[0], bend(p) + .06, p[1]]), I = P.map(p => [p[0] * .93, bend(p) - .06, p[1] * .93]), c = [0, .24, 0], d = [0, .11, 0], V = [], tri = (a, b, e) => V.push(...a, ...b, ...e); for (let i = 0; i < 5; i++) { const j = (i + 1) % 5; if (part !== 'in') tri(c, O[j], O[i]); if (part !== 'out') { tri(d, I[i], I[j]); tri(O[i], O[j], I[j]); tri(O[i], I[j], I[i]); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(V, 3)); g.computeVertexNormals(); return g; }
+export class Bits {
+  constructor(scene) { const mk = (g, m, sh) => { const q = new T.InstancedMesh(g, m, N); q.frustumCulled = false; q.castShadow = sh; q.receiveShadow = sh; q.count = 0; scene.add(q); return q; }; this.out = mk(shell('out'), new T.MeshStandardMaterial({ roughness: .5, side: T.DoubleSide }), true); this.inn = mk(shell('in'), new T.MeshStandardMaterial({ color: '#d9d4c8', roughness: .8, side: T.DoubleSide }), false); this.line = mk(shell('all'), new T.MeshBasicMaterial({ color: '#050506', side: T.BackSide }), false); this.M = [this.out, this.inn, this.line]; for (let i = 0; i < N; i++) this.out.setColorAt(i, _c.set('#fff')); this.L = []; this.floor = () => 0; this.scene = scene; }
+  /** n pieces from a body at x, z (height h). d: direction of the blow, how: stomp | ram | cut | spin | drop */
+  burst(x, z, h, cols, n, d = [0, 0], how = 'stomp', o = {}) {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 6.283 + r(.5), y = h * r(.95, .08), R = .17 * (1.25 - y / (h * 1.4)), ca = Math.cos(a), sa = Math.sin(a); let vx, vy, vz; const f = r(1.25, .6) * (o.v || 1);
+      if (how === 'ram') { const s = r(1, -1) * .9; vx = d[0] * 5.2 * f - d[1] * s * 1.9 + ca * .6; vz = d[1] * 5.2 * f + d[0] * s * 1.9 + sa * .6; vy = r(3.4, 1.1); } else if (how === 'cut') { const s = i % 2 ? 1 : -1; vx = -d[1] * s * 3.3 * f + d[0] * 1.3; vz = d[0] * s * 3.3 * f + d[1] * 1.3; vy = r(2.8, 1); } else if (how === 'spin') { vx = -sa * 3.7 * f + ca * 1.2; vz = ca * 3.7 * f + sa * 1.2; vy = r(2.6, 1); } else if (how === 'drop') { vx = ca * .8 * f; vz = sa * .8 * f; vy = r(.9, 0); } else { vx = ca * 3.5 * f + d[0] * 1.2; vz = sa * 3.5 * f + d[1] * 1.2; vy = r(2.5, .7); }
+      const s = r(.27, .12) * (o.s || 1); this.L.push({ x: x + ca * R, y: Math.max(.05, y), z: z + sa * R, vx, vy, vz, q: new T.Quaternion().setFromEuler(_e.set(r(6), r(6), r(6))), ax: new T.Vector3(r(1, -1), r(1, -1), r(1, -1)).normalize(), w: r(17, 6), sx: s * r(1.25, .8), sy: s, sz: s * r(1.25, .8), t: 0, l: r(2.5, 1.5), c: new T.Color(cols[Math.random() < .74 || cols.length < 2 ? 0 : 1 + Math.floor(Math.random() * (cols.length - 1))]) });
+    } while (this.L.length > N) this.L.shift();
+  }
+  get busy() { return this.L.some(b => !b.still || b.t > b.l); }
+  step(dt) {
+    if (!this.L.length) { if (this.out.count) this.M.forEach(m => { m.count = 0; }); return; } let k = 0; for (let i = this.L.length - 1; i >= 0; i--) { const b = this.L[i]; b.t += dt; if (b.t > b.l + .45 || b.y < -4) this.L.splice(i, 1); }
+    for (const b of this.L) {
+      if (!b.still) { b.vy -= 15 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; const g = this.floor(b.x, b.z) + .035; if (b.y < g && b.y > g - .5) { b.y = g; if (Math.abs(b.vy) < 1.3) { b.vy = 0; b.vx *= Math.exp(-dt * 16); b.vz *= Math.exp(-dt * 16); b.w *= Math.exp(-dt * 18); if (Math.hypot(b.vx, b.vz) < .12) b.still = 1; } else { b.vy *= -.34; b.vx *= .55; b.vz *= .55; b.w *= .5; } } b.q.premultiply(_q.setFromAxisAngle(b.ax, b.w * dt)); }
+      const s = b.t > b.l ? Math.max(.001, 1 - (b.t - b.l) / .45) : 1; _m.compose(_p.set(b.x, b.y - (1 - s) * .05, b.z), b.q, _s.set(b.sx * s, b.sy * s, b.sz * s)); this.out.setMatrixAt(k, _m); this.inn.setMatrixAt(k, _m); this.out.setColorAt(k, b.c); _m.compose(_p.set(b.x, b.y - (1 - s) * .05, b.z), b.q, _s.set(b.sx * s * 1.16, b.sy * s * 1.25, b.sz * s * 1.16)); this.line.setMatrixAt(k, _m); k++;
+    }
+    for (const m of this.M) { m.count = k; m.instanceMatrix.needsUpdate = true; } this.out.instanceColor.needsUpdate = true;
+  }
+  clear() { this.L = []; this.step(0); } free() { for (const m of this.M) { this.scene.remove(m); m.geometry.dispose(); m.material.dispose(); m.dispose && m.dispose(); } }
+}
+/** a comic star where something hits, for a blink */
+export function star(c = '#ffffff', l = '#0a0a0b') { const sh = (R, q, z) => { const P = [], n = 9; for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * 6.283, d = i % 2 ? q : R * (i % 4 ? .82 : 1.05); P.push([Math.cos(a) * d, Math.sin(a) * d, z]); } const V = []; P.forEach((p, i) => V.push(0, 0, z, ...p, ...P[(i + 1) % P.length])); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(V, 3)); return g; }, g = new T.Group(), m = (q, k) => new T.Mesh(q, new T.MeshBasicMaterial({ color: k, side: T.DoubleSide, transparent: true, depthTest: false, depthWrite: false })); const a = m(sh(.58, .27, 0), l), b = m(sh(.47, .19, .01), c); a.renderOrder = 8; b.renderOrder = 9; g.add(a, b); return g; }

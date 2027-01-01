@@ -1,6 +1,6 @@
 // The Basement in 3D, everything between the fights: things on pedestals, doors in the wall, rooms where somebody waits, the way up.
 import { Show, Figure, ease, T } from './b3play.js';
-import { rnd, kit3 } from './b3stage.js';
+import { rnd, kit3, INK } from './b3stage.js';
 import { icon, el, calm } from './ui.js';
 import { snd3 } from './basesnd.js';
 
@@ -24,6 +24,8 @@ export class House extends Show {
   unlabel() { for (const l of this.labels || []) l.e.remove(); this.labels = []; }
   /** words that belong to a place in the room */
   label(p, html, cls = '') { const e = el(`<div class="lb3 ${cls}">${html}</div>`); this.tx.append(e); const l = { e, p }; this.labels.push(l); this.put(e, p); return l; }
+  /** signs over the heads: who sees him, who goes next */
+  signs(L) { this.labels = this.labels || []; for (const l of this.labels.filter(l => l.f)) l.e.remove(); this.labels = this.labels.filter(l => !l.f); for (const [id, ic, c] of L) { const f = this.map.get(id); if (!f || f.st.off > .5) continue; const e = el(`<i class="in3 ${c}">${icon(ic)}</i>`); this.tx.append(e); const l = { e, f, h: Math.min(1.5, (f.h || .9) * (f.root.scale.y || 1)) + (f.big ? .5 : .24), p: [0, 0, 0] }; this.labels.push(l); } }
   after(dt) { super.after(dt); for (const c of this.cards) c.update(dt, this.t); if (this.me && this.me.spin) this.me.yaw += dt * .45; if (this.rainy && Math.random() < .8) { this.dust.L.length < 400 && this.spray(this.rainy[0] + rnd(.7, -.7), 1.55, this.rainy[1] + rnd(.4, -.4), 1, { v: .02, up: 0, g: 7, s: .035, l: .55, c: ['#9fd0d8'], a: .8, d: .1 }); } if (this.snow && Math.random() < .25) this.spray(rnd(4, -4), 3.6, rnd(2, -3), 1, { v: .12, up: 0, g: .25, s: .028, l: 7, c: ['#fff6df'], a: .5, d: .2 }); }
   /** something in the room that can be tapped. id: what the tap tells */
   prop(n, x, z, o = {}) { const f = new Figure(this.K.F, n, o.pal || (/^(pal|h_)/.test(n) || 'CBSMFKHpnbrqkdsmgjteouyw'.includes(n) ? o.pal : 'prop')); f.px = this.linePx() * (o.px || .9); f.root.position.set(x, o.y || 0, z); f.root.rotation.y = o.ry || 0; f.root.scale.setScalar(o.s || 1); if (o.look) f.look = o.look; if (o.yaw !== undefined) f.yaw = o.yaw; this.s.add(f.root); this.things.push(f); if (o.id !== undefined) this.acts.set(o.id, { f, r: o.r || .6, h: o.h || f.h || 1.4 }); if (o.update) { const u = f.update.bind(f); f.update = (dt, t) => { u(dt, t); o.update(f, dt, t); }; } return f; }
@@ -74,4 +76,4 @@ export class House extends Show {
   /** he comes in: from the front edge, and the friends too */
   async arrive(pals = [], face = [-1, -.2]) { this.tx.style.opacity = 1; const me = this.me, p = [me.root.position.x, me.root.position.z]; for (const k of pals) this.friend(k); me.root.visible = true; me.root.position.set(p[0], 0, p[1] + 2.4); this.iris([p[0], .5, p[1]], false); await this.hop(me, [p[0], p[1] + 2.4], p, { ms: 430, h: 1.1 }); snd3('land'); this.faceTo(me, ...face); }
 }
-export { Figure, T, ease, kit3 }; export { scene } from './b3ends.js';
+export { Figure, T, ease, kit3, INK }; export { scene } from './b3ends.js';
