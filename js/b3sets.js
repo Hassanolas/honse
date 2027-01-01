@@ -1,6 +1,6 @@
 // The Basement in 3D, everything between the fights: things on pedestals, doors in the wall, rooms where somebody waits, the way up.
 import { Show, Figure, ease, T } from './b3play.js';
-import { rnd, kit3, INK, FLAT } from './b3stage.js';
+import { rnd, kit3, INK, FLAT, upright } from './b3stage.js';
 import { icon, el, calm } from './ui.js';
 import { snd3 } from './basesnd.js';
 
@@ -31,7 +31,7 @@ export class House extends Show {
   prop(n, x, z, o = {}) { const f = new Figure(this.K.F, n, o.pal || (/^(pal|h_)/.test(n) || 'CBSMFKHpnbrqkdsmgjteouyw'.includes(n) ? o.pal : 'prop')); f.px = this.linePx() * (o.px || .9); f.root.position.set(x, o.y || 0, z); f.root.rotation.y = o.ry || 0; f.root.scale.setScalar(o.s || 1); if (o.look) f.look = o.look; if (o.yaw !== undefined) f.yaw = o.yaw; this.s.add(f.root); this.things.push(f); if (o.id !== undefined) this.acts.set(o.id, { f, r: o.r || .6, h: o.h || f.h || 1.4 }); if (o.update) { const u = f.update.bind(f); f.update = (dt, t) => { u(dt, t); o.update(f, dt, t); }; } return f; }
   card(ic, rare, x, y, z, id, o = {}) { const c = new Card(ic, rare, o); c.root.position.set(x, y, z); if (o.ry) c.root.rotation.y = o.ry; c.root.rotation.x = o.rx ?? -.18; this.s.add(c.root); this.cards.push(c); if (id !== undefined) this.acts.set(id, { f: c, r: .42, h: c.h + .15, y0: y - .9 }); return c; }
   /** what was hit by a tap, apart from the people in a fight */
-  pickAct(o, d) { let b = null, bd = 99; for (const [id, a] of this.acts || []) { const p = a.f.root.position; for (let i = 0; i < 9; i++) { const y = p.y + (a.y0 || 0) * (1 - i / 8) + a.h * i / 8, t = (y - o.y) / d.y, x = o.x + d.x * t - p.x, z = o.z + d.z * t - p.z; if (t > 0 && Math.hypot(x, z) < a.r && t < bd) { bd = t; b = id; } } } return b; }
+  pickAct(o, d) { let b = null, bd = 1e9; for (const [id, a] of this.acts || []) { const p = a.f.root.position, up = upright(o, d, p, p.y + (a.y0 || 0), p.y + a.h, a.r); if (up && up < bd) { bd = up; b = id; } for (let i = 0; i < 9; i++) { const y = p.y + (a.y0 || 0) * (1 - i / 8) + a.h * i / 8, t = (y - o.y) / d.y, x = o.x + d.x * t - p.x, z = o.z + d.z * t - p.z; if (t > 0 && Math.hypot(x, z) < a.r && t < bd) { bd = t; b = id; } } } return b; }
 
   // ---------- a room without a fight
   /** o: world, w, h, horse, me: [x, z], back: what stands at the wall */
