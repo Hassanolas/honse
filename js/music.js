@@ -27,8 +27,19 @@ export const SONGS = {
   ride: { bpm: 104, ch: chords('F#2 A4 C#5 E5|F#2 A4 C#5 E5|D2 A4 D5 F#5|E2 G#4 B4 E5|F#2 A4 C#5 E5|A2 A4 C#5 E5|D2 A4 D5 F#5|C#2 G#4 B4 F5'), comp: ['stab', [2, 6, 10, 14], .034], arp: ['pluck', [0, 3, 6, 8, 11, 14], [0, 1, 2, 1, 2, 0], .085], pad: .03, bass: ['deep', [0, 3, 6, 8, 10, 13], .17], drums: { kick: [0, 4, 8, 12], clap: [4, 12], hat: [2, 6, 10, 14], shake: [1, 3, 5, 7, 9, 11, 13, 15] },
     lead: ['pulse', .042, tune('C#6 0 3,B5 3 3,A5 6 2,C#6 8 6|E6 0 3,C#6 3 3,B5 6 2,A5 8 6|F#5 0 3,A5 3 3,D6 6 2,C#6 8 6|B5 0 3,G#5 3 3,B5 6 2,E6 8 7|C#6 0 3,B5 3 3,A5 6 2,C#6 8 6|E6 0 3,F#6 3 3,E6 6 2,C#6 8 6|D6 0 3,C#6 3 3,A5 6 2,F#5 8 6|G#5 0 3,B5 3 3,C#6 6 2,F6 8 7')] },
 };
+/** the Basement: every world has its own song, and all of them grow with the fight. [nobody there, a fight, a chain, a long one] */
+const HOT = [null, { bass: ['deep', [0, 3, 8, 11], .10], drums: { tom: [0], tick: [6, 14], shake: [3, 7, 11, 15] } }, { bass: ['deep', [0, 3, 6, 8, 11, 14], .12], drums: { kick: [0, 8], tick: [2, 6, 10, 14], shake: [3, 7, 11, 15] }, comp: ['stab', [6, 14], .018] }, { bass: ['deep', [0, 2, 4, 6, 8, 10, 12, 14], .13], drums: { kick: [0, 4, 8, 12], clap: [4, 12], hat: [2, 6, 10, 14], shake: [1, 3, 5, 7, 9, 11, 13, 15] }, comp: ['stab', [3, 6, 11, 14], .024] }];
+const down = (bpm, c, arp, o = {}) => ({ bpm, ch: chords(c), arp, pad: .05, bass: ['round', [0, 11], .2], drums: { tick: [6, 14] }, hot: HOT, ...o });
+Object.assign(SONGS, {
+  cellar_laundry: down(84, 'D2 A3 C4 F4|D2 A3 C4 F4|A#1 A#3 D4 F4|A1 G3 C#4 E4|D2 A3 C4 F4|G2 A#3 D4 F4|E2 G3 A#3 D4|A1 G3 C#4 E4', ['pluck', [0, 2, 4, 6, 8, 10, 12, 14], [0, 1, 2, 1, 0, 2, 1, 2], .045], { drums: { shake: [2, 6, 10, 14], tom: [0] } }), cellar_hall: down(66, 'B1 F#3 A3 D4|G2 F#3 B3 D4|E2 G3 B3 D4|F#2 E3 A#3 C#4|B1 F#3 A3 D4|C2 G3 B3 E4|E2 G3 B3 D4|F#2 E3 A#3 C#4', ['keys', [0, 6, 10], [2, 0, 1], .07], { drums: { tick: [0, 8] } }), cellar_pool: down(60, 'F#2 C#4 E4 G#4|D2 C#4 E4 A4|F#2 C#4 E4 G#4|B1 A3 D4 F#4|D2 C#4 F#4 A4|E2 B3 D4 G#4|C#2 G#3 B3 E4|C#2 G#3 B3 F4', ['box', [0, 5, 8, 13], [0, 2, 1, 2], .07], { pad: .062, drums: { tick: [11] } }),
+  cellar_deep: down(76, 'C2 G3 D#4 G4|C2 G3 D#4 G4|G#1 G#3 C4 D#4|G1 F3 B3 D4|C2 G3 D#4 G4|C#2 G#3 C#4 F4|F1 G#3 C4 D#4|G1 F3 B3 D4', ['soft', [0, 3, 6, 11], [0, 1, 2, 1], .05], { drums: { tom: [0, 10] } }), cellar_stage: down(92, 'A1 E3 A3 C4|E2 E3 G#3 D4|A1 E3 A3 C4|G2 F3 B3 D4|C2 E3 G3 C4|F1 F3 A3 C4|D2 F3 A3 D4|E2 E3 G#3 B3', ['box', [0, 4, 8, 12], [0, 1, 2, 1], .06], { drums: { tick: [4, 8, 12] } }), cellar_last: down(54, 'E2 G#3 B3 D#4|E2 G#3 B3 D#4|C#2 G#3 B3 E4|A1 G#3 C#4 E4|E2 G#3 B3 D#4|F#2 A3 C#4 E4|G#1 F#3 B3 D#4|A1 G#3 C#4 E4', ['keys', [0, 8], [1, 2], .05], { drums: {} }),
+});
+SONGS.cellar.hot = HOT;
 const LEVEL = { full: 1, menu: .6, quiet: .3, tense: .62 };
 
+let heatN = 0;
+/** how much is going on (0 to 3): more and more of the band plays. only for songs that can */
+export const heat = n => { heatN = Math.max(0, Math.min(3, n)); };
 /** plays a song on any audio context: the real one, or one that only counts (tests) */
 export class Band {
   constructor(ctx, dest) { this.c = ctx; const g = this.out = ctx.createGain(); g.gain.value = 0; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; g.connect(lp); lp.connect(dest); this.lp = lp; const d = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain(), f2 = ctx.createBiquadFilter(); d.delayTime.value = .31; fb.gain.value = .34; wet.gain.value = .3; f2.type = 'lowpass'; f2.frequency.value = 2600; this.send = ctx.createGain(); this.send.connect(d); d.connect(f2); f2.connect(fb); fb.connect(d); f2.connect(wet); wet.connect(g); this.step = 0; this.next = 0; const n = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), x = n.getChannelData(0); let r = 7; for (let i = 0; i < x.length; i++) { r = (r * 16807) % 2147483647; x[i] = r / 1073741824 - 1; } this.nz = n; }
@@ -56,8 +67,8 @@ export class Band {
     else if (k === 'snare') { nz(1900, .6, .13, .1); const g = this.env(t, .001, .02, .07, .06 * v); this.osc('triangle', 190, t, t + .12, g); } else if (k === 'clap') { nz(1500, .9, .12, .13); } else if (k === 'hat') nz(8200, .8, .035, .035, 'highpass'); else if (k === 'shake') nz(6200, 1.2, .05, .03); else if (k === 'tick') nz(2400, 6, .03, .07); else if (k === 'bell') nz(9400, 3, .09, .02);
   }
   /** one sixteenth of a song. mode decides who plays */
-  play16(S, n, t, mode) {
-    const bar = Math.floor(n / 16), k = n % 16, c = S.ch[bar % S.ch.length], s16 = 60 / S.bpm / 4, q = mode === 'quiet', full = mode === 'full' || mode === 'menu', tense = mode === 'tense', round = Math.floor(bar / S.ch.length), len = x => x * s16;
+  play16(S0, n, t, mode) {
+    const S = S0.hot && S0.hot[heatN] ? { ...S0, ...S0.hot[heatN], drums: { ...S0.drums, ...S0.hot[heatN].drums } } : S0, bar = Math.floor(n / 16), k = n % 16, c = S.ch[bar % S.ch.length], s16 = 60 / S.bpm / 4, q = mode === 'quiet', full = mode === 'full' || mode === 'menu', tense = mode === 'tense', round = Math.floor(bar / S.ch.length), len = x => x * s16;
     if (!k && S.pad) for (const m of c.slice(1)) this.note('pad', m, t, len(16), S.pad * (q ? Math.min(1.25, .05 / S.pad) : 1)); const a = S.arp, i = a[1].indexOf(k); if (i >= 0 && !(q && i % 2)) this.note(a[0], c[1 + a[2][i % a[2].length] % (c.length - 1)] + (a[0] === 'box' && round % 2 ? 12 : 0), t, len(2), a[3] * (q ? Math.min(.8, .055 / a[3]) : 1));
     if (q) { if (!k) this.note('round', c[0], t, len(10), .12); return; } if (S.comp && S.comp[1].includes(k)) for (const m of c.slice(1)) this.note(S.comp[0], m, t, len(4), S.comp[2]);
     const b = S.bass; if (tense ? k % 2 === 0 : b[1].includes(k)) this.note(tense ? 'deep' : b[0], c[0], t, len(tense ? 1.4 : b[0] === 'round' ? 5 : 1.6), tense ? .12 : b[2]); if (tense) { if (k === 0 || k === 3 || k === 8 || k === 11) this.hit('kick', t, .9); if (k % 4 === 2) this.hit('tick', t, 1.1); return; }
