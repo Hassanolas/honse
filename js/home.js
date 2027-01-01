@@ -3,7 +3,7 @@ import { fresh as unread, whatsNew } from './whatsnew.js';
 import { due, askedToday } from './again.js';
 import { lessonById } from './learn.js';
 import { fixIt } from './ownles.js';
-import { $, el, esc, icon, clicks, toast, calm, packed } from './ui.js';
+import { $, el, esc, icon, clicks, toast, calm } from './ui.js';
 import { state, save, streak, getGame, coachNotes, fetchGame, day } from './store.js';
 import { stage, growth, known, STAGES, pic } from './cast.js';
 import { babble, play as snd } from './sound.js';
@@ -24,10 +24,8 @@ import { covers } from './fun.js';
 import { lastOne, endOf, wl } from './mygames.js';
 import { mini } from './board.js';
 import { botById } from './bots.js';
-import { ROOM } from './tower.js';
+import { room } from './dio.js';
 
-/** the room of an opponent, as a picture behind them */
-const room = img => { const id = (img.match(/bots\/([a-z]+)_/) || [])[1], R = ROOM[id]; return R ? `<span class="rmb tl3r" data-x="${id}"><img class="pl" ${packed('room', R[0])} alt="" style="--h:${R[1]}"></span>` : '<span class="tl3r"></span>'; };
 /** the last seven days: how much was done on each, and how many days in a row */
 const week = () => { const now = new Date(); now.setHours(12, 0, 0, 0); const D = Array.from({ length: 7 }, (_, i) => { const d = new Date(now); d.setDate(d.getDate() - 6 + i); return [(state.days[day(d)] || {}).xp || 0, d.toLocaleDateString('en-GB', { weekday: 'short' }), i === 6]; }), s = streak(), all = D.reduce((n, x) => n + x[0], 0); return `<button class="wk7" data-do="me"><b>${s > 1 ? `${s} days in a row` : s ? 'Day one!' : 'Your week'}</b><span class="wkd">${D.map(([n, t, now]) => `<i class="${n ? 'ok' : ''}${now ? ' nw' : ''}" title="${n} points"><s>${icon(n ? 'flame' : 'minus')}</s>${now ? 'Today' : t}</i>`).join('')}</span><small>${all ? `${all} points in seven days` : 'Do one thing today, and the first flame burns'}</small></button>`; };
 /** a smaller one, with a picture of what waits there. the last one can be changed for another */

@@ -1,8 +1,8 @@
 // The fifteen lands of the Path. Every land is one tall picture, made with art/lands3.py. The places of the steps in the pictures come from the same sum as here.
 import { state } from './store.js';
 
-/** the measures of the pictures. one unit is a square of the picture's own grid: 21 wide, H high. N steps and a gate, the first one LOW above the lower edge, GAP between them. the top FADE units melt into the next land */
-export const GEO = { W: 21, LOW: 2.6, GAP: 2.55, N: 11, TOP: 4.2, FADE: 2.4 }; GEO.H = GEO.LOW + GEO.N * GEO.GAP + GEO.TOP;
+/** the measures of the pictures. one unit is a square of the picture's own grid: 21 wide, H high. N steps and a gate, the first one LOW above the lower edge, GAP between them. the top FADE units grow into the next land, and things that stand there reach up to OVER units higher */
+export const GEO = { W: 21, LOW: 2.6, GAP: 2.55, N: 11, TOP: 4.2, FADE: 2.4, OVER: 2 }; GEO.H = GEO.LOW + GEO.N * GEO.GAP + GEO.TOP;
 /** n: number of its picture, bd: the board that belongs to it, sg: its music, sky: behind the picture from inside, lt and dk: symbols on light and on dark squares */
 export const LANDS = [
   { id: 'meadow', n: 0, t: 'The meadow', col: '#4f9f45', bd: 'meadow', sg: 'meadow', sky: '#f6b27a,#f7d9a6 70%', bg: '#3c5a22', lt: '#5b3f38', dk: '#f3dccb' },
@@ -33,7 +33,7 @@ const url = (n, k = 'w') => `img/land/${k}${n}.webp`;
 const PX = new Map(), CELL = 18;
 /** the picture as a canvas with few colours and hard edges */
 async function pixels(n) {
-  const im = new Image(); im.src = url(n, 'i'); await im.decode(); const w = GEO.W * CELL, h = Math.round(GEO.H * CELL), cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h); const I = x.getImageData(0, 0, w, h), d = I.data;
+  const im = new Image(); im.src = url(n, 'i'); await im.decode(); const w = GEO.W * CELL, h = Math.round((GEO.H + GEO.OVER) * CELL), cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h); const I = x.getImageData(0, 0, w, h), d = I.data;
   /* a palette out of the picture itself: the fullest box of colours is cut in two, again and again */ let B = [[]]; for (let i = 0; i < d.length; i += 4 * 7) if (d[i + 3] > 200) B[0].push([d[i], d[i + 1], d[i + 2]]); const span = b => [0, 1, 2].map(k => { let a = 255, z = 0; for (const c of b) { if (c[k] < a) a = c[k]; if (c[k] > z) z = c[k]; } return z - a; });
   while (B.length < 30) { let bi = -1, bs = 0, bk = 0; B.forEach((b, i) => { if (b.length < 2) return; const s = span(b), k = s.indexOf(Math.max(...s)), v = s[k] * Math.sqrt(b.length); if (v > bs) { bs = v; bi = i; bk = k; } }); if (bi < 0) break; const b = B[bi].sort((p, q) => p[bk] - q[bk]), m = b.length >> 1; B.splice(bi, 1, b.slice(0, m), b.slice(m)); }
   const P = B.map(b => b.reduce((s, c) => [s[0] + c[0], s[1] + c[1], s[2] + c[2]], [0, 0, 0]).map(v => v / b.length)).map(c => { const l = (c[0] + c[1] + c[2]) / 3; return c.map(v => Math.max(0, Math.min(255, l + (v - l) * 1.16))); }), memo = new Map(), M = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];

@@ -3,6 +3,12 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01r', t: 'New clothes for everything', items: [
+    ['layout-grid', 'Every tab looks new', 'One scene, one button, fewer boxes', ['puzzles']],
+    ['map', 'The lands grow together', 'No more borders on the Path', ['path']],
+    ['chess-knight', 'Honse stands on the road', 'Smaller, and really there', ['path']],
+    ['palette', 'The standing board', 'Your board and your pieces, seen from your chair', ['settings', { tab: 'board' }]],
+  ] },
   { id: '2027-01-01q', t: 'The Path, tidier', items: [
     ['map', 'A sign on every gate', 'It says what comes behind it', ['path']],
     ['pencil', '2D lands', 'Tap the name at the top of the Path: 3D, drawn or pixels', ['path']],

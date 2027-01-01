@@ -1,27 +1,26 @@
 // The puzzle page: what waits for you, the next level, four other ways, and puzzles without an end.
-import { $, icon, clicks, sheet, toast, seg, segVal, segs } from './ui.js';
+import { $, esc, icon, clicks, sheet, toast, seg, segVal, segs } from './ui.js';
+import { dio, heroTop } from './dio.js';
+import { side } from './lands.js';
+import { mini } from './board.js';
+import { Pos } from './chess.js';
 import { state, save, day } from './store.js';
 import { waits, waitRow, waitClicks } from './resume.js';
 import { pic } from './cast.js';
-import { MINUTE, big, bestMinute } from './guide.js';
+import { MINUTE, bestMinute, poster } from './guide.js';
 import { YOU } from './you.js';
-import { TH, worlds, levels as count, lvDone, oldLv, stars, nextLevel, worldOf, puzzleData } from './pzdata.js';
+import { TH, worlds, levels as count, lvDone, oldLv, stars, nextLevel, worldOf, puzzleData, levelSet, daily, mine } from './pzdata.js';
 export { puzzleData, take, mine, whichGame, TH } from './pzdata.js';
 export { puzzle } from './puzzle.js';
 
 export function puzzles(host, o, nav) {
   const d = state.puz.best || {}, dd = state.puz.daily === day(), best = k => (d[k] ? `<em>Your best: ${d[k]}</em>` : ''), W = waits('pz'), n = nextLevel(), w = worldOf(n), all = Object.values(lvDone()).reduce((a, b) => a + b, 0), m0 = YOU && YOU.ins ? bestMinute() : '';
-  host.innerHTML = `<div class="page"><header class="pt"><span class="sy" style="background:var(--grn)">${icon('puzzle')}</span><div><h1>Puzzles</h1><p class="sub">Find the best move. They get harder as you get better.</p></div></header>
-    ${waitRow(W)}
-    ${big({ k: `Level ${n} of ${count()}`, ki: 'layers', ic: w.ic, col: w.col, t: w.t, s: w.s, min: 3 }, 'lv', n)}
-    <button class="b wide" data-do="lvs">${icon('layers')}All levels<span class="cnt">${icon('star')}${all}</span></button>
-    <div class="doors four">
-    <button class="door" style="--c:#ff8ac0" data-do="mis">${icon('rotate-ccw')}<h2>My mistakes</h2><p>From your own games.</p><img class="flp" src="${pic('honse', 'angry')}" alt=""></button>
-    <button class="door" style="--c:#5fb7e8" data-do="daily">${icon(dd ? 'check' : 'calendar')}<h2>Puzzle of the day</h2><p>${dd ? 'Done! A new one comes tomorrow.' : 'One for today.'}</p><img src="img/bots/dot_happy.webp" alt=""></button>
-    <button class="door" style="--c:#ffc94d" data-do="rush">${icon('timer')}<h2>Rush</h2><p>Three lives. How many do you get? ${best('rush')}</p><img src="img/bots/pip_happy.webp" alt=""></button>
-    <button class="door" style="--c:#8fca57" data-do="mins">${icon('hourglass')}<h2>One minute</h2><p>${m0 ? `Good for you: ${MINUTE[m0][0].toLowerCase().replace(/[?!.]$/, '')}.` : 'Four small games.'}</p><img src="img/bots/nettie_happy.webp" alt=""></button></div>
-    <button class="lstg" data-do="mix"><span class="sy" style="background:#b79cf2">${icon('sliders-horizontal')}</span><span><b>Endless</b><small>Always as hard as you can take, or pick your own tricks</small></span>${icon('chevron-right')}</button><button class="lstg" data-do="clk"><span class="sy" style="background:#5fb7e8">${icon('timer')}</span><span><b>Beat the clock</b><small>For everybody who runs out of time</small></span>${icon('chevron-right')}</button></div>`;
-  waitClicks(host, W, nav); clicks(host, { lv: x => nav('puzzle', { mode: 'lvl', lvl: +x }), lvs: () => nav('levels'), lvl: () => nav('puzzle', { mode: 'rated' }), mis: () => nav('mistakes'), rush: () => rushes(nav), daily: () => calendar(nav), mix: () => endless(nav), mins: () => minutes(nav, m0), clk: () => nav('clock') }); puzzleData();
+  const card = (k, t, s, pic, x = '') => `<button class="tl3" data-do="${k}"><span class="tl3p" style="--c:#8b93a8">${pic}${x}</span><span class="tl3t"><b>${t}</b><small>${s}</small></span></button>`, art = (l, w) => poster({ art: [l, w] }), B1 = Math.max(0, ...Object.keys(MINUTE).map(k => d[k] || 0)); void B1;
+  const draw = (fen = '', flip = false, dy = null, my = null) => { host.innerHTML = `<div class="page mhp">${heroTop({ page: 'Puzzles', cls: 'pz', k: `Level ${n}`, of: `of ${count()}`, t: w.t, s: w.s, act: 'lv', x: n, min: 3, back: side(9), side: fen ? dio(fen, { flip, view: 'puzzle' }) : '', more: `<button class="b gl big" data-do="lvs">All levels</button>` }, esc, icon)}
+    ${waitRow(W)}<section class="sec"><div class="shv" style="--n:4">${card('mis', 'My mistakes', 'From your own games', my ? mini(my.fen, { flip: my.g.me === 'b' }) : art(13, 'n'))}${card('daily', 'Puzzle of the day', dd ? 'Done! A new one comes tomorrow' : 'One for today', dy ? mini(dy.fen, { flip: dy.b }) : art(11, 'B'), dd ? `<i class="dnx">${icon('check')}</i>` : '')}${card('rush', 'Rush', d.rush ? `Three lives. Your best: ${d.rush}` : 'Three lives. How many?', art(9, 'K'))}${card('mins', 'One minute', m0 ? `Good for you: ${MINUTE[m0][0].toLowerCase().replace(/[?!.]$/, '')}` : 'Four small games', art(8, 'Q'))}</div></section>
+    <div class="lsx"><button data-do="lvs">${icon('layers')}<span><b>All levels</b><small>Six worlds, three stars for each</small></span><em>${icon('star')}${all}</em>${icon('chevron-right')}</button><button data-do="mix">${icon('infinity')}<span><b>Endless</b><small>Always as hard as you can take, or pick your own tricks</small></span>${icon('chevron-right')}</button><button data-do="clk">${icon('timer')}<span><b>Beat the clock</b><small>For everybody who runs out of time</small></span>${icon('chevron-right')}</button></div></div>`; waitClicks(host, W, nav); };
+  let on = true; draw(); puzzleData().then(() => { if (!on || !host.isConnected) return; try { const y = host.scrollTop, first = z => { const P = new Pos(z.fen), q = P.play(P.find(z.moves[0])); return { fen: q.fen(), b: q.turn === 'b' }; }, a = first(levelSet(n)[0]); draw(a.fen, a.b, first(daily()), mine(null, 1)[0]); host.scrollTop = y; } catch (e) { /* then without a picture */ } });
+  clicks(host, { lv: x => nav('puzzle', { mode: 'lvl', lvl: +x }), lvs: () => nav('levels'), lvl: () => nav('puzzle', { mode: 'rated' }), mis: () => nav('mistakes'), rush: () => rushes(nav), daily: () => calendar(nav), mix: () => endless(nav), mins: () => minutes(nav, m0), clk: () => nav('clock') }); return { destroy() { on = false; } };
 }
 
 /** the four small games of a minute, the one that helps most on top */

@@ -1,5 +1,9 @@
 // All games in one place: the one that helps most, the three big ones, and one door each for strange rules, the middle of a game, a friend, and a free board.
-import { mkCard, rvCard } from './partner.js';
+import { heroTop } from './dio.js';
+import { LANDS, side } from './lands.js';
+import { rv, rvOn } from './rival.js';
+import { src as psrc } from './board.js';
+import { pic } from './cast.js';
 import { $, esc, icon, clicks, sheet, toast } from './ui.js';
 import { state } from './store.js';
 import { BOTS } from './bots.js';
@@ -9,7 +13,7 @@ import { fun } from './basefloor.js';
 import { soloDone, N } from './solo.js';
 import { can, user } from './cloud.js';
 import { waits, waitRow, waitClicks } from './resume.js';
-import { MODES, big, bestMode, habit, worst, helps, poster } from './guide.js';
+import { MODES, bestMode, habit, worst, helps, poster, foe } from './guide.js';
 import { practice } from './starts.js';
 import { you } from './you.js';
 
@@ -28,11 +32,13 @@ export function against(title, text, go, pickNear = true) {
 export function games(host, o, nav) {
   let alive = true; const draw = () => {
     const W = waits('base ride solo free pass room'), k0 = bestMode(), T = MODES[k0], row = (k, i, c, t, s) => `<button class="lstg" data-do="${k}"><span class="sy" style="background:${c}">${icon(i)}</span><span><b>${t}</b><small>${s}</small></span>${icon('chevron-right')}</button>`;
-    host.innerHTML = `<div class="page funp"><header class="pt"><span class="sy" style="background:#b79cf2">${icon('gamepad-2')}</span><div><h1>Games</h1></div></header>${waitRow(W)}${mkCard()}${rvCard()}
-    ${big({ k: 'Good for you right now', ki: 'target', ic: T.ic, col: T.col, t: T.t, s: habit(worst(T.sk)) || `Good for ${T.gd}.`, min: T.min }, 'mode', k0)}
-    <section class="sec"><h2>Something completely different</h2>${covers()}</section>
-    <section class="sec"><h2>Small games</h2><div class="sml3">${SMALL.filter(k => MODES[k]).map(k => `<button class="tl3" style="--c:${MODES[k].col}" data-do="mode" data-x="${k}"><span class="tl3p">${poster(MODES[k]) || `<span class="ics">${icon(MODES[k].ic)}</span>`}</span><span class="tl3t"><b>${MODES[k].t}</b><small>${MODES[k].s}</small></span></button>`).join('')}</div></section>
-    <section class="sec"><h2>And also</h2><div class="rows">${row('odd', 'shuffle', '#b79cf2', 'Chess with a strange rule', 'Six horses each, three checks win, only pawns, and more')}${row('skipo', 'swords', '#ffc94d', 'Skip the opening', 'Start right in the middle game, or in an endgame')}${row('two2', 'users', '#ff8ac0', 'With a friend', can() ? 'On one screen, or online' : 'On one screen, or the same puzzles')}${row('free', 'hand', '#8fca57', 'Free board', 'Move anything, set up anything, and see what is best')}</div></section></div>`; waitClicks(host, W, nav);
+    const tile = (k, M) => `<button class="tl3" style="--c:${M.col}" data-do="mode" data-x="${k}"><span class="tl3p">${poster(M) || `<span class="ics">${icon(M.ic)}</span>`}</span><span class="tl3t"><b>${M.t}</b><small>${M.s}</small></span></button>`, seen = rvOn() && rv().met, L9 = (k, i, t, s) => `<button data-do="${k}">${icon(i)}<span><b>${t}</b><small>${s}</small></span>${icon('chevron-right')}</button>`;
+    const back = T.art ? side(LANDS.findIndex(l => l.n === T.art[0])) : T.pic ? `<img class="cv big" src="img/fun/${T.pic}.webp" alt="">` : side(4), who = T.art ? `<img class="who${T.art[1].length < 2 ? ' pc3' : ''}" src="${T.art[1].length < 2 ? psrc(T.art[1]) : T.art[1]}" alt="">` : T.pic ? '' : `<img class="who" src="img/bots/${foe().id}_happy.webp" alt="">`;
+    host.innerHTML = `<div class="page mhp funp">${heroTop({ page: 'Games', k: 'Good for you right now', t: T.t, s: habit(worst(T.sk)) || `Good for ${T.gd}.`, act: 'mode', x: k0, min: T.min, btn: 'Play', back, side: who }, esc, icon)}
+    ${waitRow(W)}<section class="sec"><h2>The big ones</h2>${covers()}</section>
+    <section class="sec"><h2>A few minutes</h2><div class="shv" style="--n:5">${SMALL.filter(k => MODES[k]).map(k => tile(k, MODES[k])).join('')}</div></section>
+    <section class="sec"><h2>Somebody special</h2><div class="shv" style="--n:2"><button class="tl3 wd3" data-do="mk"><span class="tl3p" style="--c:#39c5bb"><img class="cv" src="img/land/s8.webp" alt=""><img class="who" src="${pic('miku', 'happy')}" alt=""></span><span class="tl3t"><b>Miku</b><small>Any level from 200 to 3600</small></span></button>${rvOn() ? `<button class="tl3 wd3" data-do="rvl"><span class="tl3p" style="--c:#c3122d"><img class="cv" src="img/land/s7.webp" alt=""><img class="who" src="img/bots/rv_${seen ? 'happy' : 'neutral'}.webp" alt=""></span><span class="tl3t"><b>${seen ? 'Esnoh' : 'Who is that?'}</b><small>${seen ? 'He knows how you play' : 'Somebody in the mirror looks like you'}</small></span></button>` : ''}</div></section>
+    <section class="sec"><h2>And also</h2><div class="lsx">${L9('odd', 'shuffle', 'Chess with a strange rule', 'Six horses each, three checks win, only pawns, and more')}${L9('skipo', 'swords', 'Skip the opening', 'Start right in the middle game, or in an endgame')}${L9('two2', 'users', 'With a friend', can() ? 'On one screen, or online' : 'On one screen, or the same puzzles')}${L9('free', 'hand', 'Free board', 'Move anything, set up anything, and see what is best')}</div></section></div>`; waitClicks(host, W, nav);
   };
   draw(); you().then(() => alive && draw());
   const odds = () => { const d = sheet(`<h2 class="h">What do they leave at home?</h2><div class="mnu">${Object.entries(LEAVE).map(([k, [t, i]]) => `<button data-l="${k}">${icon(i)}<span><b>${t}</b></span></button>`).join('')}</div>`); d.root.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) { d.close(); against(LEAVE[b.dataset.l][0], 'Against whom? Try somebody you could never beat.', w => nav('game', funGame('odds', w, null, b.dataset.l)), false); } }); }, kind = k => against(KINDS[k][0], KINDS[k][1], b => nav('game', funGame(k, b)));

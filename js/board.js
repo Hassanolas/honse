@@ -10,7 +10,7 @@ import { walk, land, gone, gait, spin, arrive } from './setfx.js';
 import { take, startle, crownOff, actsOn } from './acts.js';
 
 let SET = 'p3', STY = '3d', INK = {}, job = 0;
-const fresh = () => { $$('.pc').forEach(p => { p.style.backgroundImage = pieceUrl(p.dataset.k || p.dataset.p); }); $$('img[data-pc]').forEach(i => { const u = src(i.dataset.pc); if (i.getAttribute('src') !== u) i.src = u; }); };
+const fresh = () => { $$('.pc').forEach(p => { p.style.backgroundImage = pieceUrl(p.dataset.k || p.dataset.p); }); $$('img[data-pc]').forEach(i => { const u = src(i.dataset.pc); if (i.getAttribute('src') !== u) i.src = u; }); $$('mini-board').forEach(m => { if (m.again) m.again(); }); };
 /** set, style and, when somebody wants them, own colours for both sides: {w, b} */
 export function setPieces(s, st, col) { SET = SETS[s] ? s : 'p3'; STY = styleOf(SET, st); const id = ++job, own = col && !SETS[SET].secret ? col : null; if (!own && single(SET, STY)) { INK = {}; return fresh(); } Promise.all(['w', 'b'].map(c => cut(SET, STY, c, own && own[c]))).then(([w, b]) => { if (id !== job) return; INK = { w, b }; fresh(); }).catch(() => { if (id === job) { INK = {}; fresh(); } }); }
 export const src = (p, set = SET, st = STY) => { const c = colorOf(p) || 'w', k = p.toUpperCase(); return set === SET && INK[c] ? INK[c][k] : (single(set, st) || single('p3', '3d'))(c, k); };
@@ -176,6 +176,7 @@ if (typeof customElements !== 'undefined') {
   customElements.define('mini-board', class extends HTMLElement {
     connectedCallback() { if (!this.cv) { this.textContent = ''; this.append(this.cv = document.createElement('canvas')); } RO.observe(this); }
     disconnectedCallback() { RO.unobserve(this); }
+    again() { this.id1 = null; this.draw(this.clientWidth); }
     draw(w) {
       const n = Math.round(w * Math.min(3, devicePixelRatio || 1) / 8), B = this.dataset.b, S = this.dataset.set, id = n + B; if (!n || this.id1 === id) return; const U = [...B].map(c => (c === '.' ? null : S ? src(c, S, '2d') : src(c))), P = U.map(u => u && small(u, n));
       if (P.some((p, i) => U[i] && !p)) return void Promise.all(U.filter(Boolean).map(u => load(u).ok)).then(() => { if (this.isConnected && !this.id1) this.draw(this.clientWidth); });

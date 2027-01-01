@@ -7,6 +7,7 @@ import { KINDS } from './variants.js';
 import { play as snd } from './sound.js';
 import { burst, mid, fxOn } from './fx.js';
 import { crowns, LAST } from './boss.js';
+import { side } from './lands.js';
 
 const F = () => state.fun || {}, C = () => F().cnt || {}, sum = o => Object.values(o || {}).reduce((a, b) => a + (+b || 0), 0), floors = () => BOTS.filter(b => !b.secret && b.id !== 'fish' && state.tower[b.id] && state.tower[b.id].w).length, ALL = BOTS.filter(b => !b.secret && b.id !== 'fish').length;
 /** counts what a finished game was like. bigger numbers win when two devices meet */
@@ -40,8 +41,9 @@ const medal = (a, big) => `<i class="mdl ${metal(a.id)}${a.got ? ' ok' : ''}${bi
 /** the page behind the trophy button */
 export function awardPage(host, o, nav) {
   look(); const A = awards(), y = A.filter(a => a.got), near = A.filter(a => !a.got && !a.h && a.have > 0).sort((a, b) => b.have / b.need - a.have / a.need).slice(0, 3), K = { au: 0, ag: 0, cu: 0 }; y.forEach(a => K[metal(a.id)]++); const last = [...y].sort((a, b) => b.got - a.got)[0], one = a => `<button class="md1${a.got ? ' ok' : ''}" data-do="md" data-x="${a.id}">${medal(a)}<b>${a.got || !a.h ? esc(a.n) : '???'}</b><small>${a.got || !a.h ? (!a.got && a.need > 1 ? `${a.have} of ${a.need}` : esc(a.t)) : 'A secret'}</small></button>`;
-  host.innerHTML = `<div class="page awpg"><header class="pt"><span class="sy" style="background:#ffc94d">${icon('trophy')}</span><div><h1>Achievements</h1></div></header>
-    <section class="awt"><div class="awr" style="--p:${y.length / A.length}"><b>${y.length}</b><small>of ${A.length}</small></div><div class="awk">${[['au', 'gold'], ['ag', 'silver'], ['cu', 'bronze']].map(([k, t]) => `<span><i class="mdl ${k} ok sm"><s>${icon('star')}</s></i><b>${K[k]}</b>${t}</span>`).join('')}</div>${last ? `<button class="awl" data-do="md" data-x="${last.id}">${medal(last)}<span><small>Your newest one</small><b>${esc(last.n)}</b><em>${day(last.got)}</em></span></button>` : '<p class="awl no">Finish one game, and the first one is yours.</p>'}</section>
+  const top = last || near[0] || A.find(a => !a.h), nxt = near[0];
+  host.innerHTML = `<div class="page mhp awpg"><section class="mh aw9"><div class="mhb">${side(14)}</div><div class="mhf"><button data-do="md" data-x="${top.id}" aria-label="${esc(top.n)}">${medal(top, 1)}<span><small>${last ? `Your newest one, ${day(last.got)}` : 'The first one'}</small><b>${esc(top.n)}</b></span></button></div><div class="mht"><h1>Achievements</h1></div><div class="mhx"><small>${y.length} of ${A.length}</small><b>${y.length ? y.length === A.length ? 'All of them' : `${A.length - y.length} to go` : 'None yet'}</b>${nxt ? `<p>Closest: ${esc(nxt.n)}. ${esc(nxt.t)}${/[.!?]$/.test(nxt.t) ? '' : '.'}</p>` : '<p>Finish one game, and the first one is yours.</p>'}<div class="mhg">${nxt ? `<button class="b p big" data-do="go" data-x="${nxt.id}">${icon('play')}Go and get it</button>` : ''}</div></div></section>
+    <div class="num9 k3">${[['au', 'gold'], ['ag', 'silver'], ['cu', 'bronze']].map(([k, t]) => `<div><b><i class="mdl ${k} ok sm"><s>${icon('star')}</s></i>${K[k]}</b><span>${t}</span></div>`).join('')}</div>
     ${near.length ? `<section class="sec"><h2>Almost there</h2><div class="awn3">${near.map(a => `<button data-do="go" data-x="${a.id}">${medal(a)}<span><b>${esc(a.n)}</b><small>${esc(a.t)}</small><i class="awb"><u style="width:${100 * a.have / a.need}%"></u></i></span><em>${a.have}<small>of ${a.need}</small></em></button>`).join('')}</div></section>` : ''}
     ${SHELF.map(([t, ic, c, re]) => { const L = A.filter(a => re.test(a.id)); return `<section class="sec shf" style="--c:${c}"><h2>${icon(ic)}${t}<small class="awn">${L.filter(a => a.got).length} of ${L.length}</small></h2><div class="shl">${[...L.filter(a => a.got), ...L.filter(a => !a.got)].map(one).join('')}</div></section>`; }).join('')}</div>`;
   const go = id => { const w = WAY(id); if (w) nav(...w); };

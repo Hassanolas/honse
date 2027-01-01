@@ -3,7 +3,7 @@
 import { $, $$, el, esc, icon, clicks, wait, calm, clamp, pick, pull, sheet } from './ui.js';
 import { chapters, where, step, nextStep, news, isDone, TOPICS, credit } from './road.js';
 import { LANDS, landOf, GEO, places, paint, unpaint, warm, chip, STYLES, styleNow } from './lands.js';
-import { pic } from './cast.js';
+import { pic, stage } from './cast.js';
 import { play as snd, babble } from './sound.js';
 import { confetti, burst, mid as midOf } from './fx.js';
 import { you } from './you.js';
@@ -18,6 +18,10 @@ function smooth(P, per = 14) { const o = []; for (let i = 0; i < P.length - 1; i
 /** which square of the picture belongs to which step: the two chests stand on the road too, as long as there is a square left for them */
 function slots(n) { const free = Math.max(0, GEO.N - n), a = free > 0 ? 1 : 0, b = free > 1 ? 1 : 0, S = Array.from({ length: n }, (_, i) => Math.min(GEO.N - 1, i + (i >= CHEST[0] ? a : 0) + (i >= CHEST[1] ? b : 0))); return { S, C: [a ? CHEST[0] : -1, b ? CHEST[1] + a : -1] }; }
 
+/** Honse as the camera of the Path sees him: from above, with his own shadow. four of him in one picture. in the land of little squares he is made of them too */
+const HM = {}; async function horse(st) {
+  const u = `img/map/${st}.webp`, k = styleNow() + st; if (styleNow() !== 'px') return u; if (HM[k]) return HM[k]; try { const im = new Image(); im.src = u; await im.decode(); const c = document.createElement("canvas"), n = 140; c.width = c.height = n; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, n, n); const I = x.getImageData(0, 0, n, n), d = I.data; for (let i = 0; i < d.length; i += 4) { const lum = d[i] + d[i + 1] + d[i + 2]; d[i + 3] = d[i + 3] > 128 && lum > 40 ? 255 : d[i + 3] > 60 ? 110 : 0; for (let q = 0; q < 3; q++) d[i + q] = Math.min(255, Math.round(d[i + q] / 28) * 28); } x.putImageData(I, 0, 0); return (HM[k] = c.toDataURL()); } catch (e) { return u; }
+}
 export function path(host, o, nav) { return new Path(host, o, nav); }
 class Path {
   constructor(host, o, nav) {
@@ -54,11 +58,11 @@ class Path {
   draw() {
     this.measure(); const { u, W, w } = this, C = chapters(), H = GEO.H * u; this.world.style.height = `${this.all}px`; this.world.style.setProperty('--u', `${u}px`); let pics = '', on = '';
     for (let c = 0; c < N; c++) {
-      const L = landOf(c), top = this.B[c] - H, known = !!C[c]; pics += `<div class="lp3 ${styleNow()}" data-c="${c}" style="top:${top.toFixed(1)}px;height:${H.toFixed(1)}px;width:${(GEO.W * u).toFixed(1)}px;z-index:${N - c};--bg:${L.bg}"></div>`;
+      const L = landOf(c), top = this.B[c] - H - GEO.OVER * u, known = !!C[c]; pics += `<div class="lp3 ${styleNow()}" data-c="${c}" style="top:${top.toFixed(1)}px;height:${(H + GEO.OVER * u).toFixed(1)}px;width:${(GEO.W * u).toFixed(1)}px;z-index:${N - c};--bg:${L.bg}"></div>`;
       if (known) on += `<div class="on3 ${L.id}" style="--lt:${L.lt};--dk:${L.dk}">${this.at[c].map((q, i) => this.node(c, i, q)).join('')}${this.chests(c)}${this.phone() ? '' : this.folk(c)}</div>`; if (c < N - 1) on += this.sign(c, known);
     }
     const K = C.length - 1; if (K < N - 1) on += `<div class="dim3" style="height:${(this.at[K][this.at[K].length - 1].y - 1.2 * u).toFixed(0)}px"></div>`; /* what is still closed lies in the dark, and the dark begins softly behind the gate */
-    this.world.innerHTML = `${pics}${this.base > 10 ? `<div class="lp3 und ${styleNow()}" data-c="0" style="top:${this.B[0]}px;height:${this.base + 40}px;width:${GEO.W * u}px;--bg:${landOf(0).bg}"></div>` : ''}<div class="lay3">${on}<div class="hns"><img src="${pic('honse', 'cool')}" alt="Honse, that is you"></div></div>`; this.hn = $('.hns', this.world); this.stand(); this.shadow();
+    this.world.innerHTML = `${pics}${this.base > 10 ? `<div class="lp3 und ${styleNow()}" data-c="0" style="top:${this.B[0]}px;height:${this.base + 40}px;width:${GEO.W * u}px;--bg:${landOf(0).bg}"></div>` : ''}<div class="lay3">${on}<div class="hns" role="img" aria-label="Honse, that is you"><i class="hmp"></i></div></div>`; this.hn = $('.hns', this.world); horse(stage()).then(u => this.world.style.setProperty('--hm', `url("${new URL(u, document.baseURI).href}")`)); this.stand(); this.shadow();
     this.far && this.far.disconnect(); this.far = new IntersectionObserver(E => E.forEach(e => (e.isIntersecting ? paint : unpaint)(e.target, +e.target.dataset.c)), { root: this.scr, rootMargin: '900px' }); $$('.lp3', this.world).forEach(l => this.far.observe(l)); // what is far away is not even loaded
   }
   /** over every gate hangs the name of the land behind it */
@@ -76,7 +80,7 @@ class Path {
   }
   /** now and then somebody stands at a place where Honse was before. whoever comes close sees nobody */
   shadow() {
-    clearInterval(this.sht); const w = this.w, i = w.i - 3; if (!w.c || i < 0 || w.end || calm() || Math.random() > .45) return; const q = this.at[w.c][i], s = el(`<div class="shd1" aria-hidden="true" style="left:${q.x}px;top:${q.y}px"><img src="${pic('honse', 'neutral')}" alt=""></div>`); $('.lay3', this.world).append(s);
+    clearInterval(this.sht); const w = this.w, i = w.i - 3; if (!w.c || i < 0 || w.end || calm() || Math.random() > .45) return; const q = this.at[w.c][i], s = el(`<div class="shd1" aria-hidden="true" style="left:${q.x}px;top:${q.y}px"><i class="hmp l"></i></div>`); $('.lay3', this.world).append(s);
     this.sht = setInterval(() => { if (!this.on || !s.isConnected) return clearInterval(this.sht); const y = q.y - this.scr.scrollTop, h = this.scr.clientHeight; if (y > h * .2 && y < h * .8) { clearInterval(this.sht); setTimeout(() => { s.classList.add('off'); setTimeout(() => s.remove(), 900); }, 700); } }, 300);
   }
   /** is Honse still on the screen? if not, a round button leads back to him, and its arrow shows where he is */
@@ -98,7 +102,8 @@ class Path {
   }
   /** where Honse stands: in the middle of the square, or on the road in front of the gate */
   place(c, i) { const q = this.spot(c, i), n = q.gate ? this.slot[c].L[GEO.N - 1] : this.spot(c, i + 1); return q.gate ? { x: this.W / 2, y: q.y + 1.15 * this.u, f: 1 } : { x: q.x, y: q.y + .2 * this.u, f: n.x < q.x ? -1 : 1 }; }
-  stand(p = this.place(this.w.c, this.w.i)) { this.hn.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; this.hn.style.setProperty('--f', p.f); }
+  stand(p = this.place(this.w.c, this.w.i)) { this.hn.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; this.face(p.f); }
+  face(f) { this.hn.firstChild.classList.toggle('l', f < 0); }
   /** where on the screen the current step should be */
   eyeY() { const v = this.scr.clientHeight; return this.phone() && !this.card.classList.contains('off') ? (70 + v - Math.max(90, this.card.offsetHeight)) / 2 + 40 : v * .62; }
   look(y, soft) { const v = this.scr.clientHeight, want = clamp(y - this.eyeY(), 0, this.all - v); if (soft && !calm()) this.scr.scrollTo({ top: want, behavior: 'smooth' }); else this.scr.scrollTop = want; }
@@ -125,12 +130,12 @@ class Path {
   /** he gallops along the road, and the screen follows him */
   run(a, b, p0) {
     return new Promise(done => {
-      const end = this.place(this.w.c, this.w.i); if (calm() || document.hidden) { this.stand(end); this.look(this.spot(this.w.c, this.w.i).y); return done(); } const D = b - a, T = clamp(D / .36, 1100, 3600), t0 = performance.now(), im = $('img', this.hn), v = this.scr.clientHeight, k = .6; im.src = pic('honse', 'hype'); this.hn.classList.add('gal'); snd('gallop'); let last = 0, px = p0.x, dust = 0; const beat = setInterval(() => snd('gallop'), 620), lay = $('.lay3', this.world);
+      const end = this.place(this.w.c, this.w.i); if (calm() || document.hidden) { this.stand(end); this.look(this.spot(this.w.c, this.w.i).y); return done(); } const D = b - a, T = clamp(D / .36, 1100, 3600), t0 = performance.now(), im = $('.hmp', this.hn), v = this.scr.clientHeight, k = .6; im.classList.add('hy'); this.hn.classList.add('gal'); snd('gallop'); let last = 0, px = p0.x, dust = 0; const beat = setInterval(() => snd('gallop'), 620), lay = $('.lay3', this.world);
       const f = t => {
         if (!this.on) { clearInterval(beat); return done(); } const q1 = clamp((t - t0) / T, 0, 1), e = q1 < .5 ? 2 * q1 * q1 : 1 - (-2 * q1 + 2) ** 2 / 2; let [x, y] = this.point(a + D * e); y += .2 * this.u; const q = clamp(q1 / .14, 0, 1), z = clamp((q1 - .84) / .16, 0, 1); x = p0.x + (x - p0.x) * q; y = p0.y + (y - p0.y) * q; x += (end.x - x) * z; y += (end.y - y) * z;
-        const hop = Math.abs(Math.sin(t / 105)) * .3 * this.u * Math.min(1, 4 * (1 - q1)), dx = x - px; if (Math.abs(dx) > .4) last = dx > 0 ? 1 : -1; px = x; this.hn.style.transform = `translate(${x.toFixed(1)}px,${(y - hop).toFixed(1)}px)`; this.hn.style.setProperty('--f', z > .9 ? end.f : last || end.f); this.hn.style.setProperty('--r', `${(Math.sin(t / 105) * 8 * (1 - z)).toFixed(1)}deg`);
+        const hop = Math.abs(Math.sin(t / 105)) * .3 * this.u * Math.min(1, 4 * (1 - q1)), dx = x - px; if (Math.abs(dx) > .4) last = dx > 0 ? 1 : -1; px = x; this.hn.style.transform = `translate(${x.toFixed(1)}px,${(y - hop).toFixed(1)}px)`; this.face(z > .9 ? end.f : last || end.f); this.hn.style.setProperty('--r', `${(Math.sin(t / 105) * 8 * (1 - z)).toFixed(1)}deg`);
         if (t - dust > 85 && q1 < .93) { dust = t; const d = el('<i class="dst"></i>'); d.style.left = `${x + (Math.random() - .5) * 26}px`; d.style.top = `${y + (Math.random() - .3) * 12}px`; lay.append(d); setTimeout(() => d.remove(), 700); }
-        if (!this.hand) this.scr.scrollTop += (clamp(y - v * k, 0, this.all - v) - this.scr.scrollTop) * .16; if (q1 < 1) this.raf = requestAnimationFrame(f); else { clearInterval(beat); this.hn.classList.remove('gal'); this.hn.style.setProperty('--r', '0deg'); this.stand(end); im.src = pic('honse', 'cool'); snd('neigh'); if (!this.hand) this.look(this.spot(this.w.c, this.w.i).y, true); done(); }
+        if (!this.hand) this.scr.scrollTop += (clamp(y - v * k, 0, this.all - v) - this.scr.scrollTop) * .16; if (q1 < 1) this.raf = requestAnimationFrame(f); else { clearInterval(beat); this.hn.classList.remove('gal'); this.hn.style.setProperty('--r', '0deg'); this.stand(end); im.classList.remove('hy'); snd('neigh'); if (!this.hand) this.look(this.spot(this.w.c, this.w.i).y, true); done(); }
       }; this.raf = requestAnimationFrame(f);
     });
   }

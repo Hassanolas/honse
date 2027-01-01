@@ -5,10 +5,11 @@ import { STAGES, stage, growth, known, pic, honseLine } from './cast.js';
 import { play as snd } from './sound.js';
 import { confetti, burst, ring, mid } from './fx.js';
 import { state, save, streak } from './store.js';
-import { figure } from './miku.js';
 import { stats } from './stats.js';
 import { awardCount, look } from './awards.js';
 import { yearCard } from './year.js';
+import { side } from './lands.js';
+import { landNow } from './road.js';
 
 /** the big moment. a: old stage, b: new stage */
 export function evolve(a, b) {
@@ -22,7 +23,9 @@ export function evolve(a, b) {
 /** his page: who you are and what comes next */
 export function me(host, o = {}, nav = () => {}) {
   const s = stage(), { nx, pc } = growth(), d = streak(), won = Object.values(state.tower).filter(t => t.w).length, lessons = Object.keys(state.done).length;
-  host.innerHTML = `<div class="page"><section class="meh"><div class="rays"></div><div class="mef">${figure('neutral', '', 'honse')}</div><div class="met"><h1>${esc(STAGES[s].name)}</h1><p>${esc(STAGES[s].line)}</p><div class="lvl"><b>${known() ? `Level ${state.elo}` : 'New here'}</b></div>${nx ? `<div class="prog"><i style="width:${pc}%"></i></div><p class="note">${icon('sparkles')}${known() ? `Win games. At level ${nx.at} he grows.` : 'Show Miku what you can do, then he has a level.'}</p>` : '<p class="note">He is fully grown.</p>'}</div></section>
-    <div class="stat t3"><div>${icon('flame')}<b>${d === 1 ? 'Day one' : d ? `${d} days` : 'Start today'}</b><span>${d === 1 ? 'Come back tomorrow!' : d ? 'in a row' : 'One lesson is enough'}</span></div><div>${icon('castle')}<b>${won === 1 ? '1 floor' : `${won} floors`}</b><span>of the tower beaten</span></div><div>${icon('graduation-cap')}<b>${lessons === 1 ? '1 lesson' : `${lessons} lessons`}</b><span>done</span></div></div>
-    <button class="lstg awg" data-do="aw">${icon('trophy')}<span><b>Achievements</b><small>${awardCount().join(' of ')} so far</small></span>${icon('chevron-right')}</button><div class="yrs">${yearCard(state.yrn || 0, 1)}</div><div class="glh">${goalCard()}</div><div class="stt"></div><section class="sec"><h2>What he can become</h2><div class="hs">${STAGES.map((x, i) => `<div class="${i > s ? 'no' : i === s ? 'now' : ''}"><img src="${pic('honse', i === s ? 'hype' : 'neutral', i)}" alt="${i > s ? 'Still a secret' : esc(x.name)}" loading="lazy"><b>${i > s ? '???' : esc(x.name)}</b></div>`).join('')}</div></section></div>`; stats($('.stt', host), nav, o.to === 'stats'); look(); const again = () => { $('.glh', host).innerHTML = goalCard(); }; clicks(host, { newgoal: () => changeGoal(again), aw: () => nav('awards'), go: x => nav(x) });
+  // all five of him in a row: the one he is stands in the light, the others wait in the dark
+  const row = STAGES.map((x, i) => [x, i]).filter(([, i]) => i !== s).map(([x, i], k) => `<img class="st5 ${i < s ? 'was' : 'no'}" style="--k:${k};--n:${STAGES.length - 1}" src="${pic('honse', 'neutral', i)}" alt="${i > s ? 'Still a secret' : esc(x.name)}">`).join(''), [ag, aa] = awardCount();
+  host.innerHTML = `<div class="page mhp mep"><section class="mh me9"><div class="mhb">${side(landNow())}</div><div class="mhf">${row}<img class="who" src="${s ? `img/hero/cool${s}.webp` : 'img/hero/cool.webp'}" alt=""></div><div class="mht"><h1>You</h1></div><div class="mhx"><small>${known() ? `Level ${state.elo}` : 'New here'}</small><b>${esc(STAGES[s].name)}</b><p>${esc(STAGES[s].line)}</p>${nx ? `<div class="prog"><i style="width:${pc}%"></i></div><small class="nx9">${known() ? `At level ${nx.at} he grows` : 'Show Miku what you can do, then he has a level'}</small>` : '<small class="nx9">He is fully grown</small>'}</div></section>
+    <div class="num9"><div><b>${d}</b><span>${d === 1 ? 'day' : 'days'} in a row</span></div><div><b>${won}</b><span>${won === 1 ? 'floor' : 'floors'} beaten</span></div><div><b>${lessons}</b><span>${lessons === 1 ? 'lesson' : 'lessons'} done</span></div><button data-do="aw"><b>${ag}<small>/${aa}</small></b><span>achievements${icon('chevron-right')}</span></button></div>
+    <div class="glh">${goalCard()}</div><div class="yrs">${yearCard(state.yrn || 0, 1)}</div><div class="stt"></div></div>`; stats($('.stt', host), nav, o.to === 'stats'); look(); const again = () => { $('.glh', host).innerHTML = goalCard(); }; clicks(host, { newgoal: () => changeGoal(again), aw: () => nav('awards'), go: x => nav(x) });
 }

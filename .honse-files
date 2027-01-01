@@ -3,6 +3,7 @@ README.md
 css/app.css
 css/base3.css
 css/games.css
+css/modern.css
 css/path.css
 data/against.js
 data/b3.bin
@@ -321,6 +322,11 @@ img/lumi/stream.webp
 img/lumi/stream_t.webp
 img/lumi/win.webp
 img/lumi/win_t.webp
+img/map/0.webp
+img/map/1.webp
+img/map/2.webp
+img/map/3.webp
+img/map/4.webp
 img/p3/bB.webp
 img/p3/bK.webp
 img/p3/bN.webp
@@ -500,6 +506,7 @@ js/coach.js
 js/crew.js
 js/days.js
 js/design.js
+js/dio.js
 js/dock.js
 js/drills.js
 js/duel.js
@@ -590,6 +597,8 @@ js/strip.js
 js/tale.js
 js/talk.js
 js/talklevel.js
+js/tdlv.js
+js/tdrules.js
 js/team.js
 js/think.js
 js/three.js
