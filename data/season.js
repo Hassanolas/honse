@@ -1,4 +1,4 @@
-// The course as one story in twenty episodes. Every episode takes the best of two or three older small lessons (data/course.js),
+// The course as one story in twenty episodes (four of them only if somebody wants all, see js/story.js). Every episode takes the best of two or three older small lessons (data/course.js),
 // asks harder questions, and something happens in the tower. Everybody lives there once, and everybody knows a bit.
 // in: what happens before the lesson, out: after the fight is won. [who, feeling, what is said]. who: c the coach, h Honse, b the one who lives here, q the queen, n nobody says it, it is only told
 import { COURSE } from './course.js';
@@ -145,4 +145,6 @@ export const FIRST = [
 ];
 
 /** which episode an older lesson went into */
+/** the ones that say again what others say: not in the short plan. each with the one that takes its place */
+export const TWICE = { e8: 'e6', e11: 'e10', e14: 'e12', e18: 'e17' };
 export const WENT = Object.fromEntries([...SEASON, ...FIRST].flatMap(e => e.was.map(w => [w, e.id])));

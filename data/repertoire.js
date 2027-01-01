@@ -2,7 +2,8 @@
 // {f3} is the piece on that square: the page writes "your knight" with a small picture and lights it up. {f3|the bishop} uses other words.
 // Comments on your own moves are read before the move is played, comments on their moves after it.
 // tests/check-course.mjs plays every line through the engine, tests/words.mjs checks every {square}.
-export const REP = [
+import { GAMBITS } from './gambits.js';
+const OWN = [
   { id: 'vienna', name: 'The Vienna', me: 'w', col: '#ff6b4f', tag: 'You have White', vid: 'JVxENCPcCjU', vt: 'WIN WITH 1. E4 | The Vienna Gambit',
     about: 'You attack early. First a knight comes out, then you throw a pawn at their centre. It is not played very often, so it surprises people.',
     ideas: ['First the knight on the queen\'s side. It protects your pawn in the middle.', 'Then the pawn in front of your king\'s bishop goes two steps. It hits their centre and opens a road for your rook.', 'If they take that pawn, push your centre pawn and chase their knight back home.'],
@@ -75,4 +76,6 @@ export const REP = [
         n: { 4: 'Same moves as always.', 6: 'Same again.', 8: 'The push from the side comes even earlier.', 10: 'Pressure on their pawn in the middle.', 12: 'Bishop out.', 14: 'Done. Look how familiar this is.' }, end: 'Your set-up works against almost everything. Dream move: one more pawn push into the middle.' },
     ] },
 ];
+/** the ones from the beginning, and after them the gambits, one behind the other */
+export const REP = [...OWN, ...GAMBITS];
 export const lineById = id => { for (const r of REP) for (const l of r.lines) if (l.id === id) return { rep: r, line: l }; return null; };

@@ -1,6 +1,6 @@
 // "Who took the queen?" The course is one story: a small scene before every lesson, another one after the fight is won, and a clue that stays.
 import { el, $, icon, esc, wait, calm, sheet, packed } from './ui.js';
-import { SEASON, FIRST, ACTS, WENT } from '../data/season.js';
+import { SEASON as ALL, FIRST, ACTS, WENT, TWICE } from '../data/season.js';
 import { ROOM } from './tower.js';
 import { botById } from './bots.js';
 import { coachImg, co, COACHES, pic, STAGES, stage } from './cast.js';
@@ -10,12 +10,16 @@ import { speak, sayAs, hush } from './voice.js';
 import { src } from './board.js';
 import { burst, ring, fxOn } from './fx.js';
 
-export { SEASON, FIRST, ACTS, WENT };
-export const ep = id => SEASON.find(e => e.id === id);
+export { ALL, FIRST, ACTS, WENT, TWICE };
+/** the plan: sixteen lessons, or all twenty (Settings). always the same list, filled again when the setting changes */
+export const SEASON = [];
+export const plan = () => { SEASON.splice(0, 99, ...(state.set.crs === 'all' ? ALL : ALL.filter(e => !TWICE[e.id]))); };
+plan();
+export const ep = id => ALL.find(e => e.id === id);
 export const num = id => SEASON.findIndex(e => e.id === id) + 1;
 /** was the story of this episode already told to the end? */
 export const told = id => !!(state.ep && state.ep[id]);
-export const nextEp = () => SEASON.find(e => !told(e.id)) || null;
+export const nextEp = () => SEASON.find(e => !told(e.id) && !state.done[e.id]) || SEASON.find(e => !told(e.id)) || null;
 export const clues = () => SEASON.filter(e => told(e.id)).length;
 /** the scenes can be switched off in Settings. then a lesson is only a lesson */
 export const storyOn = () => state.set.sty !== 0;
@@ -43,7 +47,7 @@ export async function clue(st, e) {
 }
 /** the wall with all clues: found ones as little cards on a red thread, the others still empty */
 export function wall() {
-  const W = innerWidth > 860 ? 10 : 5, H = SEASON.length / W, pt = i => { const y = Math.floor(i / W), x = y % 2 ? W - 1 - i % W : i % W; return [(x + .5) * 100 / W, (y + .34) * 100 / H]; }, F = SEASON.map((e, i) => [e, i]).filter(([e]) => told(e.id)), nx = nextEp();
+  const W = innerWidth > 860 ? (SEASON.length % 10 ? 8 : 10) : SEASON.length % 5 ? 4 : 5, H = SEASON.length / W, pt = i => { const y = Math.floor(i / W), x = y % 2 ? W - 1 - i % W : i % W; return [(x + .5) * 100 / W, (y + .34) * 100 / H]; }, F = SEASON.map((e, i) => [e, i]).filter(([e]) => told(e.id)), nx = nextEp();
   return `<button class="wl9" style="--w9:${W}" data-do="wall" aria-label="All clues"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${F.map(([, i]) => pt(i).join(' ')).join(' ')}"/></svg>${SEASON.map((e, i) => { const y = Math.floor(i / W), k = told(e.id); return `<span class="${k ? 'on' : nx && nx.id === e.id ? 'nx' : ''}" style="order:${y * W + (y % 2 ? W - 1 - i % W : i % W)};--r:${[-5, 3, -2, 5, -4, 2, 4, -3][i % 8]}deg">${k ? icon(e.clue[0]) : '?'}</span>`; }).join('')}</button>`;
 }
 /** everything that is known so far */

@@ -9,6 +9,7 @@ data/against.js
 data/b3.bin
 data/clock.json
 data/course.js
+data/gambits.js
 data/neigh.json
 data/openings.json
 data/puzzles.json
@@ -16,6 +17,7 @@ data/repertoire.js
 data/season.js
 data/starts.js
 data/td.bin
+data/words.js
 engine/maia.wasm
 engine/source/build-maia.sh
 engine/source/maia-extract.py

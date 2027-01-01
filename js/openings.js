@@ -1,5 +1,7 @@
 // Openings: the page with your set, and the trainer. Watch a line with Miku, then play it from memory, then use it in a game.
-import { $, esc, icon, wait, clicks } from './ui.js';
+import { $, esc, icon, wait, clicks, toast } from './ui.js';
+import { heroTop, dio } from './dio.js';
+import { side } from './lands.js';
 import { Pos } from './chess.js';
 import { Stage, Explorer } from './stage.js';
 import { headline, piece } from './coach.js';
@@ -16,26 +18,43 @@ import { pieces, rich, words } from './say.js';
 import { warm } from './voice.js';
 import { videoCard } from './gotham.js';
 import { nextBot } from './tower.js';
-import { lessonRow } from './learn.js';
 
 const GAP = [0, 1, 3, 7, 16, 35]; // days until a line comes back
 export const isDue = id => { const b = state.book[id]; return !b || b.due <= Date.now(); };
-export function dueLines() { const known = [], fresh = []; for (const r of REP) for (const l of r.lines) { const b = state.book[l.id]; if (b && b.due <= Date.now()) known.push([b.due, r, l]); else if (!b) fresh.push([0, r, l]); } known.sort((a, b) => a[0] - b[0]); const x = known[0] || fresh[0]; return x ? { rep: x[1], line: x[2] } : null; }
+const CHAIN = REP.flatMap(r => r.lines.map(l => ({ rep: r, line: l })));
+/** the one that comes next. everything behind it is locked until it was played from memory once */
+export const openNext = () => CHAIN.find(x => !state.book[x.line.id]) || null;
+export const lineOpen = id => { if (state.set.lok === 0 || state.book[id] || spot.get('op:' + id)) return true; const n = openNext(); return !n || n.line.id === id; };
+const setOpen = r => r.lines.some(l => lineOpen(l.id)), knows = r => r.lines.filter(l => state.book[l.id]).length;
+export function dueLines() { const x = CHAIN.filter(c => { const b = state.book[c.line.id]; return b && b.due <= Date.now(); }).sort((a, b) => state.book[a.line.id].due - state.book[b.line.id].due)[0]; return x || openNext(); }
 const fenOf = (l, n = 99) => { let p = new Pos(); for (const s of l.moves.split(' ').slice(0, n)) p = p.play(p.parse(s)); return p.fen(); };
 const how = id => { const b = state.book[id]; return !b ? ['New', '--mut', 'sparkles'] : isDue(id) ? ['Time to repeat', '--gold', 'repeat'] : ['You know it', '--teal', 'check']; };
 
-/** the page: five openings, each with its lines */
+const lockT = () => { const n = openNext(); toast(n ? `Locked. First: ${n.line.name}` : 'Locked.'); };
+/** one line as a card */
+const lineCard = (r, l, nx) => { const [t, , ic] = how(l.id), op = lineOpen(l.id), n = nx && nx.line.id === l.id; return `<button class="tl3${n ? ' nxt3' : ''}${op ? '' : ' lkt'}" data-do="${op ? 'line' : 'oplk'}" data-x="${l.id}"><span class="tl3p bd3">${mini(fenOf(l), { flip: r.me === 'b' })}${state.book[l.id] ? `<i class="dnx">${icon(ic)}</i>` : op ? n ? '<i class="nxg9">Next</i>' : '' : `<i class="dnx lkd">${icon('lock')}</i>`}</span><span class="tl3t"><b>${esc(l.name)}</b><small>${esc(state.book[l.id] && isDue(l.id) ? t : l.often)}</small></span></button>`; };
+/** one opening as a row */
+const setRow = r => { const k = knows(r), n = r.lines.length, op = setOpen(r); return `<button class="${op ? '' : 'lkr'}" style="--c:${r.col}" data-do="${op ? 'rep' : 'oplk'}" data-x="${r.id}"><i class="mn">${mini(fenOf(r.lines[0], r.me === 'w' ? 5 : 4), { flip: r.me === 'b' })}</i><span><b>${esc(r.name)}</b><small>${esc(r.about.split('. ')[0].replace(/\.$/, ''))}</small></span><em>${op ? `${k} of ${n}` : icon('lock')}</em>${op ? icon(k === n ? 'check' : 'chevron-right') : ''}</button>`; };
+/** for the Learn page: the next ones */
+export function opShelf() {
+  const nx = openNext(), r = nx ? nx.rep : REP[0], i = CHAIN.findIndex(c => nx && c.line.id === nx.line.id), L = nx ? CHAIN.slice(Math.max(0, i - 1), Math.max(0, i - 1) + 4) : CHAIN.slice(0, 4), done = CHAIN.filter(c => state.book[c.line.id]).length;
+  return `<section class="sec"><h2 class="hrow">Openings and gambits<small>${done} of ${CHAIN.length}</small></h2><div class="shv" style="--n:4">${L.map(c => lineCard(c.rep, c.line, nx)).join('')}</div><div class="lsx"><button data-do="op">${icon('book-open')}<span><b>All ${REP.length} openings</b><small>${nx ? `You are at: ${esc(r.name)}` : 'You know every one of them'}</small></span>${icon('chevron-right')}</button></div></section>`;
+}
+/** the page: what comes now, and all openings in the order they open */
 export function openings(host, o, nav) {
-  const d = dueLines(), one = o.rep && REP.find(r => r.id === o.rep); host.scrollTop = 0;
+  const d = dueLines(), nx = openNext(), one = o.rep && REP.find(r => r.id === o.rep); host.scrollTop = 0; if (one && !setOpen(one)) { lockT(); setTimeout(() => nav('openings')); return null; }
+  const top = (x, page, more = '') => { const rep2 = state.book[x.line.id], l = x.line, f = fenOf(l).split(' ')[0]; return heroTop({ page, k: rep2 ? 'Time to repeat' : 'Next', t: l.name, s: l.often, act: 'line', x: l.id, btn: rep2 ? 'Repeat' : 'Learn it', min: 3, back: side(x.rep.me === 'w' ? 2 : 5), side: dio(f, { flip: x.rep.me === 'b', view: 'lesson' }), col: x.rep.col, cls: 'opm', more }, esc, icon); };
   if (one) {
-    const r = one; host.innerHTML = `<div class="page"><button class="b g s bck" data-do="up">${icon('arrow-left')}All openings</button><header class="pt"><span class="sy" style="background:${r.col}">${icon('book-open')}</span><div><h1>${r.name}</h1><p class="sub">${r.about}</p></div></header><section class="ideas">${r.ideas.map((t, i) => `<div><span class="sy" style="background:${r.col}">${icon(['flag', 'arrow-right', 'check'][i] || 'check')}</span><p>${t}</p></div>`).join('')}</section>
-      <section class="sec"><h2>What can happen</h2><p class="sub">Pick one. Miku shows you every move and tells you why.</p><div class="les wide">${r.lines.map(l => { const [t, c, i] = how(l.id); return `<button data-do="line" data-x="${l.id}">${mini(fenOf(l), { flip: r.me === 'b' })}<b>${esc(l.name)}</b><small>${esc(l.often)}</small><small class="hw" style="color:var(${c})">${icon(i)}${t}</small></button>`; }).join('')}</div></section><section class="sec"><h2>GothamChess about this</h2><div class="yts">${videoCard(r.vid)}</div></section></div>`;
-  } else host.innerHTML = `<div class="page"><header class="pt"><span class="sy" style="background:#ff9d6b">${icon('book-open')}</span><div><h1>Openings</h1><p class="sub">How to start a game. Three simple rules first, then a few openings of your own.</p></div></header>${d ? `<button class="contb" style="--c:#ff9d6b" data-do="line" data-x="${d.line.id}"><span class="sy">${icon('book-open')}</span><span><b>${state.book[d.line.id] ? 'Repeat' : 'Learn'}: ${esc(d.line.name)}</b><small>${esc(d.rep.name)}</small></span><i class="b">${icon('play')}Go</i></button>` : ''}
-    <section class="sec"><h2>The rules and the traps</h2>${lessonRow('openings')}</section>${[['w', 'When you have the white pieces'], ['b', 'When you have the black pieces']].map(([c, t]) => `<section class="sec"><h2>${t}</h2><div class="ops">${REP.filter(r => r.me === c).map(r => { const k = r.lines.filter(x => state.book[x.id]).length; return `<button data-do="rep" data-x="${r.id}" style="--c:${r.col}">${mini(fenOf(r.lines[0], r.me === 'w' ? 5 : 4), { flip: r.me === 'b' })}<span><b>${r.name}</b><small>${r.about.split('. ')[0].replace(/\.$/, '')}.</small><span class="pr" aria-label="${k} of ${r.lines.length} learned">${r.lines.map((_, i) => `<i class="${i < k ? 'ok' : ''}"></i>`).join('')}</span></span></button>`; }).join('')}</div></section>`).join('')}</div>`;
-  clicks(host, { up: () => nav('openings'), rep: x => nav('openings', { rep: x }), line: x => nav('opening', { line: x }), les: x => nav('lesson', { id: x }) });
+    const r = one, now1 = r.lines.find(l => state.book[l.id] && isDue(l.id)) || (nx && nx.rep === r && nx.line) || r.lines[0];
+    host.innerHTML = `<div class="page mhp">${top({ rep: r, line: now1 }, r.name)}<button class="b g s bck" data-do="up">${icon('arrow-left')}All openings</button>${r.risk ? `<p class="rsk9">${icon('triangle-alert')}${esc(r.risk)}</p>` : ''}
+      <section class="sec"><h2>The idea</h2><ol class="idx">${r.ideas.map((t, i) => `<li><i class="nn9">${i + 1}</i><p>${t}</p></li>`).join('')}</ol></section>
+      <section class="sec"><h2 class="hrow">What can happen<small>${knows(r)} of ${r.lines.length}</small></h2><div class="shv wrp3" style="--n:3">${r.lines.map(l => lineCard(r, l, nx)).join('')}</div></section>${r.vid ? `<section class="sec"><h2>GothamChess about this</h2><div class="yts">${videoCard(r.vid)}</div></section>` : ''}</div>`;
+  } else { const x = d || CHAIN[0], G = [['Your first ones', REP.filter(r => !r.lines[0].id.startsWith('g'))], ['Gambits, and more', REP.filter(r => r.lines[0].id.startsWith('g'))]];
+    host.innerHTML = `<div class="page mhp">${top(x, 'Openings')}${G.map(([t, L]) => `<section class="sec"><h2 class="hrow">${t}<small>${L.filter(r => knows(r) === r.lines.length).length} of ${L.length}</small></h2><div class="lsx opx">${L.map(setRow).join('')}</div></section>`).join('')}</div>`; }
+  clicks(host, { up: () => nav('openings'), rep: x => nav('openings', { rep: x }), line: x => nav('opening', { line: x }), les: x => nav('lesson', { id: x }), oplk: lockT });
 }
 
-export function opening(host, o, nav) { return new Opening(host, o, nav); }
+export function opening(host, o, nav) { if (!o.road && !o.drill && !lineOpen(o.line)) { lockT(); setTimeout(() => nav('openings')); return null; } return new Opening(host, o, nav); }
 class Opening {
   constructor(host, o, nav) {
     const { rep, line } = lineById(o.line); this.o = o; this.rep = rep; this.line = line; this.nav = nav; this.on = true; this.me = rep.me; this.pos = [new Pos()]; this.mv = []; for (const s of line.moves.split(' ')) { const p = this.pos[this.pos.length - 1], m = p.parse(s); this.mv.push(m); this.pos.push(p.play(m)); }

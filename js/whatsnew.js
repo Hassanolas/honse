@@ -3,6 +3,11 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01t', t: 'Learn, made short', items: [
+    ['graduation-cap', 'The 16 lessons that matter', 'One opens after the other', ['learn']],
+    ['book-open', 'Nine new openings and gambits', 'They wait behind your first ones', ['openings']],
+    ['venetian-mask', '60 words real players use', 'Four at a time, with boards', ['larp']],
+  ] },
   { id: '2027-01-01s', t: 'Let Him Sleep', items: [
     ['moon', 'A new big game', 'Something walks to the king\'s bed. Your pieces stay awake', ['td']],
     ['eye', 'Twelve nights', 'And one without a morning', ['td']],
