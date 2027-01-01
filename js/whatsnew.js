@@ -3,6 +3,14 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01h', t: 'New menus', items: [
+    ['play', 'Still playing', 'A match, a puzzle or the Basement waits on every page, one tap away', ['home']],
+    ['trophy', 'Achievements', 'A page of their own, with medals', ['awards']],
+    ['party-popper', 'Your year, in colour', 'With new pages: every game, every month, your favourite square', ['year']],
+    ['chart-no-axes-column-increasing', 'Your numbers', 'Where you go, where they get you, and what costs you the most', ['me', { to: 'stats' }]],
+    ['map', 'The Path', 'Every step next to the road, and somebody stands there and watches', ['path']],
+    ['palette', 'Less to choose', 'Only the good looks are left in the settings', ['settings']],
+  ] },
   { id: '2027-01-01g', t: 'Ink', items: [
     ['contrast', 'The old style is back', 'The Basement in black, white and red. One tap on its first page brings the colours back', ['basement']],
     ['eye', 'Four ways to sleep', 'Sleepy, Awake, Restless or Nightmare', ['basement']],

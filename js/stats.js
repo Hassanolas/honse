@@ -3,6 +3,11 @@ import { $, $$, el, esc, icon } from './ui.js';
 import { state, getGame, day } from './store.js';
 import { BOTS } from './bots.js';
 import { STAGES, stage, growth } from './cast.js';
+import { profile } from './you.js';
+import { SKILLS } from './insights.js';
+import { total } from './yearmath.js';
+import { heat, signs } from './charts.js';
+import { now } from './learn.js';
 
 const REAL = new Set([...BOTS.map(b => b.id), 'rv']), dm = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 /** the level before every game that counted, and now */
@@ -30,7 +35,20 @@ function openings(host) {
   const M = new Map(); for (const g of state.games) { if (!g.op) continue; const k = g.op.split(/[:,]/)[0], x = M.get(k) || { n: 0, w: 0 }; x.n++; if (g.res === 'win') x.w++; M.set(k, x); } const L = [...M].filter(([, x]) => x.n > 1).sort((a, b) => b[1].n - a[1].n).slice(0, 5); if (!L.length) return false;
   host.innerHTML = `<div class="opb">${L.map(([k, x]) => `<div><span>${esc(k)}<small>${x.n} games</small></span><i><u style="width:${Math.max(1.5, 100 * x.w / x.n)}%"></u><b>${Math.round(100 * x.w / x.n)}%</b></i></div>`).join('')}</div>`; return true;
 }
-export function stats(host) {
-  const P = levels(), { nx } = growth(), sec = (t, s = '') => { const x = el(`<section class="sec"><h2>${t}</h2>${s ? `<p class="sub">${s}</p>` : ''}<div class="chb"></div></section>`); host.append(x); return $('.chb', x); };
-  const a = sec('Your level'); if (P.length > 2) { line(a, P, { ref: nx && nx.at - state.elo < 260 ? [nx.at, `${STAGES[stage() + 1].name} at ${nx.at}`] : null }); a.append(el(`<details class="mo"><summary>${icon('list')}As a list</summary><table class="tbl"><tbody>${[...P].reverse().slice(0, 40).map(p => `<tr><td>${dm(p.t)}</td><td><b>${p.v}</b></td><td>${esc(p.n)}</td></tr>`).join('')}</tbody></table></details>`)); } else a.innerHTML = '<p class="note">After three games in the tower you see a line here.</p>'; results(sec('How it went', 'Games in the tower')); calendar(sec('Every day')); const o = sec('Your openings', 'How often you won with them'); if (!openings(o)) o.closest('section').remove();
+/** the level, the numbers of all games, where it goes wrong, and every day. jump: come here at once */
+export function stats(host, nav, jump) {
+  const P = levels(), { nx } = growth(), box = el('<section class="sec"><h2>Your numbers</h2><div class="sgr"></div></section>'), G = $('.sgr', box); host.append(box); const card = (t, s = '', c = '') => { const x = el(`<div class="stc ${c}"><h3>${t}</h3>${s ? `<p class="sub">${s}</p>` : ''}<div class="chb"></div></div>`); G.append(x); return $('.chb', x); };
+  const top = el('<div class="stc w2"><h3>All your games</h3><div class="chb"></div></div>'); G.before(top); const big = $('.chb', top), wrong = card('What costs you the most'), sq = card('Your squares'); big.innerHTML = '<p class="note">One moment…</p>'; const a = card('Your level'); if (P.length > 2) { line(a, P, { ref: nx && nx.at - state.elo < 260 ? [nx.at, `${STAGES[stage() + 1].name} at ${nx.at}`] : null }); a.append(el(`<details class="mo"><summary>${icon('list')}As a list</summary><table class="tbl"><tbody>${[...P].reverse().slice(0, 40).map(p => `<tr><td>${dm(p.t)}</td><td><b>${p.v}</b></td><td>${esc(p.n)}</td></tr>`).join('')}</tbody></table></details>`)); } else a.innerHTML = '<p class="note">After three games in the tower you see a line here.</p>';
+  results(card('In the tower')); calendar(card('Every day')); const sg = card('Signs on your moves'), ph = card('Where in the game'), o = card('Your openings', 'How often you won with them'); if (!openings(o)) o.closest('.stc').remove();
+  const none = (b, t = 'Play a few games first.') => { b.innerHTML = `<p class="note">${t}</p>`; };
+  profile(getGame).then(({ ins, base }) => {
+    if (!host.isConnected) return; const T = total([...((base && base.games) || []), ...state.games.map(g => getGame(g.id)).filter(Boolean)], Object.values(state.yt || {})), tile = (i, n, t, s = '') => `<div>${icon(i)}<b>${n}</b><span>${t}</span>${s ? `<small>${s}</small>` : ''}</div>`;
+    if (!T.n) { for (const b of [big, wrong, sq, sg, ph]) none(b); return; }
+    big.innerHTML = `<div class="nms">${tile('swords', T.n, T.n === 1 ? 'game' : 'games', `${T.w} won, ${T.l} lost${T.d ? `, ${T.d} drawn` : ''}`)}${tile('trophy', `${Math.round(100 * T.w / T.n)}%`, 'won')}${ins && ins.accuracy ? tile('target', `${Math.round(ins.accuracy)}%`, 'accuracy', 'on average') : ''}${tile('flame', T.run, 'wins in a row', 'your best')}${tile('crown', T.mate, T.mate === 1 ? 'checkmate' : 'checkmates')}${tile('footprints', T.mv.toLocaleString('en-GB'), 'moves')}</div>`;
+    const F = ins ? ins.focus.filter(k => ins.skills[k] && ins.skills[k].n && !ins.skills[k].puz).slice(0, 5) : [], top = Math.max(1, ...F.map(k => ins.skills[k].n)); if (F.length) { wrong.innerHTML = `<div class="wrb">${F.map(k => `<button data-do="lsn" data-x="${SKILLS[k].lesson}"><span>${esc(SKILLS[k].bad)}</span><i><u style="width:${100 * ins.skills[k].n / top}%"></u></i><b>${ins.skills[k].n}</b>${icon('graduation-cap')}</button>`).join('')}</div><p class="note">Counted in your last ${ins.n} games. Tap one for the lesson.</p>`; } else none(wrong, 'Nothing so far. Play a few games.');
+    const draw = k => { sq.innerHTML = `<div class="yr-sw"><button data-do="sq" data-x="sq" aria-pressed="${k === 'sq'}">${icon('footprints')}Where you go</button><button data-do="sq" data-x="gone" aria-pressed="${k === 'gone'}">${icon('skull')}Where they get you</button></div>${heat(T[k], k === 'gone')}`; }; draw('sq'); sg.innerHTML = Object.keys(T.sg).length ? signs(T.sg) : ''; if (!sg.innerHTML) none(sg);
+    const L = [['opening', 'Opening'], ['middlegame', 'Middle game'], ['endgame', 'Endgame']], all = ins ? L.reduce((n, [k]) => n + ins.phase[k], 0) : 0; if (all) ph.innerHTML = `<div class="wrb st2">${L.map(([k, t]) => `<div><span>${t}</span><i><u style="width:${Math.max(1.5, 100 * ins.phase[k] / all)}%"></u></i><b>${Math.round(100 * ins.phase[k] / all)}%</b></div>`).join('')}</div><p class="note">How much of your winning chances you lose in each part.</p>`; else none(ph);
+    box.addEventListener('click', e => { const b = e.target.closest('[data-do=sq]'), l = e.target.closest('[data-do=lsn]'); if (b) draw(b.dataset.x); else if (l) nav('lesson', { id: now(l.dataset.x) }); }); if (jump) box.scrollIntoView({ block: 'start' });
+  });
+  if (jump) requestAnimationFrame(() => box.scrollIntoView({ block: 'start' }));
 }

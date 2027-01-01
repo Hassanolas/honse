@@ -17,6 +17,9 @@ const ART = {
 const drawn = id => { const a = ART[BOARDS[id][4]]; if (!a) return 'none'; const g = [0, 1].map(k => `<pattern id="${'ld'[k]}" width="10" height="10" patternUnits="userSpaceOnUse">${a[k]}</pattern>`).join(''); let h = ''; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (a[(x + y) % 2]) h += `<path d="M${x * 10} ${y * 10}h10v10h-10z" fill="url(#${'ld'[(x + y) % 2]})"/>`; return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="#fff"><defs>${g}</defs><g opacity=".34">${h}</g></svg>`)}")`; };
 /** the boards of the last fights: they show up when somebody won them */
 export const addWon = L => { for (const [id, [n, l, d, art]] of L) BOARDS['w_' + id] = [n, l, d, 0, art, id]; };
+/** the boards worth looking at. the others still work for somebody who has one */
+const GOODB = ['calm', 'play', 'walnut', 'marble', 'night', 'stars', 'beach', 'moss', 'playroom', 'concrete', 'poster', 'hall', 'street', 'noise', 'ice2', 'candy', 'lessons', 'openings', 'review', 'castle', 'lamp', 'green', 'miku', 'mono'];
+export const shownB = now => mineOnly().filter(([k]) => GOODB.includes(k) || k.startsWith('w_') || k === now);
 export const mineOnly = () => Object.entries(BOARDS).filter(([, b]) => !b[5] || (state.tower[b[5]] && state.tower[b[5]].x));
 /** the places that can have a board of their own: name, symbol, the board it has when nobody changed it */
 export const PLACES = { play: ['Games', 'swords', 'play'], puzzle: ['Puzzles', 'puzzle', 'calm'], mistakes: ['My mistakes', 'rotate-ccw', 'mistakes'], lessons: ['Lessons', 'graduation-cap', 'lessons'], openings: ['Openings', 'book-open', 'openings'], review: ['Going through games', 'list', 'review'], drill: ['One minute games', 'timer', 'drill'] };

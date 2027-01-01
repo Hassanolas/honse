@@ -41,7 +41,7 @@ export const getGame = id => read(GK + id);
 export function addGame(g) {
   g.id = g.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 5); write(GK + g.id, g);
   state.games.push({ id: g.id, at: g.at, bot: g.bot, me: g.me, res: g.res, why: g.why, acc: g.acc ? Math.round(g.acc[g.me] || 0) : null, op: g.opening ? g.opening[1] : null, n: g.steps.length, name: g.name, opp: g.opp }); state.games.sort((a, b) => a.at - b.at);
-  while (state.games.length > 60) { const o = state.games.shift(), q = getGame(o.id); if (q && q.steps) { const y = new Date(q.at).getFullYear(); state.yt = state.yt || {}; try { state.yt[y] = tally([q], y, state.yt[y]); } catch (e) { /* the numbers can wait */ } } try { localStorage.removeItem(GK + o.id); } catch (e) { /* fine */ } }
+  while (state.games.length > 60) { const o = state.games.shift(), q = getGame(o.id); if (q && q.steps) { const y = new Date(q.at).getFullYear(); state.yt = state.yt || {}; try { const T = tally([q], y, state.yt[y]); delete T.at; state.yt[y] = T; } catch (e) { /* the numbers can wait */ } } try { localStorage.removeItem(GK + o.id); } catch (e) { /* fine */ } }
   save(); if (db) db.doc('games/' + g.id).set(JSON.parse(JSON.stringify(g))).catch(() => {}); return g.id;
 }
 /** save a stored game again after a change */

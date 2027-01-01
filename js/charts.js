@@ -1,0 +1,20 @@
+// Small charts that are used in more than one place: a board that glows, the signs of all moves, and the months of a year. No library, and every number can be read.
+import { icon } from './ui.js';
+import { CLASS } from './coach.js';
+import { badge } from './stage.js';
+
+const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** a board seen from the side of the player, the brighter the more. S: 64 numbers, 0 is the corner at the bottom left. bad: in red */
+export function heat(S, bad = false) {
+  const top = Math.max(1, ...S), best = S.indexOf(top); return `<div class="htb${bad ? ' bad' : ''}" role="img" aria-label="${bad ? 'Where your pieces were taken' : 'Where you moved to'}, the most on one square: ${top}">${Array.from({ length: 64 }, (_, k) => { const i = (7 - (k >> 3)) * 8 + (k & 7), n = S[i]; return `<i class="${((k >> 3) + k) % 2 ? 'd' : ''}${i === best ? ' mx' : ''}" style="--v:${(n / top).toFixed(3)};--k:${(k >> 3) + (k & 7)}" title="${n === 1 ? 'once' : `${n} times`}">${i === best ? `<b>${n}</b>` : ''}</i>`; }).join('')}<span>your side</span></div>`;
+}
+const ORDER = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'miss', 'mistake', 'blunder'];
+/** how many moves of every sign */
+export function signs(N) {
+  const L = ORDER.filter(k => CLASS[k] && N[k]), all = L.reduce((n, k) => n + N[k], 0), top = Math.max(...L.map(k => N[k])); return `<div class="sgb">${L.map((k, i) => `<div style="--i:${i}">${badge(k)}<span>${CLASS[k].name}</span><i><u class="g-${k}" style="width:${Math.max(1.5, 100 * N[k] / top).toFixed(1)}%"></u></i><b>${N[k]}</b><small>${N[k] / all < .01 ? 'under 1' : Math.round(100 * N[k] / all)}%</small></div>`).join('')}</div>`;
+}
+/** twelve bars, won on top of lost. M: twelve times [won, drawn, lost] */
+export function months(M) {
+  const top = Math.max(1, ...M.map(m => m[0] + m[1] + m[2])); return `<div class="mob" role="img" aria-label="Your games in every month">${M.map((m, i) => { const n = m[0] + m[1] + m[2]; return `<div style="--i:${i}" title="${MO[i]}: ${n} ${n === 1 ? 'game' : 'games'}, ${m[0]} won"><em>${n || ''}</em><span style="height:${(100 * n / top).toFixed(1)}%">${['w', 'd', 'l'].map((k, j) => (m[j] ? `<i class="${k}" style="flex:${m[j]}"></i>` : '')).join('')}</span><small>${MO[i]}</small></div>`; }).join('')}</div><div class="mol"><span><i class="w"></i>won</span>${M.some(m => m[1]) ? '<span><i class="d"></i>drawn</span>' : ''}<span><i class="l"></i>lost</span></div>`;
+}
+void icon;

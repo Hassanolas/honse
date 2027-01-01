@@ -14,7 +14,7 @@ import { practice } from './starts.js';
 import { you } from './you.js';
 
 /** the three big ones, with the best result so far */
-const covers = () => { const F = fun(), r = F.ride || {}, b = F.base || {}, s = soloDone(), one = (k, best) => { const M = MODES[k]; return `<button class="fnc" data-do="mode" data-x="${k}"><img src="img/fun/${M.pic}.webp" alt="">${best ? `<i class="rcd">${best}</i>` : ''}<span><b>${M.t}</b><small>Good for ${M.gd}</small></span></button>`; }; return `<div class="fng">${one('ride', r.pts ? `Best: ${r.pts}` : '')}${one('base', b.w ? `Back up ${b.w === 1 ? 'once' : b.w + ' times'}` : b.deep ? `Room ${b.deep}` : '')}${one('solo', s ? `${s} of ${N}` : '')}</div>`; };
+export const covers = () => { const F = fun(), r = F.ride || {}, b = F.base || {}, s = soloDone(), one = (k, best) => { const M = MODES[k]; return `<button class="fnc" data-do="mode" data-x="${k}"><img src="img/fun/${M.pic}.webp" alt="">${best ? `<i class="rcd">${best}</i>` : ''}<span><b>${M.t}</b><small>Good for ${M.gd}</small></span></button>`; }; return `<div class="fng">${one('ride', r.pts ? `Best: ${r.pts}` : '')}${one('base', b.w ? `Back up ${b.w === 1 ? 'once' : b.w + ' times'}` : b.deep ? `Room ${b.deep}` : '')}${one('solo', s ? `${s} of ${N}` : '')}</div>`; };
 /** games that rest. they still work, but nobody has to look at them any more */
 const ASIDE = ['shuffle', 'queens', 'bishops'];
 /** who should play against you? */

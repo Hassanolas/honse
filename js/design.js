@@ -24,6 +24,9 @@ export const LOOKS = {
   day: T('Daylight', '', '#e9edf1', '#12a297', '#0f8f86', '#ffb300'), paper: T('Old paper', 'paper', '#f1e7d2', '#b5532a', '#4f7a5a', '#e0a020'), mintday: T('Fresh mint', '', '#dff2e8', '#0f9068', '#2b7fb8', '#ffb300'), peach: T('Peach', 'dots', '#ffe9df', '#e5573b', '#c04a86', '#ffb300'), lilac: T('Lilac', '', '#ebe5fa', '#7850d8', '#c2549a', '#ffb300'), sky: T('Clear sky', 'clouds', '#dcecfa', '#1f78d1', '#0f8fa8', '#ffb300'), press: T('Newspaper', 'lines', '#efeee9', '#26262a', '#8a1c1c', '#c98a00'),
   own: ['Your own', ''], tou: ['饕餮', ['#050505', '#d3202a', '#f4f4f4']],
 };
+/** what is offered: nine dark ones, three bright ones. the others still work for somebody who wears one */
+export const SHOW = ['miku', '', 'midnight', 'forest', 'sunset', 'ocean', 'coffee', 'galaxy', 'gry', 'gryr', 'gryw', 'day', 'paper'];
+export const SHOWK = ['miku', 'gry', 'cut', 'hallk', 'sign', 'pir', 'bug', 'toy', 'pixel', 'win', 'gold', 'club'];
 export const own = () => { const o = state.set.own || ['#1d2433', '#ff9e5e']; return brew(o[0], o[1]); };
 export const swatch = id => { const l = id === 'own' ? own() : LOOKS[id][1]; if (Array.isArray(l)) return l; const c = l.split(' '); return [c[0], c[9], c[12]]; };
 export const isDay = id => { const l = id === 'own' ? own() : LOOKS[id][1]; return lum(Array.isArray(l) ? l[0] : l.slice(0, 7)) > .55; };

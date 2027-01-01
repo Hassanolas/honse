@@ -34,7 +34,7 @@ import { FRIENDS } from './build.js';
 import { pages, card } from './album.js';
 
 const how = { win: 'You won', checkmated: 'Lost by checkmate', timeout: 'Lost on time', resigned: 'You gave up', abandoned: 'Somebody left', agreed: 'A draw', draw: 'A draw', stalemate: 'Stalemate', repetition: 'A draw', insufficient: 'A draw' };
-const wl = g => (g.res === 'win' ? 'win' : /draw|agreed|stalemate|repetition|insufficient/.test(g.res) ? '' : 'loss');
+export const wl = g => (g.res === 'win' ? 'win' : /draw|agreed|stalemate|repetition|insufficient/.test(g.res) ? '' : 'loss');
 const when = t => { const d = new Date(t > 1e12 ? t : t * 1000), n = Math.round((new Date().setHours(12, 0, 0, 0) - new Date(d).setHours(12, 0, 0, 0)) / 864e5); return n < 1 ? 'today' : n === 1 ? 'yesterday' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }); };
 /** how often, in words */
 export const often = (s, n) => { const k = s / Math.max(1, n); return k >= 1.4 ? 'Again and again' : k >= .75 ? 'In almost every game' : k >= .35 ? 'In every second game' : 'Now and then'; };
@@ -56,14 +56,14 @@ export function games(host, o, nav) {
   return { destroy() { on = false; clearInterval(tk); } };
 }
 /** the newest match, from here or from chess.com */
-function lastOne(d) { const a = state.games[state.games.length - 1], r = d && d.games.length ? d.games[d.games.length - 1] : null; if (a && (!r || a.at >= r.date * 1000)) return fetchGame(a.id).then(g => g || r); return r ? Promise.resolve(r) : null; }
+export function lastOne(d) { const a = state.games[state.games.length - 1], r = d && d.games.length ? d.games[d.games.length - 1] : null; if (a && (!r || a.at >= r.date * 1000)) return fetchGame(a.id).then(g => g || r); return r ? Promise.resolve(r) : null; }
 /** its three most important moments, in the order they happened */
 function lastCard(g) {
   const W = whichGame(g), b = botById(g.bot), my = g.steps.map((s, i) => [s, i]).filter(([s]) => s.turn === g.me), weigh = s => (s.c === 'brilliant' ? 9 : BAD.includes(s.c) && s.c !== 'inaccuracy' ? 1 + s.loss + (s.drop || 0) / 40 : 0), K = my.filter(([s]) => weigh(s) > 0).sort((x, y) => weigh(y[0]) - weigh(x[0])).slice(0, 3).sort((x, y) => x[1] - y[1]), r = wl(g);
   const pos = []; let p = new Pos(g.fen || START); for (const s of g.steps) { const m = p.find(s.uci); if (!m) break; p = s.fx ? new Pos(s.fx) : p.play(m); pos.push([p, m]); }
   return `<div class="lmh"><i class="rs ${r}">${icon(r === 'win' ? 'check' : r ? 'x' : 'minus')}</i><div><h2>Your last match</h2><p>${b ? `Against ${b.name}` : 'On chess.com'}, ${W.when}. ${r === 'win' ? 'You won!' : r ? `${how[g.res] || 'You lost'}.` : 'A draw.'}</p></div></div>${K.length ? `<div class="lmk">${K.map(([s, i]) => (pos[i] ? `<button data-do="lmo" data-x="${i}"><span class="mn">${mini(pos[i][0].fen(), { flip: g.me === 'b', last: [pos[i][1].from, pos[i][1].to] })}</span>${badge(s.c)}<b>${CLASS[s.c].name}</b><small>${esc(s.why ? s.why.head : '')}</small></button>` : '')).join('')}</div>` : '<p>No big mistake of yours in this one!</p>'}<div class="row wrap">${K.some(([s]) => s.c !== 'brilliant') ? `<button class="b p" data-do="lmf">${can(g) ? `${icon('graduation-cap')}My lesson` : `${icon('rotate-ccw')}Fix them`}</button>` : ''}<button class="b" data-do="lmg">${icon('eye')}See the game</button></div>`;
 }
-const ends = new WeakMap(), endOf = g => { if (!ends.has(g)) { let p = new Pos(g.fen || START); for (const s of g.steps) p = onward(p, s) || p; ends.set(g, p.fen()); } return ends.get(g); };
+const ends = new WeakMap(); export const endOf = g => { if (!ends.has(g)) { let p = new Pos(g.fen || START); for (const s of g.steps) p = onward(p, s) || p; ends.set(g, p.fen()); } return ends.get(g); };
 
 /** the page behind the pink door: the moments again, and the three things that cost the most */
 export function mistakes(host, o, nav) {

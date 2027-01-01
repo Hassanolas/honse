@@ -5,7 +5,9 @@ const DRAWN = ['draw', 'agreed', 'repetition', 'stalemate', 'insufficient', '50m
 /** won, drawn or lost, for games from here and from chess.com */
 export const how = g => (g.res === 'win' ? 'w' : DRAWN.includes(g.res) ? 'd' : 'l');
 const six = () => ({ p: 0, n: 0, b: 0, r: 0, q: 0, k: 0 });
-export const empty = () => ({ n: 0, w: 0, d: 0, l: 0, cc: 0, mv: 0, by: six(), walk: six(), took: six(), ch: 0, mate: 0, cas: 0, pro: 0, H: Array(24).fill(0), op: {}, long: null, quick: null, best: null, worst: null });
+export const empty = () => ({ n: 0, w: 0, d: 0, l: 0, cc: 0, mv: 0, by: six(), walk: six(), took: six(), ch: 0, mate: 0, cas: 0, pro: 0, H: Array(24).fill(0), op: {}, long: null, quick: null, best: null, worst: null, sq: Array(64).fill(0), gone: Array(64).fill(0), sg: {}, M: Array.from({ length: 12 }, () => [0, 0, 0]), who: {}, run: 0, at: [] });
+/** a square seen from the side of the player: 0 is always the corner at the bottom left */
+const mineSq = (s, me) => (me === 'b' ? 63 - s : s);
 /** the same shape for every game. t: when it was over */
 export const shape = g => ({ t: g.at || g.date * 1000, me: g.me, r: how(g), who: g.bot && g.bot !== 'chesscom' ? g.bot : '', cc: !g.bot || g.bot === 'chesscom', f: g.fen || (g.start && g.start.fen) || START, S: (g.steps && g.steps.length ? g.steps : g.moves) || [], op: g.opening && g.opening[1] ? g.opening[1].split(/[:,]/)[0].trim() : '' });
 
@@ -22,20 +24,28 @@ export function add(T, x) {
   for (const s of g.S) {
     const m = P.find(s.uci); if (!m) break; const Q = P.play(m);
     if (P.turn === g.me) {
-      const k = typeOf(m.piece), mate = Q.inCheck() && !Q.moves().length; n++; T.mv++; T.by[k]++; T.walk[k] += dist(m.from, m.to); if (m.cap) T.took[k]++; if (Q.inCheck()) T.ch++; if (mate) T.mate++; if (m.castle) T.cas++; if (m.promo) T.pro++;
+      const k = typeOf(m.piece), mate = Q.inCheck() && !Q.moves().length; n++; T.mv++; T.by[k]++; T.walk[k] += dist(m.from, m.to); if (m.cap) T.took[k]++; if (Q.inCheck()) T.ch++; if (mate) T.mate++; if (m.castle) T.cas++; if (m.promo) T.pro++; T.sq[mineSq(m.to, g.me)]++; if (s.c) T.sg[s.c] = (T.sg[s.c] || 0) + 1;
       const at = () => { const a = Math.max(0, L.length - BEFORE); return { f: a < L.length ? L[a][0] : P.fen(), pre: L.slice(a).map(y => y[1]), u: s.uci, me: g.me, who: g.who, t: g.t, c: s.c, mate: mate ? 1 : 0 }; };
       const v = shine(s, P, m, Q, mate); if (v > 0 && (!T.best || v > T.best.v)) T.best = { v, ...at() };
       if (s.c === 'blunder' && s.loss > (T.worst ? T.worst.v : .2)) T.worst = { v: s.loss, ...at(), why: s.why ? { head: s.why.head, text: s.why.text, ar: (s.why.ar || []).filter(a => a[2] !== 'green') } : null, b: s.bestUci || '' };
     }
+    else if (m.cap && typeOf(m.cap) !== 'k') T.gone[mineSq(m.to, g.me)]++;
     L.push([P.fen(), s.uci]); P = Q;
   }
-  if (!n) return false; T.n++; T[g.r]++; if (g.cc) T.cc++; T.H[new Date(g.t).getHours()]++;
+  if (!n) return false; T.n++; T[g.r]++; if (g.cc) T.cc++; T.H[new Date(g.t).getHours()]++; T.M[new Date(g.t).getMonth()]['wdl'.indexOf(g.r)]++; if (g.who) { const w = (T.who[g.who] = T.who[g.who] || [0, 0]); w[0]++; if (g.r === 'w') w[1]++; }
   if (g.op) { const o = (T.op[g.op] = T.op[g.op] || { n: 0, w: 0, u: [] }); o.n++; if (g.r === 'w') o.w++; const u = g.S.slice(0, 8).filter((s, i, a) => a.slice(0, i + 1).every(y => y.c === 'book')).map(s => s.uci); if (u.length > o.u.length && g.f === START) { o.u = u; o.me = g.me; } }
-  const e = { n, who: g.who, t: g.t, r: g.r }; if (!T.long || n > T.long.n) T.long = e; if (g.r === 'w' && (!T.quick || n < T.quick.n)) T.quick = e; return true;
+  const e = { n, who: g.who, t: g.t, r: g.r }; if (!T.long || n > T.long.n) T.long = e; if (g.r === 'w' && (!T.quick || n < T.quick.n)) T.quick = e; return P.fen();
 }
 /** all games of one year. old: the numbers of games that are not kept any more */
-export function tally(games, Y, old = null) { const T = old ? { ...empty(), ...JSON.parse(JSON.stringify(old)) } : empty(), seen = new Set(); for (const g of games) { if (!g) continue; const t = g.at || g.date * 1000, k = Math.round(t / 1000); if (new Date(t).getFullYear() !== Y || seen.has(k)) continue; seen.add(k); add(T, g); } return T; }
+export function tally(games, Y, old = null) { const T = old ? { ...empty(), ...JSON.parse(JSON.stringify(old)), at: [] } : empty(), seen = new Set(); for (const g of games) { if (!g) continue; const t = g.at || g.date * 1000, k = Math.round(t / 1000); if (new Date(t).getFullYear() !== Y || seen.has(k)) continue; seen.add(k); const e = add(T, g); if (e) T.at.push([t, how(g), e, g.me]); }
+  T.at.sort((a, b) => a[0] - b[0]); let r = 0; for (const [, w] of T.at) { r = w === 'w' ? r + 1 : 0; T.run = Math.max(T.run, r); } return T; }
 
+/** every game there is, no matter which year */
+export function total(games, olds = []) { const T = empty(), seen = new Set(); for (const g of games) { if (!g) continue; const t = g.at || g.date * 1000, k = Math.round(t / 1000); if (seen.has(k)) continue; seen.add(k); const e = add(T, g); if (e) T.at.push([t, how(g), e, g.me]); } for (const o of olds) { for (const k of ['n', 'w', 'd', 'l', 'mv', 'ch', 'mate', 'cas', 'pro']) T[k] += o[k] || 0; for (const k of ['by', 'walk', 'took', 'sg']) for (const x in o[k] || {}) T[k][x] = (T[k][x] || 0) + o[k][x]; for (const k of ['sq', 'gone', 'H']) (o[k] || []).forEach((n, i) => { T[k][i] += n; }); } T.at.sort((a, b) => a[0] - b[0]); let r = 0; for (const [, w] of T.at) { r = w === 'w' ? r + 1 : 0; T.run = Math.max(T.run, r); } return T; }
+/** the square a piece of the player landed on most often: [square from their side, how often] */
+export const spotOf = T => T.sq.reduce((b, n, i) => (n > b[1] ? [i, n] : b), [0, 0]);
+/** the month with the most games: [month, games] */
+export const monthOf = T => T.M.reduce((b, m, i) => { const n = m[0] + m[1] + m[2]; return n > b[1] ? [i, n] : b; }, [0, 0]);
 /** the piece that took the most. gives back [type, how many] */
 export const worker = T => Object.entries(T.took).sort((a, b) => b[1] - a[1] || VAL[b[0]] - VAL[a[0]])[0];
 /** the hour around which most games were played, with the hours next to it */

@@ -478,6 +478,7 @@ js/brain.js
 js/build.js
 js/cast.js
 js/chains.js
+js/charts.js
 js/chess.js
 js/chesscom.js
 js/clock.js
@@ -487,6 +488,7 @@ js/coach.js
 js/crew.js
 js/days.js
 js/design.js
+js/dock.js
 js/drills.js
 js/duel.js
 js/duo.js
