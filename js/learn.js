@@ -1,5 +1,5 @@
 // The course: the page with all chapters, and the lesson player.
-import { $, $$, el, esc, icon, clicks, wait, pick, plural, toast, calm } from './ui.js';
+import { $, $$, el, esc, icon, clicks, wait, pick, plural, toast, calm, sheet } from './ui.js';
 import { Pos, START, sq, typeOf, other, result } from './chess.js';
 import { COURSE } from '../data/course.js';
 import { Stage, Explorer } from './stage.js';

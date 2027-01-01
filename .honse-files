@@ -573,8 +573,13 @@ js/mirror.js
 js/moments.js
 js/moods.js
 js/move.js
+js/mull.js
 js/music.js
 js/mygames.js
+js/ncart.js
+js/nccards.js
+js/ncrules.js
+js/ncstage.js
 js/neigh.js
 js/net.js
 js/oldbase.js

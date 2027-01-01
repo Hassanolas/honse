@@ -3,6 +3,10 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01zg', t: 'Nobody hangs any more', items: [
+    ['swords', 'Matches go on', 'After a slightly weak move the match could stop. Fixed', ['tower']],
+    ['timer', 'They use their time', 'With a clock they think like people: fast when it is easy, slow when it is hard. Settings can make them quick again', ['settings']],
+  ] },
   { id: '2027-01-01zf', t: 'At the table', items: [
     ['trophy', 'The Cup', 'Eight players, three rounds. Lose once, and you are out', ['cup']],
     ['eye', 'The Park', 'He talks, he is fast, and he cheats. Shout "Hey!" when you see it', ['park']],
