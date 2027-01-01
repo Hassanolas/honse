@@ -10,6 +10,7 @@ data/b3.bin
 data/clock.json
 data/course.js
 data/gambits.js
+data/names.js
 data/neigh.json
 data/openings.json
 data/puzzles.json
@@ -522,6 +523,7 @@ js/dock.js
 js/drills.js
 js/duel.js
 js/duo.js
+js/ease.js
 js/engine.js
 js/fight.js
 js/film.js

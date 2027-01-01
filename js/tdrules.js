@@ -33,13 +33,13 @@ export const ORDERS = {
   pin: { n: 'Pin', s: 'Whoever a bishop hits stands still for a moment.', ic: 'chess-bishop' },
   chain: { n: 'Pawn chain', s: 'A pawn that is protected by a pawn hits twice as hard.', ic: 'chess-pawn' },
   early: { n: 'Short way up', s: 'Pawns become something better after 8 instead of 14.', ic: 'chevrons-up' },
-  battery: { n: 'Battery', s: 'A rook or a queen with another one behind it on the same line is a third faster.', ic: 'zap' },
+  battery: { n: 'Battery', s: 'Two on one line: a rook or queen with another one behind it hits 3 times instead of 2.', ic: 'zap' },
   milk: { n: 'Warm milk', s: 'One more eye may open.', ic: 'milk' },
   purse: { n: 'Under the pillow', s: '4 points, right now.', ic: 'coins' },
   crumbs: { n: 'Crumbs in the bed', s: 'Every dream leaves one crumb more.', ic: 'cookie' },
   wind: { n: 'Draught', s: 'The first five squares of the road are slower for them.', ic: 'wind' },
   legs: { n: 'Long legs', s: 'Everybody may make two moves between the hours.', ic: 'footprints' },
-  guard: { n: 'Back to back', s: 'Whoever is protected twice is a fifth faster.', ic: 'shield' },
+  guard: { n: 'Back to back', s: 'Whoever two of yours protect hits 5 times instead of 4.', ic: 'shield' },
   castle: { n: 'Castling', s: 'Once every hour: swap a rook with any other piece, in the middle of everything.', ic: 'arrow-left-right' },
   light: { n: 'Night light', s: 'Sheets can be caught everywhere.', ic: 'lamp' },
   queen: { n: 'Her good side', s: 'The next queen costs 6.', ic: 'crown' },
@@ -85,7 +85,7 @@ export function castle(G, a, b) { if (!G.up.castle || G.swap || a.t !== 'R' && b
 export const needK = G => (G.up.early ? 8 : 14); export const ready = (G, m) => m.t === 'P' && m.k >= needK(G);
 export function promote(G, m, t) { if (!ready(G, m)) return false; m.t = t; m.k = 0; m.st = 0; m.c = MEN[t].c; m.cd = 4; return true; }
 /** how fast a piece is, with everything that helps */
-export function pace(G, m) { let c = MEN[m.t].cd * (1 - .14 * m.st); if (G.up.battery && 'RQ'.includes(m.t) && rays(G, m.t, m.x, m.y, m.side).some(r => { const o = manAt(G, ...r[r.length - 1]); return o && !o.out && (o.t === 'Q' || o.t === 'R' && (o.x === m.x || o.y === m.y)); })) c *= .7; if (G.up.guard && guards(G, m).length > 1) c *= .8; return Math.max(3, Math.round(c)); }
+export function pace(G, m) { let c = MEN[m.t].cd * (1 - .14 * m.st); if (G.up.battery && 'RQ'.includes(m.t) && rays(G, m.t, m.x, m.y, m.side).some(r => { const o = manAt(G, ...r[r.length - 1]); return o && !o.out && (o.t === 'Q' || o.t === 'R' && (o.x === m.x || o.y === m.y)); })) c *= 2 / 3; if (G.up.guard && guards(G, m).length > 1) c *= .8; return Math.max(3, Math.round(c)); }
 
 /** the next hour: who comes, and when. a wave is a text: "p8 r4" and after a slash the other road */
 export const wave = (G, i = G.hour) => { const W = G.L.waves[i]; if (!W) return []; return W.split('/').flatMap((part, road) => part.trim().split(/\s+/).filter(Boolean).map(s => { const m = /^([a-zCMK])(\d*)(?:@(\d+))?(?:~(\d+))?$/.exec(s); return { t: m[1], n: +(m[2] || 1), at: +(m[3] || 0) * 10, gap: +(m[4] || (m[1] === 'r' ? 7 : 12)), road }; })); };

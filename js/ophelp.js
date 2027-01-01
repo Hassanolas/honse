@@ -17,13 +17,16 @@ export const SAY = { ask: 'What is your answer?', next: 'What is your next move?
 /** how often a new move is shown before she only asks: once for somebody who wants to find things alone */
 const TWICE = () => (seeks() ? 1 : 2);
 const short = k => { let h = 5381; for (const c of k) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
-let T = null;
-function tree() {
-  if (T) return T; T = { w: new Map(), b: new Map() };
-  for (const r of REP) for (const l of r.lines) { let p = new Pos(); l.moves.split(' ').forEach((s, i) => { const m = p.parse(s), M = T[r.me]; if (p.turn === r.me && !M.has(p.key())) M.set(p.key(), { uci: m.uci, n: (l.n && l.n[i + 1]) || '' }); p = p.play(m); }); }
-  for (const [mv, name, them, us, a] of AGAINST) { let p = new Pos(); for (const s of mv.split(' ')) p = p.play(p.parse(s)); T[p.turn].set(p.key(), { uci: p.parse(a).uci, name, them, us }); }
+let T = null, G9 = null;
+function* growing() {
+  const T = { w: new Map(), b: new Map() };
+  for (const r of REP) for (const l of r.lines) { let p = new Pos(); l.moves.split(' ').forEach((s, i) => { const m = p.parse(s), M = T[r.me]; if (p.turn === r.me && !M.has(p.key())) M.set(p.key(), { uci: m.uci, n: (l.n && l.n[i + 1]) || '' }); p = p.play(m); }); yield; }
+  for (const [mv, name, them, us, a] of AGAINST) { let p = new Pos(); for (const s of mv.split(' ')) p = p.play(p.parse(s)); T[p.turn].set(p.key(), { uci: p.parse(a).uci, name, them, us }); yield; }
   return T;
 }
+function tree() { if (T) return T; G9 = G9 || growing(); let r; do r = G9.next(); while (!r.done); return (T = r.value); }
+/** ahead of time and in small bites, so the first move of a match doesn't have to wait for it */
+export async function warmTree() { G9 = G9 || growing(); while (!T) { const r = G9.next(); if (r.done) { T = r.value; return; } await new Promise(f => setTimeout(f, 12)); } }
 /** does this game get any? */
 export const fits = g => on() && g.coach && !g.clk && !g.cfg.rule && !g.cfg.start && !g.cfg.prac && g.oph !== false && talkOf().id !== 'silent';
 /** for the move that comes now: {arrow, say}, or null. slip: their last move was a mistake */

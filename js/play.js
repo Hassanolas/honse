@@ -55,6 +55,8 @@ const fmt = s => { s = Math.max(0, s); return s < 20 ? s.toFixed(1) : `${Math.fl
 const lose = ['missMate', 'missed', 'order', 'betterPlan', 'earlyQueen', 'worse', 'kingMove', 'weakKing'];
 /** what "Show me" plays for a judged move. The arrow of her explanation is the move she talks about, so that is what has to be seen.
  *  kind 'after': the move that was played, and what it allows. kind 'better': what would have been better. null when there is nothing to see */
+/** a phone gets warm when it thinks ahead too much, and a warm phone is a slow one */
+const HAND = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 export function proof(P, m, why, { best = [], reply = [] } = {}) {
   if (!why) return null; const at = x => (typeof x === 'number' ? nameOf(x) : x), ar = (why.ar || []).map(a => at(a[0]) + at(a[1])), has = l => !!l.length && ar.includes(l[0].slice(0, 4)), chased = () => { const Q = P.play(m), r = reply.length && Q.find(reply[0]); return !!r && Q.play(r).attackers(m.to, Q.turn).length > 0; };
   const good = has(best) ? !has(reply) : has(reply) || (why.k === 'earlyQueen' && chased()) ? false : lose.includes(why.k), line = good ? best : [m.uci, ...reply], min = good ? 1 : 2; if (line.length < min) return null;
@@ -145,8 +147,8 @@ export class Game {
   /** while the player thinks: whatever the coach will need for the moves they are likely to play. then the answer is there at once */
   async ponder(n) {
     const E = engine(), o = { prio: -2, tag: 'pre' }, ok = () => this.on && !this.over && !this.xpl && this.cur === n && !document.hidden, a = await this.look(n); if (!a || !a.lines.length || !ok()) return;
-    await wait(500); if (!ok()) return; const D = await E.look(n.pos.fen(), { depth: 17, time: 1700, multipv: 3, ...o, ...this.may(n) }); if (!D || !ok()) return; if (!n.D && D.lines.length) n.D = D; await threatOf(n.pos, E, { ...o, me: this.me }); if (!ok()) return; const h = await human(this.hist, myLevel()).catch(() => null), L = h ? h.list.filter(x => x.p > .04).slice(0, 5).map(x => x.m) : a.lines.slice(0, 3).map(l => n.pos.find(l.uci));
-    for (const m of L) { const q = m && n.pos.play(m); if (!q || !q.moves().length) continue; if (!ok()) return; const b = await E.look(q.fen(), { depth: 12, multipv: 4, ...o }); if (!b || !ok()) return; if (STRONG.includes(judge(n.pos, m, a.lines, b.lines, { last: n.m || null, prevEp: n.ep || 0, lv: lvOf(state.elo) }).c)) await E.look(q.fen(), { depth: 18, time: 800, multipv: 2, ...o }); }
+    await wait(500); if (!ok()) return; const D = await E.look(n.pos.fen(), { depth: 17, time: 1700, multipv: 3, ...o, ...this.may(n) }); if (!D || !ok()) return; if (!n.D && D.lines.length) n.D = D; await threatOf(n.pos, E, { ...o, me: this.me }); if (!ok()) return; const h = await human(this.hist, myLevel()).catch(() => null), L = h ? h.list.filter(x => x.p > .04).slice(0, HAND ? 2 : 5).map(x => x.m) : a.lines.slice(0, HAND ? 1 : 3).map(l => n.pos.find(l.uci));
+    for (const m of L) { const q = m && n.pos.play(m); if (!q || !q.moves().length) continue; if (!ok()) return; const b = await E.look(q.fen(), { depth: 12, multipv: 4, ...o }); if (!b || !ok()) return; if (!HAND && STRONG.includes(judge(n.pos, m, a.lines, b.lines, { last: n.m || null, prevEp: n.ep || 0, lv: lvOf(state.elo) }).c)) await E.look(q.fen(), { depth: 18, time: 800, multipv: 2, ...o }); }
   }
   danger() { const p = this.cur.pos; if (!this.vision || this.over) return this.b.marks({ extra: {} }); this.b.marks({ extra: { danger: p.hanging(this.me).map(h => h.sq), free: p.hanging(other(this.me)).map(h => h.sq) } }); }
 

@@ -3,6 +3,12 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01zb', t: 'Faster on the phone', items: [
+    ['zap', 'Much less work for your phone', 'Home, Path and matches run smoother and stay cooler', ['home']],
+    ['sparkles', 'The fireworks are over', 'They ran all day and cost the most', ['home']],
+    ['users', 'Two players and puzzle duel', 'New pages, and a race while you solve', ['pass']],
+    ['hand', 'Free board', 'Eight positions to try out', ['free']],
+  ] },
   { id: '2027-01-01za', t: 'Night Ride in 3D', items: [
     ['music-4', 'Night Ride is new', 'A real road, real figures, real light', ['ride']],
     ['map', 'The tour', 'Eight roads, eight songs, three stars each', ['ride']],

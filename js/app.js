@@ -88,7 +88,7 @@ export function apply() {
 }
 // somebody else may be the coach: her name goes away with her
 new MutationObserver(l => { if (!state.set.co) return; for (const m of l) for (const n of m.addedNodes) if (n.nodeType === 1) rename(n); else if (n.nodeType === 3 && n.parentElement && n.nodeValue.includes('Miku')) rename(n.parentElement); }).observe(document.body, { childList: true, subtree: true });
-voice.onTalk(duck); apply(); you(); preload(); setTimeout(book, 2600); if (SITE) import('./site.js'); window.rookie = { nav, state, get view() { return cur; }, get way() { return way.list; } }; // handy for testing
+voice.onTalk(duck); apply(); you(); preload(); setTimeout(book, 2600); setTimeout(() => import('./ophelp.js').then(m => m.warmTree()).catch(() => {}), 5200); if (SITE) import('./site.js'); window.rookie = { nav, state, get view() { return cur; }, get way() { return way.list; } }; // handy for testing
 // phones only count a finished tap
 const up = () => { wake(); voice.wake(); }; for (const e of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(e, up, { capture: true, passive: true });
 voice.load();

@@ -20,9 +20,9 @@ function loop() {
     if (p.k === 'rect') cx.fillRect(-z / 2, -z / 3 * Math.cos(p.t * 9 + p.a), z, z / 1.5 * Math.cos(p.t * 9 + p.a)); else if (p.k === 'star') { cx.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? z * .28 : z; cx.lineTo(r * Math.cos(i * Math.PI / 4), r * Math.sin(i * Math.PI / 4)); } cx.fill(); } else if (p.k === 'px') { cx.rotate(-p.a); const q = Math.max(2, Math.round(z / 3) * 3); cx.fillRect(-q / 2, -q / 2, q, q); } else if (p.k === 'tri') { cx.beginPath(); cx.moveTo(-z * .5, z * .32); cx.lineTo(z * .1, -z * .5); cx.lineTo(z * .5, z * .4); cx.fill(); } else if (p.k === 'leaf') { cx.beginPath(); cx.moveTo(-z * .6, 0); cx.quadraticCurveTo(0, -z * .55, z * .6, 0); cx.quadraticCurveTo(0, z * .55, -z * .6, 0); cx.fill(); } else if (p.k === 'bub') { cx.strokeStyle = p.c; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(0, 0, z / 2, 0, 7); cx.stroke(); } else { cx.beginPath(); cx.arc(0, 0, z / 2, 0, 7); cx.fill(); }
     cx.restore();
   }
-  P = P.filter(p => p.t < p.d); cx.globalAlpha = 1; raf = P.length || R.length || L.length ? requestAnimationFrame(loop) : 0; if (!raf) cx.clearRect(0, 0, W, H);
+  P = P.filter(p => p.t < p.d); cx.globalAlpha = 1; raf = P.length || R.length || L.length ? requestAnimationFrame(loop) : 0; if (!raf) { cx.clearRect(0, 0, W, H); cv.style.display = 'none'; }
 }
-const go = () => { if (!raf) raf = requestAnimationFrame(loop); };
+const go = () => { if (!raf) { cv.style.display = ''; raf = requestAnimationFrame(loop); } };
 export function burst(x, y, colors, n = 18, { v = 5, kind = 'dot', z = 8, g = .16, d = .7 } = {}) { if (!fxOn()) return; ready(); for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = v * (.35 + Math.random()); P.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - v * .3, g, f: .97, a: a, s: (Math.random() - .5) * .3, z: z * (.5 + Math.random()), c: colors[i % colors.length], t: 0, d: d * (.6 + Math.random() * .7), k: kind, shrink: true }); } go(); }
 export function ring(x, y, c, r = 90, w = 7, d = .5) { if (!fxOn()) return; ready(); R.push({ x, y, c, r, w, d, t: 0 }); go(); }
 /** a short light behind something that moved */
