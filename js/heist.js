@@ -14,7 +14,7 @@ export const ST = k => { const F = (state.fun = state.fun || {}); return (F[k] =
 export function shelf(title, n, S, chapters, go) {
   const open = i => i === 0 || S.st[i] || S.st[i - 1] || S.st[i - 2], d = sheet(`<h2 class="h">${title}</h2>${chapters.map(([t, a], k) => { const b = k < chapters.length - 1 ? chapters[k + 1][1] : n; return `<h3 class="h3">${t}</h3><div class="shf3">${Array.from({ length: b - a }, (_, q) => { const i = a + q, s = S.st[i] || 0; return `<button data-i="${i}" class="${s ? 'ok' : ''}${i === S.at ? ' on' : ''}"${open(i) ? '' : ' disabled'}><b>${i + 1}</b><span>${[1, 2, 3].map(j => `<i class="${j <= s ? 'on' : ''}">${icon('star')}</i>`).join('')}</span></button>`; }).join('')}</div>`; }).join('')}`, { cls: 'wide' }); d.root.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b && !b.disabled) { d.close(); go(+b.dataset.i); } });
 }
-export const stars = k => `<span class="st3">${[1, 2, 3].map(j => `<i class="${j <= k ? 'on' : ''}">${icon('star')}</i>`).join('')}</span>`;
+export const stars = k => `<span class="strs3">${[1, 2, 3].map(j => `<i class="${j <= k ? 'on' : ''}">${icon('star')}</i>`).join('')}</span>`;
 /** the frame of a small game with levels: board, words, buttons */
 export const frame = (host, t) => { host.innerHTML = `<div class="ngh mg"><header class="ngt"><button class="b ic1" data-do="leave" aria-label="Leave">${icon('arrow-left')}</button><b>${t}</b><button class="b s mgl" data-do="list">${icon('layout-grid')}<span></span></button></header><div class="ngb"></div><div class="ngs"><div class="mgx"><small class="mgk"></small><b class="mgq"></b><p class="mgp"></p></div><div class="mgu"></div></div><div class="ngc"></div></div>`; };
 

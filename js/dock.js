@@ -3,9 +3,12 @@ import { $, el, esc, icon, clicks, sheet, toast } from './ui.js';
 import { waits } from './resume.js';
 import { mini } from './board.js';
 import { PIC } from './basepics.js';
-import { state, save } from './store.js';
+import { state, save, live } from './store.js';
+import { botById } from './bots.js';
 import { play as snd } from './sound.js';
 
+/** a match shows who sits there and waits */
+const who = x => { const g = x.game && live.get(), b = g && g.cfg && botById(g.cfg.bot); return b ? `<img src="img/bots/${b.id}_neutral.webp" alt="">` : face(x.i); };
 const FRESH = 3 * 864e5, face = i => (i.pic ? `<span class="dkc">${PIC[i.pic] || icon(i.ic || 'play')}</span>` : i.fen ? mini(i.fen, { flip: i.flip }) : `<span class="dkc">${icon(i.ic || 'play')}</span>`);
 /** what is shown: not older than three days, and not the one somebody has hidden */
 export const open = () => waits().filter(x => Date.now() - x.t < FRESH);
@@ -18,7 +21,7 @@ export function openSheet(nav, then = () => {}) {
 /** puts it into the side bar, or on top of the bar at the bottom of a phone. off: this page needs the whole screen, or shows it already */
 export function dock(bar, nav, off = false) {
   const was = $('.dk', bar), L = off ? [] : shown(), x = L[0]; document.body.classList.toggle('dkd', !!x); if (!x) { if (was) was.remove(); return; } const more = L.length - 1, key = `${x.key}:${x.t}:${x.i.s}:${more}`; if (was && was.dataset.k === key) return; const t = x.game ? x.i.t.replace(/^Your game against /, 'Against ') : x.i.t;
-  const d = el(`<div class="dk" data-k="${esc(key)}"><button class="dkb" data-dk="go" title="Go on: ${esc(x.i.t)}"><i class="dkm">${face(x.i)}</i><span class="dkt"><small>Still playing</small><b>${esc(t)}</b><em>${esc(x.i.s)}</em></span><i class="dkp">${icon('play')}<u>Go on</u></i></button><button class="dkx" data-dk="${more ? 'all' : 'hide'}" ${more ? `aria-label="Everything that waits" title="Everything that waits">${more + 1}` : `aria-label="Hide" title="Hide it. It still waits in Games">${icon('x')}`}</button></div>`);
+  const d = el(`<div class="dk" data-k="${esc(key)}"><button class="dkb" data-dk="go" title="Go on: ${esc(x.i.t)}"><i class="dkm">${who(x)}</i><span class="dkt"><small>${x.game ? 'Your move' : 'Go on'}</small><b>${esc(t)}</b><em>${esc(x.i.s)}</em></span><i class="dkp">${icon('play')}</i></button><button class="dkx" data-dk="${more ? 'all' : 'hide'}" ${more ? `aria-label="Everything that waits" title="Everything that waits">${more + 1}` : `aria-label="Hide" title="Hide it. It still waits in Games">${icon('x')}`}</button></div>`);
   if (!was) d.classList.add('in'); if (was) was.replaceWith(d); else { const n = $('.mec', bar); n ? n.before(d) : bar.append(d); }
   d.addEventListener('click', e => { const b = e.target.closest('[data-dk]'); if (!b) return; snd('tap'); if (b.dataset.dk === 'go') return x.go(nav); if (b.dataset.dk === 'all') return openSheet(nav, () => dock(bar, nav)); state.dkh = `${x.key}:${x.t}`; save(); dock(bar, nav); });
 }

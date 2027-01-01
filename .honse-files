@@ -67,6 +67,8 @@ img/board/snow.webp
 img/board/stars.webp
 img/board/storm.webp
 img/board/street.webp
+img/board/string.webp
+img/board/tally.webp
 img/board/tiles.webp
 img/board/walnut.webp
 img/bots/basil_happy.webp
@@ -205,6 +207,7 @@ img/fun/base.webp
 img/fun/ride.webp
 img/fun/solo.webp
 img/fun/td.webp
+img/fun/thread.webp
 img/hero/cool.webp
 img/hero/cool1.webp
 img/hero/cool2.webp
@@ -527,6 +530,7 @@ js/fun.js
 js/fx.js
 js/goal.js
 js/gotham.js
+js/graves.js
 js/grey.js
 js/grid.js
 js/guide.js
@@ -610,7 +614,11 @@ js/tdrules.js
 js/tdstage.js
 js/team.js
 js/think.js
+js/thread.js
+js/threadlv.js
+js/threadrules.js
 js/three.js
+js/tok.js
 js/tower.js
 js/track.js
 js/trail.js

@@ -10,7 +10,7 @@ export const LANDS = [
   { id: 'storm', n: 5, t: 'The dark forest', col: '#5f86ad', bd: 'storm', sg: 'storm', sky: '#0b1018,#26344a 74%', bg: '#1f2a2c', lt: '#1d2530', dk: '#b9dcf5' },
   { id: 'cemetery', n: 13, t: 'The cemetery', col: '#7d8f9c', bd: 'night', sg: 'cemetery', sky: '#0a1020,#2c3c58 74%', bg: '#1f2926', lt: '#3a4048', dk: '#e6ecf0' },
   { id: 'city', n: 3, t: 'City at night', col: '#4b5fd0', bd: 'city', sg: 'city', sky: '#0a0d24,#2a2c66 74%', bg: '#12162c', lt: '#0e1020', dk: '#8ff7ea' },
-  { id: 'maretu', n: 6, t: 'The grey place', col: '#8d8d93', bd: 'concrete', sg: 'maretu', sky: '#3a3a3f,#a3a3a8 74%', bg: '#58585d', lt: '#2a2a2e', dk: '#f3f1ec' },
+  { id: 'maretu', n: 6, t: 'The grey place', col: '#8d8d93', bd: 'tally', sg: 'maretu', sky: '#3a3a3f,#a3a3a8 74%', bg: '#58585d', lt: '#2a2a2e', dk: '#f3f1ec' },
   { id: 'hollow', n: 7, t: 'The black water', col: '#b3162c', bd: 'hall', sg: 'hollow', sky: '#050506,#141418 74%', bg: '#0c0c0f', lt: '#1a1a1e', dk: '#ffffff' },
   { id: 'parade', n: 14, t: 'The parade', col: '#c3122d', bd: 'poster', sg: 'parade', sky: '#1a1216,#4a3038 74%', bg: '#2a2a30', lt: '#16161a', dk: '#f3f0ea' },
   { id: 'sea', n: 4, t: 'Under the sea', col: '#2f9aa8', bd: 'ice2', sg: 'sea', sky: '#0f4a66,#3fa6b4 74%', bg: '#3f8a90', lt: '#1f5a66', dk: '#dff6f2' },

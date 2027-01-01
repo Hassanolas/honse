@@ -3,6 +3,13 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01x', t: 'Strings and stones', items: [
+    ['spline', 'Red Thread', 'Two dolls, one thread. 40 riddles', ['thread']],
+    ['flower-2', 'The graves', 'Everybody who fell for you. After a lost match, and in My games', ['games']],
+    ['guitar', 'A new mood for your coach', 'Emo. Feels everything', ['settings', { tab: 'miku' }]],
+    ['smile', 'Ten new faces', 'Popcorn, a stopwatch, a good book', ['settings', { tab: 'miku' }]],
+    ['layout-grid', 'Two new boards', 'Somebody counted. Red string', ['settings', { tab: 'board' }]],
+  ] },
   { id: '2027-01-01w', t: 'Your coach, your way', items: [
     ['graduation-cap', 'One choice how you learn', 'Quiet, thinks with you, everything, or nobody', ['settings', { tab: 'miku' }]],
     ['target', 'The board talks now', 'Red dot: you lose it there. Gold: you win something', ['settings', { tab: 'miku' }]],

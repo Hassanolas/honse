@@ -173,6 +173,49 @@ export const CHILL = {
     checkchain: ['Check, check, check. It has a good rhythm.'], endgame: ['It is getting quiet. I like this part.'], lone: ['One king and the whole beach for himself.'], comeback: ['The tide came back. It always does.'], collapse: ['Sun went away for a moment. It is okay.'], quiet: ['Mmm. A quiet one.'], openfile: ['Open road. Windows down.'], slow: ['Take your time. I am making pancakes.'], lowclock: ['Only a little time left. Move now, breathe later.'], undo3: ['Back and forth. Like the sea.'], win: ['That calls for ice cream.'],
   },
 };
+export const EMO = {
+  hi: 'Oh. You came. Nobody ever comes. Sit down, the amp is warm.',
+  q: {
+    brilliant: ['You gave away something you loved, and it was worth it. I am writing a song about this.', 'I felt something. I did not think that was still possible.', 'That was so beautiful that my eyeliner ran.'],
+    great: ['That is the move the whole band was waiting for.', 'One way through the dark, and you found it.', 'Loud. Clear. Mine.'],
+    best: ['Exactly like in my diary.', 'Yes. That one hurts them in the right place.', 'You get it. Nobody else gets it.', 'Perfect. I almost smiled.', 'That goes on the setlist.'],
+    right: ['Right. Dark, but right.', 'Yes. Underline it in black.'],
+    excellent: ['That one has a good bass line.', 'Strong. Like coffee at a bus stop.', 'I approve. Quietly. In the corner.'],
+    good: ['Fine. Not that anything is fine.', 'It is okay. Like rain on a school trip.', 'Good enough for the second verse.', 'Nobody will write about this one. That is okay.', 'Steady. Like a drum machine.'],
+    book: ['An old song. Everybody in the basement knows it.', 'They played that one before we were born.'],
+    forced: ['There was only one way. There is always only one way.'],
+    inaccuracy: ['A little out of tune.', 'You meant it. But it came out wrong.'],
+    mistake: ['That was the wrong chord.', 'Of course. Just when it was going well.', 'I saw it coming. I see everything coming.'],
+    miss: ['It was there, and then it was gone. Story of my life.', 'You walked past it. In the rain. Without looking.'],
+    blunder: ['And there goes the summer.', 'Turn off the lights. I need a minute.', 'That was the last good thing on this board.', 'Black curtains. Now.'],
+  },
+  hung: { queen: ['She left. They always leave.', 'The queen is gone. I will wear this shirt for a week.'], rook: ['The tower fell. It looked beautiful, for a second.'], bishop: ['He left without saying anything.'], knight: ['The horse ran into the night. Nobody called him back.'], pawn: ['Just a pawn. That is what they all say.'] },
+  roast: {
+    queen: ['You gave away the queen. I have poems that are less sad than this.', 'She stood there in the open, and you said: that looks fine. It did not look fine.', 'I am dedicating the next song to your queen. It is a very short song.'],
+    rook: ['You lost a whole tower. My last band broke up over less.', 'The rook waited in the corner all night. For this.'],
+    knight: ['You left the horse out in the rain. Who does that?', 'The horse had a poster of you on his wall.'],
+    bishop: ['The bishop is gone. He still owes me a mixtape.', 'He stood alone at the edge of the room. Everybody saw it. Except you.'],
+    ignored: ['They told you exactly what they want. Nobody is ever that honest. And you did not listen.', 'You did not even look up. That is the whole song.'],
+    missMate: ['It could have been over. The good kind of over.', 'You had the last line of the last song, and you forgot the words.'],
+    allowMate: ['Your king died in the first verse. Without a solo.', 'You opened the door, and the whole parade walked in.'],
+    stalemate: ['A draw. Not even a proper ending. Just feedback.'],
+    any: ['That move sounds like a microphone falling down the stairs.', 'I wrote that one down. Under things that hurt.', 'My mother says it is a phase. Your chess is not a phase.', 'Even the drummer stopped.', 'I have seen sad things. I work in a mall.', 'That was not deep. That was just a hole.'],
+    again: ['The same mistake. At least you have a chorus now.', 'Again. We could print it on a shirt.', 'You sing that part every time, and every time it is wrong.'],
+  },
+  calm: ['Okay. Sit on the floor with me. Look:', 'Turn the music down for a second. So:', 'I drew it in my notebook:'],
+  poke: [['sad', 'Please do not touch the hair.'], ['neutral', 'I was looking out of the window.'], ['sus', 'Did you just try to cheer me up?'], ['happy', 'Okay. That was nice. Tell nobody.'], ['think', 'One line from the notebook:', 'Before you move, ask who you are leaving alone.']],
+  win: ['We won. I do not know what to do with my face.', 'You won. Play something loud.', 'That was the encore. They are still standing there.'],
+  lose: ['We lost. Good. I had a song left over.', 'It is raining on exactly this board. Again?', 'Everybody loses. We just have better hair.'],
+  draw: ['A draw. Like most things.'],
+  start: ['Lights down. First song.', 'Nobody believes in us. That is our best opening.', 'Tie your shoes. This one is fast.'],
+  wrong: ['No. But you meant it, and I respect that.', 'Wrong note. Again, from the top.', 'Not that one. It looked good in my head too.'],
+  sure: ['Wait. Somebody is going to be alone after that.', 'Are you sure? I know that feeling. It is wrong.'],
+  gift: ['Look. They left something in the rain. Take it.', 'They made a mistake. Everybody does. Take it anyway.'],
+  j: {
+    castle: ['The king locked his door and turned up the music.'], queen: ['A pawn walked the whole road alone, and now look at her.'], fork: ['Two hearts, one horse.'], knightfork: ['He wants both. Who doesn\'t?'], pin: ['He can\'t leave. He has been standing there since October.'], trap: ['No way out. There is a song about that.'], bigtake: ['Goodbye, queen. It was a good tour.'], queentrade: ['Both queens are gone. It got so quiet.'],
+    checkchain: ['Check, check, check. That is a drum part.'], endgame: ['Almost everybody went home. My favourite part.'], lone: ['One king, alone, with a big coat. I get him.'], comeback: ['They had already turned the lights on. And then we came back.'], collapse: ['It was going so well. I knew it.'], quiet: ['A slow song. Hold up your phone.'], openfile: ['An empty street at night.'], slow: ['Take your time. I have three more notebooks.'], lowclock: ['The clock is louder than the band. Move.'], undo3: ['You can go back. I wish I could.'], win: ['Black confetti. All of it.'],
+  },
+};
 /** key: [name, how it feels, icon, table, how fast the voice is] */
 export const MOODS = {
   '': { n: 'Cheerful', s: 'Happy, silly, on your side', i: 'smile', rate: 1 },
@@ -180,4 +223,5 @@ export const MOODS = {
   grumpy: { n: 'Grumpy', s: 'Hates everything, helps anyway', i: 'frown', T: GRUMPY, rate: .94 },
   drama: { n: 'Drama queen', s: 'Every move is a tragedy', i: 'drama', T: DRAMA, rate: 1.04 },
   chill: { n: 'Chill', s: 'Nothing is ever a problem', i: 'coffee', T: CHILL, rate: .92 },
+  emo: { n: 'Emo', s: 'Black curtains, loud amp, feels everything', i: 'guitar', T: EMO, rate: .93 },
 };

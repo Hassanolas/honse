@@ -13,7 +13,7 @@ import { rich, words, squares } from './say.js';
 import { speak, hush, onTalk, on as voiceOn, canSpeak, wake, load, warm } from './voice.js';
 import { state, save } from './store.js';
 
-const MOODS = ['neutral', 'happy', 'talk', 'point', 'think', 'shock', 'scream', 'facepalm', 'sad', 'cry', 'sus', 'angry', 'hype', 'mind', 'thumb', 'oops', 'wow', 'snap'], BG = { snap: 'dark', shock: 'pink', scream: 'pink', oops: 'pink', angry: 'pink', sad: 'blue', cry: 'blue', hype: 'gold', mind: 'gold', wow: 'gold' };
+const MOODS = ['wait', 'watch', 'hope', 'neutral', 'happy', 'talk', 'point', 'think', 'shock', 'scream', 'facepalm', 'sad', 'cry', 'sus', 'angry', 'hype', 'mind', 'thumb', 'oops', 'wow', 'snap'], BG = { snap: 'dark', shock: 'pink', scream: 'pink', oops: 'pink', angry: 'pink', sad: 'blue', cry: 'blue', hype: 'gold', mind: 'gold', wow: 'gold' };
 export const HON = { mood: 'neutral' };
 /** a figure for cards and heroes */
 export const figure = (m, c = '', who = 'miku') => `<div class="bod ${c}">${who === 'miku' ? coachImg(co(), m, 'fim') : `<img class="fim${who === 'honse' ? ' hav' : ''}" src="${pic(who, m)}" alt="" draggable="false">`}</div>`;
@@ -54,9 +54,9 @@ export class Miku {
   /** her mouth while the sound plays */
   flap(on) { clearInterval(this.fl); const c = co(), k = this.key || face(c, this.now || 'neutral'); this.open(false); if (!on || !flaps(c, k)) return; paint(this.im2, c, k, 1); let t = false; this.fl = setInterval(() => this.open(t = !t), 130); }
   /** her eyes close for a moment now and then, while nothing else happens */
-  blink() { clearTimeout(this.bkT); this.bkT = setTimeout(async () => { if (!this.root.isConnected) return; const k = this.key, idle = () => this.key === k && !this.cam.classList.contains('talking'); if (!calm() && k === 'neutral' && !document.hidden && !document.body.dataset.boss && idle()) { const ok = await paint(this.im2, co(), 'blink', 1); if (ok && idle()) { this.open(true); await wait(135); } if (idle()) this.lips(); } this.blink(); }, 2300 + Math.random() * 3800); }
+  blink() { clearTimeout(this.bkT); this.bkT = setTimeout(async () => { if (!this.root.isConnected) return; const k = this.key, idle = () => this.key === k && !this.cam.classList.contains('talking'); if (!calm() && k === 'neutral' && Date.now() - (this.since || 0) < 24e3 && !document.hidden && !document.body.dataset.boss && idle()) { const ok = await paint(this.im2, co(), 'blink', 1); if (ok && idle()) { this.open(true); await wait(135); } if (idle()) this.lips(); } else if (!calm() && !document.hidden && !document.body.dataset.boss && this.over !== false && idle()) { /* nothing happens for a long time: she finds something to do */ const t = Date.now() - (this.since || Date.now()); if (t > (this.now === 'wait' ? 5e4 : 24e3)) { if (this.now === 'wait') this.now = ''; this.mood('wait'); } } this.blink(); }, 2300 + Math.random() * 3800); }
   mood(m, big = false) {
-    if (!MOODS.includes(m)) m = 'neutral'; if (this.now !== m) { this.now = m; clearInterval(this.fl); this.key = face(co(), m); paint(this.img, co(), this.key); this.lips(); if (!calm()) this.act(m); this.cam.dataset.bg = BG[m] || ''; }
+    if (!MOODS.includes(m)) m = 'neutral'; if (this.now !== m) { this.now = m; this.since = Date.now(); clearInterval(this.fl); this.key = face(co(), m); paint(this.img, co(), this.key); this.lips(); if (!calm()) this.act(m); this.cam.dataset.bg = BG[m] || ''; }
     this.cam.classList.toggle('big', !!big && fxOn()); clearTimeout(this.bt); if (big) this.bt = setTimeout(() => this.cam.classList.remove('big'), 1700);
   }
   /** what the body does with a feeling. slow and small: everything quicker looks like flicker */

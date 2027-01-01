@@ -8,6 +8,7 @@ import { burst, ring, shake, fxOn, confetti } from './fx.js';
 import { play as snd } from './sound.js';
 import { pic } from './cast.js';
 import { src } from './board.js';
+import * as TOK from './tok.js';
 
 const last = {}, turn = (k, l) => { const o = l.filter(x => !(last[k] || []).includes(x)), x = (o.length ? o : l)[Math.floor(Math.random() * (o.length || l.length))]; last[k] = [...(o.length ? last[k] || [] : []), x]; return x; }; // never the same one twice in a row
 const TEAL = '#39f0e2', PINK = '#ff5fa8', GOLD = '#ffd35a', RED = '#f0453a';
@@ -147,10 +148,11 @@ const X = {
   async back(S) { const w = el('<div class="sun"></div>'); S.S.append(w); snd('win'); w.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(-100%)' }], { duration: 1300, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }); await S.nap(350); S.text('COMEBACK!', '#b07a00', { size: .9, step: 34 }); await S.nap(1300); },
 };
 
+if (TOK) { B.live = TOK.live; M.split = TOK.split; Object.assign(X, { aura: TOK.aura, pov: TOK.pov, yep: TOK.yep, cap: TOK.cap }); }
 let running = null;
 /** play one. kind: brilliant | mate | fork | line | disc | trap | take | crown | castle | back. resolves when it is over */
 export async function moment(b, kind, d = {}) {
-  if (!fxOn() || document.hidden || running || !b.root.isConnected) return false; const S = running = new Scene(b); const over = Promise.race([(async () => { if (kind === 'brilliant') { const k = d.force || (/ROO/.test(d.t || '') ? 'shout' : d.piece && typeOf(d.piece) === 'n' && !last.kn ? 'gallop' : turn('b', ['slam', 'stage', 'freeze', 'gallop', 'edit'])); last.kn = k === 'gallop'; await B[k](S, { t: 'BRILLIANT!!', ...d }); } else if (kind === 'mate') await M[d.force || turn('m', ['fall', 'bolt', 'blast', 'cut', 'table', 'toss', 'lights', 'edit'])](S, d); else await X[kind](S, d); })().catch(() => {}), wait(6000)]);
+  if (!fxOn() || document.hidden || running || !b.root.isConnected) return false; const S = running = new Scene(b); const over = Promise.race([(async () => { if (kind === 'brilliant') { const k = d.force || (/ROO/.test(d.t || '') ? 'shout' : d.piece && typeOf(d.piece) === 'n' && !last.kn ? 'gallop' : turn('b', ['slam', 'stage', 'freeze', 'gallop', 'edit', ...(state.set.refs === 'off' ? [] : ['live'])])); last.kn = k === 'gallop'; await B[k](S, { t: 'BRILLIANT!!', ...d }); } else if (kind === 'mate') await M[d.force || (d.n && d.n <= 14 && !last.split && state.set.refs !== 'off' ? (last.split = 1, 'split') : 0) || turn('m', ['fall', 'bolt', 'blast', 'cut', 'table', 'toss', 'lights', 'edit'])](S, d); else await X[kind](S, d); })().catch(() => {}), wait(6000)]);
   await over; running = null; S.end(); if (kind === 'mate') { if (last.toss === d.k) { const p = b.els.get(d.k); if (p) p.style.visibility = 'hidden'; last.toss = null; } else b.lay(d.k); } return true;
 }
 let later = 0;
@@ -162,6 +164,6 @@ export const ALL = { brilliant: Object.keys(B), mate: Object.keys(M), small: Obj
 export function fits(P, n, before) {
   const m = n.m, w = n.why || {}, k = w.kinds || [], top = k[0], A = (w.ar || []).map(a => a.slice(0, 2).map(v => (typeof v === 'string' ? sq(v) : v)));
   if (m.promo) return ['crown', { s: m.to, piece: n.pos.b[m.to] }]; if (before && before.wa < .3 && n.wa > .62) return ['back', {}]; if (m.cap && 'qr'.includes(typeOf(m.cap)) && ['free', 'up', 'pinnedDef', 'count', 'recapture'].includes(top) && (typeOf(m.cap) === 'q' || top !== 'recapture') && typeOf(m.piece) !== typeOf(m.cap)) return ['take', { s: m.to, piece: m.cap }];
-  if (top === 'fork' && A.length > 1) return ['fork', { s: m.to, to: A.map(a => a[1]).slice(0, 3) }]; if (top === 'skewer' && w.sq && w.sq.length > 1) return ['line', { from: m.to, front: w.sq[0], back: w.sq[1], t: 'SKEWER!' }]; if (top === 'pin' && A[0] && w.sq && w.sq.length > 1) return ['line', { from: A[0][0], front: w.sq[0], back: w.sq[1], t: 'PIN!' }];
+  if (m.cap && top === 'free' && 'nb'.includes(typeOf(m.cap)) && state.set.refs !== 'off' && Math.random() < .3) return ['cap', { s: m.to }]; if (top === 'fork' && A.length > 1) return ['fork', { s: m.to, to: A.map(a => a[1]).slice(0, 3) }]; if (top === 'skewer' && w.sq && w.sq.length > 1) return ['line', { from: m.to, front: w.sq[0], back: w.sq[1], t: 'SKEWER!' }]; if (top === 'pin' && A[0] && w.sq && w.sq.length > 1) return ['line', { from: A[0][0], front: w.sq[0], back: w.sq[1], t: 'PIN!' }];
   if (top === 'disc' && A[0]) return [state.set.refs !== 'off' && Math.random() < .45 ? 'kiss' : 'disc', { from: A[0][0], to: A[0][1] }]; if (top === 'trap' && w.sq && w.sq.length) return ['trap', { s: w.sq[0] }]; if (m.castle) return ['castle', { s: m.to }]; return null;
 }

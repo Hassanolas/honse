@@ -36,7 +36,7 @@ const made = () => { const m = STAMP.match(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/); 
 const TABS = [['look', 'palette', 'Design'], ['board', 'layout-grid', 'Board'], ['miku', 'message-circle', 'Coach'], ['sound', 'volume-2', 'Sound'], ['me', 'user', 'You']]; let tab = 'look';
 const sq = id => { const b = BOARDS[id]; return b[3] ? `background:url(img/board/${id}.webp) 0 0/800% 800%` : `background:linear-gradient(90deg,${b[1]} 50%,${b[2]} 0)`; };
 /** the face that shows a mood */
-const MOODF = { '': 'happy', evil: 'evil', grumpy: 'grump', drama: 'cry', chill: 'cool' };
+const MOODF = { '': 'happy', evil: 'evil', grumpy: 'grump', drama: 'cry', chill: 'cool', emo: 'sad' };
 /** four squares of a board, the way they really look */
 const thumb = (id, c = '') => { const b = BOARDS[id]; return `<i class="bth ${c}" style="${b[3] ? `background:url(img/board/${id}.webp) 0 0/400% 400%` : `background:conic-gradient(${b[2]} 25%,${b[1]} 0 50%,${b[2]} 0 75%,${b[1]} 0)`}"></i>`; };
 
