@@ -3,6 +3,12 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01w', t: 'Your coach, your way', items: [
+    ['graduation-cap', 'One choice how you learn', 'Quiet, thinks with you, everything, or nobody', ['settings', { tab: 'miku' }]],
+    ['target', 'The board talks now', 'Red dot: you lose it there. Gold: you win something', ['settings', { tab: 'miku' }]],
+    ['skull', 'One brutal level', 'With a switch for the bad words', ['settings', { tab: 'miku' }]],
+    ['eye', 'Four new ways to look', 'In matches, puzzles and your old games', ['games']],
+  ] },
   { id: '2027-01-01v', t: 'The Path, deeper', items: [
     ['map', 'Air, and things close to you', 'Scroll and see', ['path']],
     ['footprints', 'You can see where Honse walked', 'And somebody sits on the road', ['path']],

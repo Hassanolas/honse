@@ -55,11 +55,13 @@ export function wish(q) {
   return undo || keep || ((best || hint) && q.length <= 70) ? { undo, keep, then: best ? 'best' : hint ? 'hint' : null } : null;
 }
 
+/** a question that the board can answer better than words: which way to look */
+export const lookFor = q => { const s = q.toLowerCase(); if (q.length > 64 || /\b(why|if|explain|best|better)\b/.test(s)) return ''; return /\b(they want|their plan|their threat|threat(en)?s?)\b/.test(s) ? 'want' : /\b(danger|hanging|can be taken|can take me|attacked)\b/.test(s) ? 'danger' : /\b(unprotected|loose|alone|protected|protects?)\b/.test(s) ? 'alone' : /\bweak (squares?|spots?)|holes?\b/.test(s) ? 'holes' : /\bking\b.*\bsafe|safe\b.*\bking|king'?s? room\b/.test(s) ? 'room' : /\b(develop|undeveloped|sleep|at home)\w*/.test(s) ? 'sleep' : /\b(knight|horse)s?\b.*\b(go|jump|reach)\b/.test(s) ? 'jumps' : /\b(control|space|who rules)\b/.test(s) ? 'rule' : ''; };
 export class AskBar {
   constructor(host, st, ctx) {
     this.st = st; this.ctx = ctx; this.chat = []; this.busy = null; const tryit = () => { const c = this.ctx(); if (c && c.tryit) c.tryit(); };
-    if (FRIENDS) { host.classList.add('solo'); host.innerHTML = `<button class="b tryb" type="button" aria-label="Show a move">${icon('hand')}<span>Show Miku a move</span></button>`; $('.tryb', host).onclick = tryit; return; } ready();
-    host.innerHTML = `<form class="askl"><input type="text" maxlength="400" placeholder="Ask Miku anything…" aria-label="Ask Miku anything" autocomplete="off" enterkeyhint="send"><button class="sn" aria-label="Send">${icon('send')}</button></form><button class="b tryb" type="button" aria-label="Show a move">${icon('hand')}<span>Show a move</span></button>`;
+    if (FRIENDS) { host.classList.add('solo'); host.innerHTML = `<button class="b tryb" type="button" aria-label="Show a move">${icon('hand')}<span>Show a move</span></button><button class="b lkb" type="button" aria-label="Look at the board">${icon('eye')}<span>Look</span></button>`; $('.tryb', host).onclick = tryit; $('.lkb', host).onclick = () => st.look(); return; } ready();
+    host.innerHTML = `<form class="askl"><input type="text" maxlength="400" placeholder="Ask Miku anything…" aria-label="Ask Miku anything" autocomplete="off" enterkeyhint="send"><button class="sn" aria-label="Send">${icon('send')}</button></form><button class="b tryb" type="button" aria-label="Show a move">${icon('hand')}<span>Show a move</span></button><button class="b lkb" type="button" aria-label="Look at the board" title="Ways to look at the board">${icon('eye')}</button>`; $('.lkb', host).onclick = () => st.look();
     this.input = $('input', host); { const I = $('input', host), fit = () => { const n = coName(); I.placeholder = I.clientWidth < 165 ? (n.length > 8 ? 'Ask…' : `Ask ${n}…`) : `Ask ${n} anything…`; }; if (globalThis.ResizeObserver) new ResizeObserver(fit).observe(I); } $('form', host).onsubmit = e => { e.preventDefault(); wake(); const q = this.input.value.trim(); if (!q) return this.input.focus(); this.input.value = ''; if (innerWidth <= 860) this.input.blur(); this.ask(q); };
     $('.tryb', host).onclick = tryit;
   }
@@ -70,7 +72,7 @@ export class AskBar {
   }
   /** a question from outside, like a ready-made button */
   async ask(q) {
-    if (this.busy) this.busy.abort(); if (this.st.showing) this.st.stopShow(); const c = this.ctx(); if (!c || !c.pos) return; const w = wish(q), now = w && this.does(c, w); if (now) { this.busy = null; this.chat = []; return now(); } let todo = null, slow = false, dog = 0, give = null; const bark = ms => { clearTimeout(dog); dog = setTimeout(() => { slow = true; if (this.busy) this.busy.abort(); if (give) give(new Error('slow')); }, ms); };
+    if (this.busy) this.busy.abort(); if (this.st.showing) this.st.stopShow(); const c = this.ctx(); if (!c || !c.pos) return; const lk = !this.st.nolook && !c.secret && lookFor(q); if (lk) { this.busy = null; if (this.st.lens === lk) this.st.lens = ''; return this.st.look(lk); } const w = wish(q), now = w && this.does(c, w); if (now) { this.busy = null; this.chat = []; return now(); } let todo = null, slow = false, dog = 0, give = null; const bark = ms => { clearTimeout(dog); dog = setTimeout(() => { slow = true; if (this.busy) this.busy.abort(); if (give) give(new Error('slow')); }, ms); };
     const b = this.busy = new AbortController(), ro = this.st.ro, head = `“${esc(q.length > 60 ? q.slice(0, 57) + '…' : q)}”`; let free; ro.cur = new Promise(r => { free = r; }); ro.say({ mood: 'think', hon: 'think', head, text: 'Hmm, let me check that on the board…', instant: true, mute: true }); const hold = ro.cur = new Promise(r => { free = r; });
     const over = () => b.signal.aborted || !this.st.root.isConnected, fin = o => { const p = ro.say(o); if (free) free(true); return p; };
     if (!(await ready())) { if (over()) return free(false); this.busy = null; return this.local(q, c, head, free); }

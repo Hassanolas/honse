@@ -2,6 +2,9 @@
 import { state, save } from './store.js';
 import { icon, sheet } from './ui.js';
 import { play as snd } from './sound.js';
+import { talkOf } from './talklevel.js';
+import { coachImg, co } from './cast.js';
+import { EYES, eyeOn } from './lens.js';
 
 /** id: [name, what it means, symbol] */
 export const TEACH = {
@@ -25,10 +28,23 @@ export const HELP = {
 };
 export const helps = () => (HELP[state.set.mh] ? state.set.mh : 'play');
 export const setHelp = k => { state.set.mh = k; save(); };
+/** one choice for all of it: [name, what it means, face, help in a match, after a mistake, how much is explained] */
+export const WAYS = {
+  quiet: ['Quiet', 'Shows it on the board and hardly talks', 'cool', 'play', 'show', 'little'],
+  think: ['Thinks with you', 'Asks questions. You find it yourself', 'think', 'think', 'find', 'normal'],
+  all: ['Explains everything', 'Every move, both sides, with the reasons', 'point', 'warn', 'tell', 'lots'],
+  none: ['Nobody', 'Just you and the board. Mistakes come after the match', '', 'play', 'tell', 'silent'],
+};
+export const way = () => { const s = state.set; if (s.way === 'none') return 'none'; const t = talkOf().id; return Object.keys(WAYS).find(k => k !== 'none' && WAYS[k][3] === helps() && WAYS[k][4] === teach() && WAYS[k][5] === t) || ''; };
+export const setWay = k => { const s = state.set, W = WAYS[k]; if (!W) return; if (k === 'none') s.way = 'none'; else delete s.way; for (const e of ['vsq', 'vat', 'vhg']) delete s[e]; s.mh = W[3]; s.teach = W[4]; s.tl = W[5]; save(); };
+/** the three things that stay on the board by themselves */
+export const eyeList = () => `<div class="eyl">${Object.entries(EYES).map(([k, [t, n]]) => `<div class="set-r"><div><b>${t}</b><div class="note">${n}</div></div><button class="sw" role="switch" aria-checked="${eyeOn(k)}" aria-label="${t}" data-do="eye" data-x="${k}"></button></div>`).join('')}</div>`;
+export const setEye = k => { state.set[k] = eyeOn(k) ? 0 : 1; save(); };
+export const wayList = () => `<div class="wy4">${Object.entries(WAYS).map(([k, [t, n, f]]) => `<button data-do="way" data-x="${k}" aria-pressed="${way() === k}"><span>${f ? coachImg(co(), f) : icon('circle-off')}</span><b>${t}</b><small>${n}</small></button>`).join('')}</div>`;
 /** the choices, wherever they are shown */
 const list = (O, d, now) => `<div class="tlv">${Object.entries(O).map(([k, [t, n, i]]) => `<button data-do="${d}" data-x="${k}" aria-pressed="${now === k}">${icon(i)}<span><b>${t}</b><small>${n}</small></span></button>`).join('')}</div>`;
 export const teachList = () => list(TEACH, 'tch', teach()), helpList = () => list(HELP, 'mh', helps());
-/** both questions in one place: before the first match, and any time from the menu of a match */
+/** the same choice before the first match, and any time from the menu of a match. whoever wants more finds the single parts below */
 export function askHelp(first = false) {
-  return new Promise(done => { const d = sheet(`<h2 class="h">${first ? 'How can I help?' : 'How she helps you'}</h2><h3 class="h3">While you play</h3><div class="hl1">${helpList()}</div><h3 class="h3">When you make a mistake</h3><div class="hl2">${teachList()}</div><button class="b p wide" data-ok>${first ? 'Let\'s go!' : 'Done'}</button>${first ? '<p class="note">You find this again in the menu of every match, and in Settings.</p>' : ''}`, { cls: 'hlp', onClose: () => { setHelp(helps()); setTeach(teach()); done(); } }); d.root.addEventListener('click', e => { if (e.target.closest('[data-ok]')) return d.close(); const b = e.target.closest('[data-do]'); if (!b) return; if (b.dataset.do === 'mh') setHelp(b.dataset.x); else setTeach(b.dataset.x); [...b.parentNode.children].forEach(x => x.setAttribute('aria-pressed', x === b)); snd('select'); }); });
+  return new Promise(done => { const w0 = way() || 'x', body = () => `<h2 class="h">How do you want to learn?</h2>${wayList()}<h3 class="h3">Always on the board</h3>${eyeList()}<details class="mo"><summary>${icon('sliders-horizontal')}Choose the parts yourself</summary><h3 class="h3">While you play</h3><div class="hl1">${helpList()}</div><h3 class="h3">When you make a mistake</h3><div class="hl2">${teachList()}</div></details><button class="b p wide" data-ok>${first ? 'Let\'s go!' : 'Done'}</button>`; if (first && !way()) setWay('think'); const d = sheet(body(), { cls: 'hlp', onClose: () => { setHelp(helps()); setTeach(teach()); done(w0 !== way()); } }); d.root.addEventListener('click', e => { if (e.target.closest('[data-ok]')) return d.close(); const b = e.target.closest('[data-do]'); if (!b) return; const k = b.dataset.do; if (k === 'way') setWay(b.dataset.x); else if (k === 'eye') setEye(b.dataset.x); else { delete state.set.way; if (k === 'mh') setHelp(b.dataset.x); else if (k === 'tch') setTeach(b.dataset.x); } for (const x of d.root.querySelectorAll('[data-do]')) if (x.dataset.do === 'eye') x.setAttribute('aria-checked', eyeOn(x.dataset.x)); else x.setAttribute('aria-pressed', x.dataset.do === 'way' ? way() === x.dataset.x : x.dataset.do === 'mh' ? helps() === x.dataset.x : teach() === x.dataset.x); snd('select'); }); });
 }

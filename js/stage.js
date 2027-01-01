@@ -11,7 +11,7 @@ import { engine } from './brain.js';
 import { state } from './store.js';
 import { ref } from './talk.js';
 import { AskBar } from './ask.js';
-import { see, bar as lensBar, LENS } from './lens.js';
+import { see, bar as lensBar, LENS, eyeOn, safeDot, watch } from './lens.js';
 
 export const badge = (c, x = '') => `<span class="mk ${x}" style="background:${CLASS[c].col}" title="${CLASS[c].name}">${CLASS[c].mark}</span>`;
 export const BAD = ['inaccuracy', 'mistake', 'miss', 'blunder'];
@@ -24,14 +24,16 @@ export class Stage {
     host.innerHTML = ''; this.root = el(`<div class="stage ${cls}${strips ? '' : ' nostrip'}"><header class="hd"><button class="leave" aria-label="Leave">${icon('arrow-left')}</button><span class="sy"></span><div class="ht"><h1></h1><p></p></div><span class="dots"></span><button class="more" aria-label="More">${icon('ellipsis')}</button></header><div class="col"><div class="strip top"></div><div class="mid">${bar && state.set.evb !== 0 ? '<div class="ev" title="Who is winning" aria-hidden="true"><i></i></div>' : ''}<div class="fit"></div></div><div class="strip bot"></div></div><div class="rt"><div class="sc"></div><div class="tb" role="toolbar" aria-label="Tools" hidden></div><div class="ctl"></div><div class="lowr"></div><div class="xtra"></div><div class="mvs" role="list" aria-label="Your moves so far"></div><div class="ask"></div></div></div>`); host.append(this.root);
     this.ro = new Miku($('.sc', this.root)); this.ro.box.addEventListener('click', () => { if (this.showing && this.hurry) this.hurry(); }); this.board = new Board($('.fit', this.root), { onMove, onTap: s => { if (this.held) { this.stopShow(); return true; } return this.onTap && this.onTap(s); } }); this.ctl = $('.ctl', this.root); this.tb = $('.tb', this.root); this.extra = $('.xtra', this.root); this.low = $('.lowr', this.root); this.mvs = $('.mvs', this.root); this.ev = $('.ev', this.root); this.map = {}; this.run = 0;
     clicks(this.root, new Proxy({}, { get: (_, k) => this.map[k] })); $('.leave', this.root).addEventListener('click', () => this.root.dispatchEvent(new CustomEvent('leave', { bubbles: true })));
-    Object.assign(this.map, { look: () => this.look(), lens: k => this.look(k) }); $('.more', this.root).addEventListener('click', e => { e.stopPropagation(); this.openMenu(); }); this.root.addEventListener('ping', e => this.board.ping(e.detail)); if (ask) this.asker = new AskBar($('.ask', this.root), this, ask); else $('.ask', this.root).remove();
+    this.board.onpos = () => { this.lensDraw(false); this.eyesDraw(); }; Object.assign(this.map, { look: () => this.look(), lens: k => this.look(k) }); $('.more', this.root).addEventListener('click', e => { e.stopPropagation(); this.openMenu(); }); this.root.addEventListener('ping', e => this.board.ping(e.detail)); if (ask) this.asker = new AskBar($('.ask', this.root), this, ask); else $('.ask', this.root).remove();
   }
   /** "Look": another way of seeing the board. it stays on while the game goes on. off: this board may not help (a game against a friend) */
   look(k) {
     if (this.nolook || !this.board.pos) return; const B = this.board; if (k === undefined) { if (this.lens) return this.look(''); if (this.helped) this.helped(); return this.say({ mood: 'point', head: 'How do you want to look?', text: '', instant: true, extra: lensBar('') }); }
-    this.lens = k === this.lens ? '' : k; this.lsq = -1; $$('[data-do=look]', this.root).forEach(b => b.classList.toggle('p', !!this.lens)); if (this.helped && this.lens) this.helped(); if (!this.held2) { this.held2 = B.o.onTap; B.o.onTap = s => { if (this.lens === 'count' && B.pos && B.pos.b[s]) { this.lsq = s; this.lensDraw(true); return B.sel < 0 && !B.pos.moves(s).length; } return this.held2(s); }; B.onpos = () => this.lensDraw(false); }
+    this.lens = k === this.lens ? '' : k; this.lsq = -1; $$('[data-do=look]', this.root).forEach(b => b.classList.toggle('p', !!this.lens)); if (this.helped && this.lens) this.helped(); if (!this.held2) { this.held2 = B.o.onTap; B.o.onTap = s => { if (this.lens === 'count' && B.pos && B.pos.b[s]) { this.lsq = s; this.lensDraw(true); return B.sel < 0 && !B.pos.moves(s).length; } return this.held2(s); }; }
     if (!this.lens) { B.lz = null; B.paint(); return this.say({ mood: 'neutral', head: 'Back to normal.', text: '', instant: true, extra: lensBar('') }); } return this.lensDraw(true);
   }
+  /** what stays on the board without a word (js/lens.js). eyes: this board wants it, a match does */
+  eyesDraw() { const B = this.board; if (!this.eyes || this.nolook || !B.pos) { B.safe = null; return; } const me = this.meOf ? this.meOf() : B.flip ? 'b' : 'w'; B.safe = eyeOn('vsq') ? safeDot : null; if (!eyeOn('vat') && !eyeOn('vhg')) return; B.ws = watch(B.pos, me, B.last); if (B.ws.cls.length || B.ws.ar.length) B.paint(); }
   async lensDraw(tell) {
     const B = this.board, P = B.pos, k = this.lens; if (!k || !P) return; if (k === 'want' && tell) this.say({ mood: 'think', head: 'Let me look…', text: '', instant: true, extra: lensBar(k) }); const me = this.meOf ? this.meOf() : B.flip ? 'b' : 'w', r = await see(k, P, me, { sq: this.lsq }); if (this.lens !== k || B.pos !== P) return; B.lz = r; B.paint(); if (tell) return this.say({ mood: k === 'danger' ? 'sus' : 'point', head: r.head, text: r.text, instant: true, extra: lensBar(k) });
   }

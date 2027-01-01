@@ -5,7 +5,7 @@ import { fresh as one } from './said.js';
 import { state } from './store.js';
 import { MOODS } from './moods.js';
 import { NOBODY, SARGE, WISP } from './crew.js';
-import { MX, RX } from './rude.js';
+import { MX, RX, CX, CRX } from './rude.js';
 
 const CREW = { nobody: NOBODY, sarge: SARGE, wisp: WISP, plush: PLUSH };
 export { MOODS };
@@ -13,7 +13,13 @@ export { MOODS };
 export const md = () => (state.set.md && MOODS[state.set.md] ? state.set.md : '');
 /** The Rook's voice was recorded for him, the Sergeant and Nobody, Miku's for everybody else */
 export const LOW = { rook: 1, sarge: 1, nobody: 1 };
-const crew = () => CREW[state.set.co] || null, mood = () => MOODS[md()].T || null, brutal = () => state.set.roast === 'brutal', base = () => (LOW[state.set.co] ? RX : MX);
+const crew = () => CREW[state.set.co] || null, mood = () => MOODS[md()].T || null, brutal = () => roastOf() === 'brutal', low = () => LOW[state.set.co];
+/** how mean: kind, mild or brutal. the old one in the middle went into brutal */
+export const roastOf = () => (['kind', 'mild'].includes(state.set.roast) ? state.set.roast : 'brutal');
+/** with real swear words? only when somebody chose brutal themselves, and it can be switched off alone */
+export const swears = () => brutal() && (state.set.swr ?? (state.set.roast === 'brutal' ? 1 : 0)) !== 0;
+/** the mean tables of this coach, the ones that come more often first */
+const hard = () => { const C = crew(), sw = swears(), own = low() ? [RX, CRX] : [MX, CX]; return C ? (sw ? [C.rude, C.roast, own[1]] : [C.roast, own[1]]) : sw ? own : [own[1]]; };
 
 const fresh = l => one(l);
 /** one line out of the tables that have some for it. get: table -> list, L: the tables, the first ones come more often */
@@ -22,21 +28,22 @@ const mine = get => from([mood(), crew()], get), sure = l => (typeof l === 'stri
 
 /** what the coach says first about a move. null: the old lines are fine */
 export function quip1(c, piece) {
-  const bad = ['inaccuracy', 'mistake', 'miss', 'blunder'].includes(c); if (brutal() && bad) { const C = crew(); if (C && c !== 'inaccuracy' && Math.random() < .7) return from([C.rude], t => t.any); if (!C || state.set.co === 'wisp') { const t = from([base()], t => t.q[c]); if (t) return C ? t + ' Sorry!' : t; } }
+  const bad = ['inaccuracy', 'mistake', 'miss', 'blunder'].includes(c); if (brutal() && bad) { const C = crew(), sorry = C && state.set.co === 'wisp' ? ' Sorry!' : ''; if (C && c !== 'inaccuracy' && Math.random() < .7) return from(hard().slice(0, 2), t => t.any); const t = from(hard(), t => t.q && t.q[c]); if (t) return t + sorry; }
+  if (brutal() && !bad && state.set.rdg && Math.random() < .8) { const t = from(hard(), t => t.good); if (t) return t; }
   if (piece && (c === 'blunder' || c === 'mistake')) { const t = mine(t => t.hung[piece]); if (t && Math.random() < .75) return t; } return mine(t => t.q[c]);
 }
 /** a roast for a really stupid blunder. k: what went wrong, piece: what it cost, level: how many there were in this game */
 export function roast1(k, piece, level = 0) {
   const key = k === 'missMate' || k === 'allowMate' || k === 'stalemate' ? k : piece && piece !== 'pawn' ? piece : k === 'ignored' ? 'ignored' : 'any', C = crew(); let T;
-  if (brutal()) { const R = C ? [C.rude, C.rude, mood() && mood().roast] : [base(), base(), mood() && mood().roast], q = level >= 2 && Math.random() < .4 ? 'again' : key; T = from(R, t => t[q]) || from(R, t => t.any); if (C && state.set.co === 'wisp' && Math.random() < .35) T = from([MX], t => t[q] || t.any) + ' Sorry!'; return T; }
+  if (brutal()) { if (!C && !swears() && Math.random() < .35) return null; const R = [...hard(), mood() && mood().roast], q = level >= 2 && Math.random() < .4 ? 'again' : key; T = from(R, t => t[q]) || from(R, t => t.any); if (C && state.set.co === 'wisp' && Math.random() < .35) T = from([swears() ? MX : CX], t => t[q] || t.any) + ' Sorry!'; return T; }
   const q = level >= 2 && Math.random() < .45 ? 'again' : key; return mine(t => t.roast[q]) || mine(t => t.roast.any);
 }
-export const calm1 = () => (brutal() && Math.random() < .8 ? from([crew() ? crew().rude : base(), mood() || crew()], t => t.calm) : null) || mine(t => t.calm);
+export const calm1 = () => (brutal() && Math.random() < .8 ? from([...hard(), mood() || crew()], t => t.calm) : null) || mine(t => t.calm);
 /** win, lose, draw, start, wrong, gift, sure: one line, or null */
-export const say1 = k => { if (brutal() && ['win', 'lose', 'sure'].includes(k)) { const t = from([crew() ? crew().rude : base()], t => t[k]); if (t && (k === 'sure' || Math.random() < .8)) return t; } return mine(t => sure(t[k])); };
+export const say1 = k => { if (brutal() && ['win', 'lose', 'sure'].includes(k)) { const t = from(hard(), t => sure(t[k])); if (t && (k === 'sure' || Math.random() < .8)) return t; } return mine(t => sure(t[k])); };
 export const poke1 = () => { const T = mood() || crew(); return T ? T.poke : null; };
 /** how the coach says hello, right after you chose them */
-export const hi1 = () => { const T = mood(), C = crew(); return C ? C.hi : T ? T.hi : null; }; export const moodHi = () => (mood() ? mood().hi : null); export const rudeHi = () => (crew() ? crew().rude : base()).on;
+export const hi1 = () => { const T = mood(), C = crew(); return C ? C.hi : T ? T.hi : null; }; export const moodHi = () => (mood() ? mood().hi : null); export const rudeHi = () => (swears() ? (crew() ? crew().rude : low() ? RX : MX) : low() ? CRX : CX).on;
 /** a small remark about something that happens on the board. undefined: this coach takes the old jokes, null: nothing to say */
 export function joke1(ev) { const T = [mood(), crew()].filter(Boolean); if (!T.length) return undefined; const l = T.map(t => t.j[ev]).find(Boolean); return l ? fresh(l) : crew() || Math.random() > .3 ? null : undefined; }
 export const isRude = brutal;
