@@ -15,6 +15,7 @@ data/puzzles.json
 data/repertoire.js
 data/season.js
 data/starts.js
+data/td.bin
 engine/maia.wasm
 engine/source/build-maia.sh
 engine/source/maia-extract.py
@@ -201,6 +202,7 @@ img/co/wisp_t.webp
 img/fun/base.webp
 img/fun/ride.webp
 img/fun/solo.webp
+img/fun/td.webp
 img/hero/cool.webp
 img/hero/cool1.webp
 img/hero/cool2.webp
@@ -451,6 +453,7 @@ img/set/toy-gold.webp
 img/set/toy-ink.webp
 img/set/toy-mask.webp
 img/set/toy-pix.png
+img/td.webp
 img/toon/bB.svg
 img/toon/bK.svg
 img/toon/bN.svg
@@ -597,8 +600,10 @@ js/strip.js
 js/tale.js
 js/talk.js
 js/talklevel.js
+js/td.js
 js/tdlv.js
 js/tdrules.js
+js/tdstage.js
 js/team.js
 js/think.js
 js/three.js

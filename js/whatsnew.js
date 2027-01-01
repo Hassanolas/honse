@@ -3,6 +3,10 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-01s', t: 'Let Him Sleep', items: [
+    ['moon', 'A new big game', 'Something walks to the king\'s bed. Your pieces stay awake', ['td']],
+    ['eye', 'Twelve nights', 'And one without a morning', ['td']],
+  ] },
   { id: '2027-01-01r', t: 'New clothes for everything', items: [
     ['layout-grid', 'Every tab looks new', 'One scene, one button, fewer boxes', ['puzzles']],
     ['map', 'The lands grow together', 'No more borders on the Path', ['path']],

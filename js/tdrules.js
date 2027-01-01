@@ -90,7 +90,7 @@ export function pace(G, m) { let c = MEN[m.t].cd * (1 - .14 * m.st); if (G.up.ba
 /** the next hour: who comes, and when. a wave is a text: "p8 r4" and after a slash the other road */
 export const wave = (G, i = G.hour) => { const W = G.L.waves[i]; if (!W) return []; return W.split('/').flatMap((part, road) => part.trim().split(/\s+/).filter(Boolean).map(s => { const m = /^([a-zCMK])(\d*)(?:@(\d+))?(?:~(\d+))?$/.exec(s); return { t: m[1], n: +(m[2] || 1), at: +(m[3] || 0) * 10, gap: +(m[4] || (m[1] === 'r' ? 7 : 12)), road }; })); };
 export function begin(G) { if (G.run || G.over) return; G.run = true; G.swap = 0; G.hp0 = G.t; G.q = wave(G).flatMap(w => Array.from({ length: w.n }, (_, i) => ({ t: w.t, at: G.t + 6 + w.at + i * w.gap, road: Math.min(w.road, G.L.roads.length - 1) }))).sort((a, b) => a.at - b.at); G.men.forEach(m => { m.new = false; m.cd = Math.min(m.cd, 6); }); }
-const spawn = (G, t, road, i = 0, k = 1) => { const D = DREAMS[t], hp = Math.max(1, Math.round(D.hp * G.hard * k * (G.L.hp || 1))), f = { id: G.id++, t, hp, max: hp, road, i, go: D.sp, still: 0, kick: 0, ph: 0, tm: 0 }; G.foes.push(f); return f; };
+const spawn = (G, t, road, i = 0, k = 1) => { const D = DREAMS[t], hp = Math.max(1, Math.round(D.hp * G.hard * k * (G.L.endless ? 1 + G.hour * .05 : 1 + ((G.L.hp || 1) - 1) * Math.min(1, G.hour / 7)))), f = { id: G.id++, t, hp, max: hp, road, i, go: D.sp, still: 0, kick: 0, ph: 0, tm: 0 }; G.foes.push(f); return f; };
 export const placeOf = (G, f) => G.L.roads[f.road][Math.min(f.i, G.L.roads[f.road].length - 1)];
 /** can this dream be caught where it stands? */
 export const seen = (G, f) => !DREAMS[f.t].veil || G.up.light || light(G, ...placeOf(G, f));
