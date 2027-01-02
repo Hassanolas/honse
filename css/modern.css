@@ -494,6 +494,12 @@ body:has(.oc9) #view.lock{overflow:hidden auto;-webkit-overflow-scrolling:touch}
 .say .w.in{color:inherit}
 .say .pw.w:not(.in) img{visibility:hidden}
 .cam.talking .fw,.fw{animation:none!important;will-change:auto}
+.a9.dim{scale:none;filter:brightness(.62)}.a9{filter:brightness(1);transition:filter .25s}
+.fsy.on,.says,.say3,.hiya,.tx9.ok .go9{animation:none!important}.hiya{transition:none}
+.stage.game{animation:none}
 .say .pw.w.in{color:var(--ink)}
 /* connecting a real AI: three short steps */
 .aist{list-style:none;margin:14px 0 2px;padding:0;display:grid;gap:9px}.aist li{display:flex;gap:11px;align-items:baseline}.aist i{flex:none;width:25px;height:25px;border-radius:50%;background:rgb(var(--ov) / .13);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px}.aist a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px}.ais .row{margin-top:16px}.b.aic9{margin-top:7px;width:100%}
+/* the line on top of a match: the arrow keeps its width, so the title never slides when its words change */
+.hd .leave{flex:none}
+.hav{aspect-ratio:1}

@@ -6,7 +6,7 @@ import { state, save } from './store.js';
 const NEWS = [
   { id: '2027-01-02h', t: 'Quiet screen, loud coaches', items: [
     ['chess-king', 'You always see which colour is yours', 'A small white or black sign next to the title, as long as the board is there. In the one minute games you are always white', ['puzzles']],
-    ['eye', 'Nothing shakes any more', 'Not when you change the tab, and not when somebody talks. Pieces stay still when a coach says their name', ['play']],
+    ['eye', 'Nothing shakes any more', 'Not when you change the tab, and not when somebody talks: only mouths and words move. Settings can bring the hopping back', ['play']],
     ['message-circle', 'The coaches stop repeating themselves', 'More than 500 new lines and wordings, with voices. The line you heard longest ago comes next', ['play']],
     ['flame', 'Blunders get a real roast', 'Every coach insults in their own way, about what just happened. Settings, Coach: pick how mean', ['settings']],
     ['hand', 'Ghosts can move on', 'Draw an arrow, then pull the ghost to its next square. It gets fainter with every step, it can eat and be eaten, and a red ring shows check. Right mouse button, or a long press on the phone', ['play']],

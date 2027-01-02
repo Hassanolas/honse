@@ -45,7 +45,7 @@ import { wall } from './scars.js';
 import { landOf } from './lands.js';
 import { landNow } from './road.js';
 import { trail } from './trail.js';
-import { tower, rooms } from './tower.js';
+import { tower, rooms, openNow } from './tower.js';
 import { learn, lesson } from './learn.js';
 import { opening, openings } from './openings.js';
 import { gotham } from './gotham.js';
@@ -96,10 +96,13 @@ const V = { awards: awardPage, rival: mirror, partner, home, path, album, play: 
 /** pages that need the whole screen. some of them only when a table is taken */
 const lockd = (v, o) => FULL.includes(v) || (v === 'clock' && o && o.m) || (v === 'park' && o && o.who) || (v === 'simul' && o && o.on) || (v === 'masters' && o && o.i);
 let cur = null, name = '', from = '', tab9 = '', lvl9 = 0; const way = trail(view, TAB, (v, o) => nav(v, o, true));
+/** everything a page shows. times don't count: when only those are new, nothing is drawn again */
+const sig9 = () => JSON.stringify(state, (k, v) => (['at', 'pulled', 'last', 'zero'].includes(k) && typeof v !== 'string' ? undefined : v)); let drawn9 = '';
 export function nav(v, o = {}, quiet = false) {
   if (!V[v]) v = 'home'; been(v, o); untoast(300); way.leave(); if (cur && cur.destroy) cur.destroy(); $$(v === name ? '.scrim,.fin' : '.scrim,.fin,.scene').forEach(s => s.remove()); /* a story scene belongs to the page it began on */ name = v; forget(view); drain(view); view.innerHTML = ''; sweep(); view.scrollTop = 0; document.body.classList.remove('scd'); view.className = lockd(v, o) ? 'lock' : ''; voice.hush(); const t0 = TAB[v] || v, t = v === 'me' || v === 'awards' ? v : UP[t0] || t0; from = o.road ? 'path' : o.mode === 'lvl' ? 'levels' : o.mode === 'mine' ? 'mistakes' : o.mode === 'after' ? 'games' : ''; setBoard(boardFor(v, o)); document.body.dataset.par = (v === 'learn' && o.at) || (v === 'openings' && o.rep) ? v : PAR[v] || ''; document.body.dataset.view = v; music(landOf(o.road ? o.road.c : landNow()).id, lockd(v, o) ? 'quiet' : v === 'home' || v === 'path' ? 'full' : 'menu'); $('nav .hcn img').src = pic('honse', 'cool'); chip(v); dock($('nav'), nav, FULL.includes(v) || v === 'clock' || v === 'online' || (v === 'home' && still()[0] && Date.now() - still()[0].t < 18 * 36e5)); $$('nav [data-go]').forEach(b => { const on = b.dataset.go === t; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); b.classList.toggle('up1', !on && PAR[t] === b.dataset.go); });
   try { cur = V[v](view, o, nav) || null; } catch (e) { console.error(e); view.innerHTML = `<div class="page"><h1>Something broke</h1><p class="sub">${esc(e.message)}</p><button class="b p" onclick="location.reload()">Reload</button></div>`; }
   way.enter(v, o, quiet); { const d9 = TAB[v] ? 1 : 0; glide($('nav')); tab9 = t; lvl9 = d9; if (v === 'review' && !o.keep) draws(view.querySelector('.rw-g')); }
+  drawn9 = sig9();
 }
 motionOn(view); onSheet.push(paper9); addEventListener('resize', () => glide($('nav')));
 Stage.extra = () => quick(nav); awardsOn(); newYear(); easeOn(nav, openToday); Stage.quiet = quiet8; airOn(); findOn(nav);
@@ -128,7 +131,7 @@ const unveil = async () => { const b = document.getElementById('boot'); if (!b |
 // pictures of the places people go next, one after the other, when nothing else is going on
 setTimeout(() => { if (navigator.connection && navigator.connection.saveData) return; const L = [...rooms(), ...['play', 'puzzle', 'lessons', 'mistakes', 'openings', 'review'].map(k => `img/board/${k}.webp`)]; let k = 0; const nx = () => { const u = L[k++]; if (!u) return; const i = new Image(); i.onload = i.onerror = () => setTimeout(nx, 30); i.src = u; }; nx(); }, 6500); setTimeout(() => greySoon([...['cool', 'happy', 'hype', 'sad', 'shock'].map(m => pic('honse', m)), ...rooms()]), 900);
 let greeted = false; const greet = async () => { if (greeted || name !== 'home') return; greeted = true; if ((state.hello || 0) < 3) { await intro(); state.hello = 3; save(); if (name === 'home') nav('home', {}, true); } unveil(); if (state.grown === undefined) { state.grown = stage(); save(); } else if (stage() > state.grown) { await evolve(state.grown, stage()); if (name === 'home') nav('home', {}, true); } };
-const news = () => { apply(); if (['home', 'play', 'learn', 'puzzles', 'openings', 'games', 'mistakes', 'me'].includes(name) && !document.querySelector('.scrim,.scene,.evo')) { const y = view.scrollTop; nav(name, { keep: y }, true); view.scrollTop = y; } }, con = connect(news); if (SITE && user()) link(news); else if (SITE) link(news).catch(() => {});
+const news = () => { apply(); const g9 = sig9(); if (g9 === drawn9) return; drawn9 = g9; if (['home', 'play', 'learn', 'puzzles', 'openings', 'games', 'mistakes', 'me'].includes(name) && !document.querySelector('.scrim,.scene,.evo')) { const y = view.scrollTop; nav(name, { keep: y, ...(name === 'play' ? { bot: openNow() } : {}) }, true); view.scrollTop = y; } }, con = connect(news); if (SITE && user()) link(news); else if (SITE) link(news).catch(() => {});
 if (/nohello/.test(location.search)) unveil(); else Promise.race([con, new Promise(ok => setTimeout(ok, 5000))]).then(() => { if (name === 'home') greet(); else unveil(); }); setTimeout(unveil, 7000);
 // chess.com: a new finished game changes the home screen. never while something is being played in here
 addEventListener('cc', e => { const d = e.detail || {}; if (d.done && !document.querySelector('.scrim')) toast(d.done === 1 ? 'Miku looked at your new chess.com game' : 'Miku looked at your new chess.com games'); if (d.done && ['home', 'games'].includes(name) && !document.querySelector('.scrim,.scene,.evo')) { const y = view.scrollTop; nav(name, { keep: y }, true); view.scrollTop = y; } });

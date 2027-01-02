@@ -21,7 +21,7 @@ let mark = null; export function glide(nav) {
 const done = new WeakSet(); let io = null;
 function count(n) { const t = n.textContent, m = /^(\D*)(\d[\d.,]*)(.*)$/.exec(t); if (!m || n.children.length) return; const dec = (/[.,](\d+)$/.exec(m[2]) || ['', ''])[1].length, to = parseFloat(m[2].replace(/,/g, '')); if (!(to > 1) || to > 1e6) return; const t0 = performance.now(), ms = Math.min(900, 320 + to * 4), f = now => { const k = Math.min(1, (now - t0) / ms), v = to * (1 - (1 - k) ** 3); if (!n.isConnected) return; n.textContent = k < 1 ? `${m[1]}${dec ? v.toFixed(dec) : Math.round(v)}${m[3]}` : t; if (k < 1) requestAnimationFrame(f); }; n.style.minWidth = `${n.offsetWidth}px`; requestAnimationFrame(f); }
 const fill = n => n.animate([{ transformOrigin: '0 50%', transform: 'scaleX(0)' }, { transformOrigin: '0 50%', transform: 'none' }], { duration: 720, easing: EASE9 });
-const NUMS = '.nms b,.wn8 b,.fnu b:not([data-n])', BARS = '.wrb u,.hbr9 b,.hrt8 u,.gb>i,.fcm u,.brx u';
+const NUMS = '.nms b,.wn8 b,.fnu b:not([data-n])', BARS = '.wrb u,.hbr9 b,.hrt8 u,.gb>i,.brx u';
 function watch(root) { if (!('IntersectionObserver' in globalThis)) return; io = io || new IntersectionObserver(E => { for (const e of E) if (e.isIntersecting) { io.unobserve(e.target); if (!moves()) continue; if (e.target.matches(BARS)) fill(e.target); else count(e.target); } }, { threshold: .2 }); for (const n of $$(`${NUMS},${BARS}`, root)) if (!done.has(n)) { done.add(n); io.observe(n); } }
 
 // ---------- 7. a window grows out of the thing one pressed, and a finger can pull it down again

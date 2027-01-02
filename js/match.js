@@ -46,7 +46,7 @@ export class Mission {
   constructor(st, g) { this.st = st; this.g = g; this.m = M9(g.k); const h = $('.hd .more', st.root); this.e = el(`<button class="msn" aria-label="Your mission: ${esc(this.m.t)}">${icon(this.m.ic)}<b></b></button>`); h.before(this.e); this.e.addEventListener('click', () => this.tell()); this.last = null; }
   /** steps: everything played so far */
   set(steps, me) {
-    const r = this.r = this.m.look(steps.filter(s => s.turn === me), steps, me), b = $('b', this.e), p = this.last; b.textContent = r.x; b.hidden = !r.x; this.e.classList.toggle('no', !r.ok && !r.open); this.e.classList.toggle('ok', !!r.done); if (p && !calm()) { if (r.bad > p.bad) this.e.animate([0, -6, 6, -4, 4, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 380 }); else if (r.x !== p.x || r.done !== p.done) this.e.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'cubic-bezier(.3,1.2,.5,1)' }); } this.last = r;
+    const r = this.r = this.m.look(steps.filter(s => s.turn === me), steps, me), b = $('b', this.e), p = this.last; b.textContent = r.x; b.hidden = !r.x; this.e.classList.toggle('no', !r.ok && !r.open); this.e.classList.toggle('ok', !!r.done); if (p && !calm() && (r.bad > p.bad || r.x !== p.x || r.done !== p.done)) this.e.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 420 }); this.last = r;
   }
   tell() { const u = this.r || { x: '' }; sheet(`<div class="msw"><span class="sy">${icon(this.m.ic)}</span><div><small>Your mission</small><h2 class="h">${this.m.t}</h2><p>${this.m.how}</p>${u.x || u.done ? `<p class="now">${icon(u.ok || u.open ? 'check' : 'x')}${u.end}</p>` : ''}</div></div>`); }
 }

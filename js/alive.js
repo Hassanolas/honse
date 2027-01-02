@@ -5,6 +5,8 @@ import { calm } from './ui.js';
 import { cut } from './cast.js';
 
 export const aliveOn = () => state.set.alv9 !== 0;
+/** do bodies go along while somebody talks? usually not: only mouths and words move, everything else stands still */
+export const swayOn = () => !!state.set.swy9 && !calm();
 /** the extra faces: one sheet for six people, each has a row */
 const X = ['blink', 'look', 'shock', 'smug', 'sulk'], WHO = ['pip', 'sam', 'dot', 'gus', 'nettie', 'boris', 'vera', 'otto', 'sable', 'mort', 'nova', 'fish', 'rook', 'cond', 'nobody', 'hush', 'basil', 'mare', 'neigh', 'kevin', 'miku', 'rv'], ROWS = 6;
 /** where the face is, for those who carry it higher than the others */
@@ -25,7 +27,7 @@ const MOVE = {
   sad: [[{ transform: 'none' }, { transform: 'translateY(8%)', offset: .5 }, { transform: 'none' }], 1400],
 };
 /** the same small movements for any picture */
-export const go = (e, m) => { const A = MOVE[m]; if (!A || calm() || !e || !e.animate) return; for (const a of e.getAnimations()) a.cancel(); e.animate(A[0], { duration: A[1], easing: 'ease-in-out' }); };
+export const go = (e, m) => { const A = MOVE[m]; if (!A || !swayOn() || !e || !e.animate) return; for (const a of e.getAnimations()) a.cancel(); e.animate(A[0], { duration: A[1], easing: 'ease-in-out' }); };
 
 export class Alive {
   /** root: the stage, id: whose pictures */

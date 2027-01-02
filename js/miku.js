@@ -13,7 +13,7 @@ import { CAST, pic, moodOf, honseLine, stage, co, coName, face, flaps, paint, wa
 import { rich, words, squares } from './say.js';
 import { speak, hush, onTalk, on as voiceOn, canSpeak, wake, load, warm } from './voice.js';
 import { state, save } from './store.js';
-import { aliveOn, go } from './alive.js';
+import { aliveOn, go, swayOn } from './alive.js';
 
 const MOODS = ['wait', 'watch', 'hope', 'neutral', 'happy', 'talk', 'point', 'think', 'shock', 'scream', 'facepalm', 'sad', 'cry', 'sus', 'angry', 'hype', 'mind', 'thumb', 'oops', 'wow', 'snap', 'hint', 'phew'], BG = { snap: 'dark', shock: 'pink', scream: 'pink', oops: 'pink', angry: 'pink', sad: 'blue', cry: 'blue', hype: 'gold', mind: 'gold', wow: 'gold' };
 export const HON = { mood: 'neutral' };
@@ -65,8 +65,8 @@ export class Miku {
   /** and back to you */
   back9() { if (!this.gl) return; clearTimeout(this.glT); this.gl = null; paint(this.img, co(), this.key); }
   mood(m, big = false) {
-    if (!MOODS.includes(m)) m = 'neutral'; if (this.now !== m) { clearTimeout(this.glT); this.gl = null; this.now = m; this.since = Date.now(); clearInterval(this.fl); this.key = face(co(), m); paint(this.img, co(), this.key); this.lips(); if (!calm()) this.act(m, this.key); this.cam.dataset.bg = BG[m] || ''; }
-    this.cam.classList.toggle('big', !!big && fxOn()); clearTimeout(this.bt); if (big) this.bt = setTimeout(() => this.cam.classList.remove('big'), 1700);
+    if (!MOODS.includes(m)) m = 'neutral'; if (this.now !== m) { clearTimeout(this.glT); this.gl = null; this.now = m; this.since = Date.now(); clearInterval(this.fl); this.key = face(co(), m); paint(this.img, co(), this.key); this.lips(); if (swayOn() || m === 'wait' && !calm()) this.act(m, this.key); this.cam.dataset.bg = BG[m] || ''; }
+    this.cam.classList.toggle('big', !!big && fxOn() && swayOn()); clearTimeout(this.bt); if (big) this.bt = setTimeout(() => this.cam.classList.remove('big'), 1700);
   }
   /** what the body does with a feeling. slow and small: everything quicker looks like flicker */
   act(m, k) {
