@@ -165,7 +165,7 @@ export class Trick {
   /** whose trick is on the board right now */
   sub() { return this.id === 'mort' ? COLL[this.s.i % 4] : this.id; }
   get keep() { return { s: this.s, k: this.k }; }
-  chip(first) { const t = this.d.chip ? this.d.chip(this) : '', b = $('b', this.e), old = b.textContent; b.textContent = t; b.hidden = !t; if (!first && old !== t && !calm()) this.e.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.3,1.6,.5,1)' }); }
+  chip(first) { const t = this.d.chip ? this.d.chip(this) : '', b = $('b', this.e), old = b.textContent; b.textContent = t; b.hidden = !t; if (!first && old !== t && !calm()) this.e.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.3,1.2,.5,1)' }); }
   tell() { const d = this.d, L = this.id === 'mort' ? LAST[this.sub()] : null; sheet(`<div class="msw"><span class="sy">${icon(d.ic)}</span><div><small>${esc(this.G.bot.name)}, the last fight</small><h2 class="h">${d.t}</h2><p>${d.how}</p>${L ? `<p class="now">${icon(L.ic)}Right now: ${L.t}. ${L.how}</p>` : ''}<p class="note">The signs on your moves are for normal chess. The trick you have to watch yourself!</p></div></div>`); }
   paint() { const b = this.G.b; if (!b.pos) return; if (this.d.paint) this.d.paint(this, b, this.G.over); this.pin(); }
   pin() { const G = this.G; pins(G.b, this.d.pins && !G.over && !G.xpl && G.b.pos === G.cur.pos ? this.d.pins(this) : []); }

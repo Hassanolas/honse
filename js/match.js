@@ -4,7 +4,8 @@ import { el, $, wait, calm, icon, esc, pick, sheet } from './ui.js';
 import { state, getGame } from './store.js';
 import { victim } from './flavor.js';
 import { YOU } from './you.js';
-import { Fight } from './fight.js';
+import { Fight, CUT } from './fight.js';
+import { BRUSH } from './brush.js';
 import { pic, known } from './cast.js';
 import { diff } from './tower.js';
 import { play as snd, babble } from './sound.js';
@@ -45,7 +46,7 @@ export class Mission {
   constructor(st, g) { this.st = st; this.g = g; this.m = M9(g.k); const h = $('.hd .more', st.root); this.e = el(`<button class="msn" aria-label="Your mission: ${esc(this.m.t)}">${icon(this.m.ic)}<b></b></button>`); h.before(this.e); this.e.addEventListener('click', () => this.tell()); this.last = null; }
   /** steps: everything played so far */
   set(steps, me) {
-    const r = this.r = this.m.look(steps.filter(s => s.turn === me), steps, me), b = $('b', this.e), p = this.last; b.textContent = r.x; b.hidden = !r.x; this.e.classList.toggle('no', !r.ok && !r.open); this.e.classList.toggle('ok', !!r.done); if (p && !calm()) { if (r.bad > p.bad) this.e.animate([0, -6, 6, -4, 4, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 380 }); else if (r.x !== p.x || r.done !== p.done) this.e.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'cubic-bezier(.3,1.6,.5,1)' }); } this.last = r;
+    const r = this.r = this.m.look(steps.filter(s => s.turn === me), steps, me), b = $('b', this.e), p = this.last; b.textContent = r.x; b.hidden = !r.x; this.e.classList.toggle('no', !r.ok && !r.open); this.e.classList.toggle('ok', !!r.done); if (p && !calm()) { if (r.bad > p.bad) this.e.animate([0, -6, 6, -4, 4, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 380 }); else if (r.x !== p.x || r.done !== p.done) this.e.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'cubic-bezier(.3,1.2,.5,1)' }); } this.last = r;
   }
   tell() { const u = this.r || { x: '' }; sheet(`<div class="msw"><span class="sy">${icon(this.m.ic)}</span><div><small>Your mission</small><h2 class="h">${this.m.t}</h2><p>${this.m.how}</p>${u.x || u.done ? `<p class="now">${icon(u.ok || u.open ? 'check' : 'x')}${u.end}</p>` : ''}</div></div>`); }
 }
@@ -61,7 +62,7 @@ let seen = { b: '', t: 0 };
 export const TWO = ['Two against one? I like that!', 'Two brains! I only have one. It is a big one, though.', 'Whisper as much as you like. I hear everything!', 'You two again? Good. Bring snacks.', 'No fighting! Only with me.'];
 export async function versus(st, bot, mission, duo) {
   const F = new Fight(st, bot.pic || bot.id), n = F.layer('vs mt'), sc = duo ? '' : score(bot), t = duo ? pick(TWO) : hello(bot), again = seen.b === bot.id && Date.now() - seen.t < 9e5; seen = { b: bot.id, t: Date.now() };
-  n.innerHTML = `<div class="vsl${duo ? ' duo5' : ''}"><img src="${pic('honse', 'hype')}" alt="">${duo ? `<img class="w5" src="${pic('honse', 'cool')}" alt=""><b>${esc(duo.a)} and ${esc(duo.b)}</b><small>One team</small>` : `<b>Honse</b>${known() ? `<small>Level ${state.elo}</small>` : ''}`}</div><div class="vsr" style="--c:${bot.col}"><img src="${F.face('neutral')}" alt=""><b>${esc(bot.name)}</b><small>${diff(bot)[0]}</small>${t ? '<p class="fsy"></p>' : ''}</div><strong>${sc ? `<i>${sc}</i>` : 'VS'}</strong>${mission ? `<div class="vms">${icon('target')}<span><small>Your mission</small><b>${esc(mission)}</b></span></div>` : ''}`;
+  n.innerHTML = `<div class="vsl${duo ? ' duo5' : ''}"><img src="${pic('honse', 'hype')}" alt="">${duo ? `<img class="w5" src="${pic('honse', 'cool')}" alt=""><b>${esc(duo.a)} and ${esc(duo.b)}</b><small>One team</small>` : `<b>Honse</b>${known() ? `<small>Level ${state.elo}</small>` : ''}`}</div><div class="vsr" style="--c:${bot.col}"><img src="${F.face('neutral')}" alt=""><b>${esc(bot.name)}</b><small>${diff(bot)[0]}</small>${t ? '<p class="fsy"></p>' : ''}</div>${CUT}<strong>${BRUSH()}${sc ? `<i>${sc}</i>` : 'VS'}</strong>${mission ? `<div class="vms">${icon('target')}<span><small>Your mission</small><b>${esc(mission)}</b></span></div>` : ''}`;
   snd(bot.id === 'miku' ? 'boss' : 'start'); let tap; const off = new Promise(r => { tap = r; n.addEventListener('pointerdown', r); }); await Promise.race([wait(calm() ? 150 : 430), off]); if (fxOn()) shake(n, .7); snd('slam');
   const b = $('.fsy', n), talk = async () => { if (!b) return wait(again ? 900 : 1500); b.classList.add('on'); const v = sayAs(bot.pic || bot.id, t); babble(b, t, bot.pic || bot.id, 26, v); const s = await Promise.race([v, wait(700).then(() => 0)]); await wait(Math.max(again ? 900 : 1500, Math.min(2500, (s || t.length * 42) + 300))); };
   await Promise.race([talk(), off]); tap(); n.classList.add('out'); await wait(280); n.remove(); return t;

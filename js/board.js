@@ -64,7 +64,7 @@ export class Board {
     if (m && next.get(m.to)) { const p = next.get(m.to); p.classList.add('top'); setTimeout(() => p.classList.remove('top'), o.slow ? 620 : 260); if (anim && gait() !== 'none') { const ms = o.slow ? 540 : gait() === 'quick' ? 90 : 190, f = this.center(m.from); if (!o.dropped && !show) { const [x0, y0] = this.xy(m.from), [x1, y1] = this.xy(m.to); walk(p, ms, x1 - x0, y1 - y0); } if (!o.quiet && !show && old && !this.rush && !quick) try { touched(this, old, pos, m, o.dropped ? 0 : ms); } catch (e) { /* a board with its own rules */ } if (!o.quiet && !show) setTimeout(() => { if (this.pos === pos) { const [x, y, w] = this.center(m.to); land(x, y, w, o.dropped ? null : f); } }, o.dropped ? 20 : ms - 40); } }
     if (show) { show.p.classList.add('still'); const hit = take(this, show); setTimeout(() => { if (this.pos === pos) this.noise(m, pos, o); }, Math.max(0, hit - 20)); }
     if (m && !o.quiet && !show) { if (o.slow && anim) setTimeout(() => { if (this.pos === pos) this.noise(m, pos, o); }, 400); else this.noise(m, pos, o); }
-    this.paint(); return this;
+    this.nu = m && anim && !o.dropped && !show && gait() !== 'none' ? m.to : -1; this.paint(); return this;
   }
   noise(m, pos, o) {
     const chk = pos.inCheck(), over = !pos.moves().length; snd(m.promo ? 'promote' : chk ? 'check' : m.castle ? 'castle' : m.cap ? 'capture' : 'move'); if (state.set.buzz && navigator.vibrate) try { navigator.vibrate(chk ? [14, 30, 14] : m.cap ? 18 : 8); } catch (e) { /* not here */ }
@@ -72,18 +72,18 @@ export class Board {
     if (chk && !over && !o.slow) startle(this, pos.king(pos.turn));
     if (over && chk && !this.noFall) setTimeout(() => this.fall(pos.king(pos.turn)), o.dropped ? 60 : 230);
   }
-  fall(k) { const p = this.els.get(k); if (!p) return; if (this.act) this.act.end(); crownOff(this, k); const [x, y, w] = this.center(k); shake(this.root, 1.1); ring(x, y, '#f0453a', w * 3, 10, .7); burst(x, y, ['#f0453a', '#ffd35a', '#fff'], 34, { v: w / 9, z: w / 7 }); const t = p.style.transform, a = d => ({ transform: `${t} rotate(${d}deg)` }); p.classList.add('fallen'); if (calm()) p.style.transform = a(86).transform; else p.animate([a(0), { ...a(88), offset: .6 }, { ...a(77), offset: .78 }, a(86)], { duration: 750, easing: 'cubic-bezier(.5,0,.7,1)', fill: 'forwards' }); }
+  fall(k) { const p = this.els.get(k); if (!p) return; if (this.act) this.act.end(); crownOff(this, k); const [x, y, w] = this.center(k); shake(this.root, 1.1); ring(x, y, '#f0453a', w * 3, 10, .7); burst(x, y, ['#f0453a', '#ffd35a', '#fff'], 34, { v: w / 9, z: w / 7 }); const t = p.style.transform, z = this.xy(k)[0] > 5 ? -1 : 1, a = (d, e) => ({ transform: `${t} rotate(${d * z}deg)`, ...(e ? { easing: e } : {}) }); p.classList.add('fallen'); if (calm()) p.style.transform = a(86).transform; else p.animate([a(0, 'ease-out'), { ...a(-9, 'ease-in-out'), offset: .17 }, { ...a(7, 'cubic-bezier(.7,0,.9,.5)'), offset: .34 }, { ...a(88, 'ease-out'), offset: .62 }, { ...a(74, 'ease-in'), offset: .74 }, { ...a(87, 'ease-out'), offset: .86 }, { ...a(83, 'ease-in'), offset: .93 }, a(86)], { duration: 900, fill: 'forwards' }); }
 
   /** a new game begins */
   enter() { if (!arrive(this.els, s => this.xy(s))) return; for (const t of [190, 290, 385, 480]) setTimeout(() => this.root.isConnected && snd('land'), t); }
 
   /** the king stays down, without a show */
-  lay(k) { const p = this.els.get(k); if (!p) return; p.classList.add('fallen', 'still'); this.put(p, k); p.style.transform += ' rotate(86deg)'; }
+  lay(k) { const p = this.els.get(k); if (!p) return; p.classList.add('fallen', 'still'); this.put(p, k); p.style.transform += ` rotate(${this.xy(k)[0] > 5 ? -86 : 86}deg)`; }
 
   // ---- marks
   paint() {
     let h = ''; const Z = this.lz; const put = (s, c, x = '') => { const [a, b] = this.xy(s); h += `<i class="${c}" style="transform:translate(${a * 100}%,${b * 100}%);${x}"></i>`; };
-    if (this.last) for (const s of this.last) put(s, 'last'); if (this.ws && !Z) for (const [s, c] of this.ws.cls) put(s, 'lz ' + c); if (Z) for (const [s, c, x] of Z.cls) put(s, 'lz ' + c, x || '');
+    if (this.last) for (const s of this.last) put(s, s === this.nu ? 'last nu' : 'last'); this.nu = -1; if (this.ws && !Z) for (const [s, c] of this.ws.cls) put(s, 'lz ' + c); if (Z) for (const [s, c, x] of Z.cls) put(s, 'lz ' + c, x || '');
     const x = this.extra; (x.danger || []).forEach(s => put(s, 'danger')); (x.guard || []).forEach(s => put(s, 'guard')); (x.free || []).forEach(s => put(s, 'freeP'));
     for (const l of this.lit) { const [s, c] = Array.isArray(l) ? l : [l, 'orange']; put(s, 'lit', `--c:${COL[c] || c}`); }
     if (this.badge) { const c = CLASS[this.badge.c]; put(this.badge.sq, 'tint', `--c:${c.col}`); }

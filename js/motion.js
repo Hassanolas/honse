@@ -19,10 +19,10 @@ export function enter(view, was, now, back) {
 /** a page that gets its content a moment later: then only the cards come in */
 const later = L => { if (performance.now() > late || !moves()) return; const N = []; for (const m of L) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('.page')) return cascade(n); N.push(n); } for (const n of N.slice(0, 12)) if (n.isConnected) cascade(n.parentElement || n); };
 
-// ---------- 2. the cards of a page come one after the other
+// ---------- 2. the cards of a page rise into their places, all in one short breath
 const CARDS = '.tl3w,.tl3,.mnc,.big9,.lsx>button,.wlg9>button,.mtg9>*,.alg>button,.awg>*,.stc,.hab9,.lmw9,.ls9,.pzt>button,.knd>button,.opc,.sgr>*,.fl';
 function cascade(P) {
-  const L = $$(CARDS, P).filter(n => !n._c9 && !n.parentElement.closest(CARDS) && seen(n, 0)).slice(0, 16); for (const n of L) n._c9 = 1; L.forEach((n, i) => n.animate([{ transform: 'translateY(18px) scale(.975)', opacity: 0 }, { opacity: 1, offset: .5 }, { transform: 'none', opacity: 1 }], { duration: 430, delay: 60 + i * 34, easing: EASE9, fill: 'backwards' }));
+  const L = $$(CARDS, P).filter(n => !n._c9 && !n.parentElement.closest(CARDS) && seen(n, 0)).slice(0, 16); for (const n of L) n._c9 = 1; L.forEach((n, i) => n.animate([{ transform: 'translateY(14px)', opacity: 0 }, { opacity: 1, offset: .55 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: Math.min(5, i) * 16, easing: EASE9, fill: 'backwards' }));
 }
 
 // ---------- 3. the mark of the open tab glides to the next one
@@ -37,12 +37,6 @@ function count(n) { const t = n.textContent, m = /^(\D*)(\d[\d.,]*)(.*)$/.exec(t
 const fill = n => n.animate([{ transformOrigin: '0 50%', transform: 'scaleX(0)' }, { transformOrigin: '0 50%', transform: 'none' }], { duration: 720, easing: EASE9 });
 const NUMS = '.nms b,.wn8 b,.fnu b:not([data-n])', BARS = '.wrb u,.hbr9 b,.hrt8 u,.gb>i,.fcm u,.brx u';
 function watch(root) { if (!('IntersectionObserver' in globalThis)) return; io = io || new IntersectionObserver(E => { for (const e of E) if (e.isIntersecting) { io.unobserve(e.target); if (!moves()) continue; if (e.target.matches(BARS)) fill(e.target); else count(e.target); } }, { threshold: .2 }); for (const n of $$(`${NUMS},${BARS}`, root)) if (!done.has(n)) { done.add(n); io.observe(n); } }
-
-// ---------- 6. a press spreads from the place one touched
-function press(e) {
-  if (e.button || !moves() || !e.target.closest) return; const b = e.target.closest('.b,.tl3,.tb button,.hkb,.seg button,.lsx>button,.hbl9 button,.wbn9,.mnu button'); if (!b || b.disabled || b.closest('.board')) return; const r = b.getBoundingClientRect(), R = Math.hypot(r.width, r.height), w = document.createElement('i'); w.className = 'prs9'; w.setAttribute('aria-hidden', 'true'); w.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(b).borderRadius}`; const c = document.createElement('u'); c.style.cssText = `left:${e.clientX - r.left}px;top:${e.clientY - r.top}px;width:${R * 2}px;height:${R * 2}px`; w.append(c); document.body.append(w);
-  c.animate([{ transform: 'translate(-50%,-50%) scale(0)', opacity: .2 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0 }], { duration: 460, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' }); setTimeout(() => w.remove(), 470);
-}
 
 // ---------- 7. a window grows out of the thing one pressed, and a finger can pull it down again
 let at = [innerWidth / 2, innerHeight / 2, 0];
@@ -71,7 +65,7 @@ function fold(e) { const d = e.target; if (!(d instanceof HTMLDetailsElement) ||
 
 /** once, when the app starts */
 export function motionOn(view) {
-  addEventListener('pointerdown', e => { at = [e.clientX, e.clientY, performance.now()]; press(e); const s = e.target.closest && e.target.closest('summary'); if (s) s.parentNode.dataset.f9 = 1; }, { capture: true, passive: true });
+  addEventListener('pointerdown', e => { at = [e.clientX, e.clientY, performance.now()]; const s = e.target.closest && e.target.closest('summary'); if (s) s.parentNode.dataset.f9 = 1; }, { capture: true, passive: true });
   const ON = '[aria-checked="true"],.on'; addEventListener('click', e => { const s = e.target.closest && e.target.closest('.seg'); if (!s) return; const was = $(ON, s), i = $$('.seg').indexOf(s), j = [...s.children].indexOf(was), n = s.children.length; requestAnimationFrame(() => { let S = s, W = was; if (!s.isConnected) { S = $$('.seg')[i]; if (!S || S.children.length !== n) return; W = S.children[j]; } const now = $(ON, S); if (now) slide(S, W, now); }); }, true); document.addEventListener('toggle', fold, true);
   let q = 0; new MutationObserver(L => { for (const m of L) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList.contains('scrim')) { grow(n); onSheet.forEach(f => f(n)); } if (!q) q = requestAnimationFrame(() => { q = 0; watch(document.body); }); }).observe(document.body, { childList: true }); new MutationObserver(L => { later(L); if (!q) q = requestAnimationFrame(() => { q = 0; watch(view); }); }).observe(view, { childList: true, subtree: true });
 }

@@ -1,4 +1,5 @@
 // What you see when a game is over. A win: a big scene. A loss or a draw: the newspaper of the next morning. The buttons are always there.
+import { BRUSH } from './brush.js';
 import { verdict } from './rival.js';
 import { $, el, esc, icon, wait, calm, pick, hearts } from './ui.js';
 import { pieceImg, mini } from './board.js';
@@ -7,7 +8,7 @@ import { CLASS, noArrow } from './coach.js';
 import { rich, words } from './say.js';
 import { pic, stage, STAGES } from './cast.js';
 import { play as snd } from './sound.js';
-import { confetti, shake, fxOn } from './fx.js';
+import { confetti, shake, fxOn, burst, ring, mid } from './fx.js';
 import { victim } from './flavor.js';
 import { videoCard, funny } from './gotham.js';
 import { state } from './store.js';
@@ -44,13 +45,17 @@ function course(d) {
 }
 function win(d, list, video, order, more, foot) {
   const nums = [[d.acc, 'accuracy', ''], d.prac ? null : [state.elo, `your level${d.delta ? `, ${d.delta > 0 ? '+' : ''}${d.delta}` : ''}`, 't'], d.first && d.floor && !d.prac ? [d.floor, 'new floor!', 'g'] : d.tally && d.tally.w + d.tally.l > 1 ? [`${d.tally.w} : ${d.tally.l}`, `you and ${esc(d.bot.name)}`, 'g'] : null].filter(x => x && x[0] !== null && x[0] !== undefined);
-  return `<div class="fin wn" role="dialog" aria-modal="true" aria-label="You beat ${esc(d.bot.name)}" tabindex="-1"><button class="fcx" data-do="x" aria-label="Back to the board">${icon('x')}</button><div class="fsc"><div class="ry"></div><h1><span>YOU BEAT</span><b>${esc(d.bot.name.toUpperCase())}!</b></h1><img class="fh" src="${hero('hype')}" alt="Honse"><img class="fo" src="img/bots/${d.bot.pic || d.bot.id}_sad.webp" alt="${esc(d.bot.name)}"></div>
+  return `<div class="fin wn" role="dialog" aria-modal="true" aria-label="You beat ${esc(d.bot.name)}" tabindex="-1"><button class="fcx" data-do="x" aria-label="Back to the board">${icon('x')}</button><div class="fsc"><div class="ry"></div><h1><span>YOU BEAT</span><b>${BRUSH()}<i>${esc(d.bot.name.toUpperCase())}!</i></b></h1><img class="fh" src="${hero('hype')}" alt="Honse"><img class="fo" src="img/bots/${d.bot.pic || d.bot.id}_sad.webp" alt="${esc(d.bot.name)}"></div>
     <section class="fpn"><div class="fnu">${nums.map(([v, t, c]) => `<div class="${c}"><b data-n="${v}">${v}</b><small>${t}</small></div>`).join('')}</div>${count(d, order)}${d.prize ? `<div class="prz8"><i class="bth" style="background:conic-gradient(${BOARDS[d.prize.id][2]} 25%,${BOARDS[d.prize.id][1]} 0 50%,${BOARDS[d.prize.id][2]} 0 75%,${BOARDS[d.prize.id][1]} 0)"></i><span><b>${d.prize.first ? `You won: ${esc(d.prize.name)}!` : 'Again!'}</b><small>${d.prize.first ? `A new board, and a crown over their door. ${d.prize.n} of ${d.prize.all}.` : `${d.prize.n} of ${d.prize.all} crowns are yours.`}</small></span></div>` : d.ask ? `<button class="prz8" data-do="last">${icon(d.ask.ic)}<span><b>${esc(d.bot.name)} wants one last fight</b><small>${d.ask.how}</small></span></button>` : ''}${rvBox(d.rv)}${d.prac && !d.prize ? '<p class="note">This was practice, so your level stays the same.</p>' : ''}
     ${course(d)}${d.larp || ''}<div class="fls">${list.map(more).join('')}${d.goal ? `<div class="goal ${d.goal.met ? 'ok' : 'no'}">${icon(d.goal.met ? 'check' : 'target')}<span><b>${d.goal.met ? 'Mission done!' : `Mission: ${d.goal.t}.`}</b> ${d.goal.end}</span></div>` : ''}${video ? `<div class="gvc"><b>${video[0]}:</b>${video[1]}</div>` : ''}</div></section>${foot}</div>`;
 }
 async function party(R, d) {
-  snd('stage'); confetti(150); if (calm()) return; const h = $('h1', R), b = $('h1 b', R), A = { easing: 'cubic-bezier(.2,1.5,.4,1)', fill: 'backwards' };
-  $('.fh', R).animate([{ transform: 'translateY(46%) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 620, ...A }); $('span', h).animate([{ transform: 'scale(3)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: 240, ...A }); b.animate([{ transform: 'scale(4) rotate(-9deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 400, delay: 620, ...A }); $('.fo', R).animate([{ transform: 'translateX(140%) rotate(50deg)' }, { transform: 'none' }], { duration: 620, delay: 1050, ...A }); setTimeout(() => { if (R.isConnected) { snd('slam'); if (fxOn()) shake($('.fsc', R), .8); } }, 780); setTimeout(() => R.isConnected && confetti(110), 1500);
+  snd('stage'); confetti(150); if (calm()) return; const b = $('h1 b', R);
+  const go = (q, F, duration, delay, easing = 'cubic-bezier(.16,.9,.2,1)') => $(q, R).animate(F, { duration, delay, easing, fill: 'backwards' });
+  /* Honse rises, the name is painted, and the other one comes in already falling over */
+  go('.ry', [{ opacity: 0, transform: 'rotate(-26deg) scale(.5)' }, { opacity: 1, transform: 'none' }], 2600, 0); go('.fh', [{ transform: 'translate(-16%,34%) rotate(-7deg) scale(.86)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'translate(0,-2.5%) rotate(1.2deg) scale(1.02)', offset: .72 }, { transform: 'none', opacity: 1 }], 900, 0); go('h1 span', [{ transform: 'translateY(70%) scale(.94,.4)', opacity: 0 }, { transform: 'translateY(-6%) scale(.99,1.06)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], 420, 260); go('h1 b>svg', [{ clipPath: 'inset(-20% 100% -20% 0)' }, { clipPath: 'inset(-20% -6% -20% 0)' }], 420, 560); go('h1 b>i', [{ transform: 'translateX(-9%) skewX(-12deg)', opacity: 0 }, { transform: 'translateX(1%) skewX(2deg)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], 460, 680);
+  go('.fo', [{ transform: 'translateX(120%) rotate(0deg)', easing: 'cubic-bezier(.2,.7,.4,1)' }, { transform: 'translateX(-6%) rotate(-9deg)', offset: .5, easing: 'ease-in-out' }, { transform: 'translateX(2%) rotate(7deg)', offset: .74, easing: 'ease-in-out' }, { transform: 'translateX(-1%) rotate(-2deg)', offset: .9 }, { transform: 'none' }], 1050, 900, 'linear'); setTimeout(() => { if (!R.isConnected) return; snd('slam'); if (!fxOn()) return; const [x, y, w] = mid(b); burst(x, y, ['#ffffff', '#ffe9b0', '#c9ccd2'], 34, { v: w / 44, z: 9, kind: 'star', g: .05, d: 1.1 }); ring(x, y, '#ffffff', w * .8, 9, .8); }, 720); setTimeout(() => R.isConnected && confetti(110), 1500);
+  for (const x of R.querySelectorAll('[data-n]')) x.textContent = x.closest('.t') && d.delta ? +x.dataset.n - d.delta : 0;
   await wait(700); for (const x of R.querySelectorAll('[data-n]')) { const to = +x.dataset.n, t0 = performance.now(), from = x.closest('.t') && d.delta ? to - d.delta : 0, f = t => { const u = Math.min(1, (t - t0) / 1100); x.textContent = Math.round(from + (to - from) * (1 - (1 - u) ** 3)); if (u < 1 && R.isConnected) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 }
 

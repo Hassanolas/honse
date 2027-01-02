@@ -3,6 +3,15 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-02f', t: 'Alive', items: [
+    ['message-circle', 'New faces for the coaches', 'Ten more for every coach and outfit. They look at your move, yawn, giggle, gasp and whisper', ['play']],
+    ['eye', 'Opponents react', 'They look at the board, get nervous, enjoy your mistakes and take a loss badly. Off in Settings if you don\'t like it', ['play']],
+    ['sparkles', 'Old animations redone', 'Brilliant moves, checkmates, captures, the start and the end of a match', ['play']],
+    ['pencil', 'Ink instead of effects', 'Solved puzzles, lessons, answers and beaten opponents: redone with brush strokes. The weak ones are gone', ['puzzles']],
+    ['door-open', 'The Basement: marks', 'Choose what taking a pawn, knight, bishop, rook or queen does, on three levels', ['basement']],
+    ['gift', 'The Basement: doors', 'Every door to a fight shows the reward before you go in', ['basement']],
+    ['link', 'The Basement: pairs and prices', 'Ten pairs of items do more together, and five very strong items cost you something', ['basement']],
+  ] },
   { id: '2027-01-02e', t: 'Your match mistakes', items: [
     ['circle-alert', 'The critical move', 'For every match you didn\'t win: the one move that decided it, and what it gave your opponent', ['mistakes']],
     ['crown', 'How it became their win', 'Step by step, from your mistake to the end', ['mistakes']],

@@ -8,19 +8,20 @@ import { kind } from './setfx.js';
 
 /** all: also the silly ones, plain: only the serious ones, off: the short way from before */
 export const actsOn = () => (calm() || !fxOn() ? 'off' : state.set.acts || 'all');
-const svg = (w, h, s) => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${s}</svg>`, INK = 'stroke="#14181d" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
+const svg = (w, h, s) => `<svg viewBox="-2 -2 ${w + 4} ${h + 4}" aria-hidden="true">${s}</svg>`, INK = 'stroke="#f5f3ee" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
+// black things with a white line around them, and a little red
 const PROP = {
-  anvil: svg(60, 46, `<path d="M6 6h46c0 9-8 12-14 13l-2 9 9 8v6H13v-6l9-8-2-9C10 19 4 14 6 6z" fill="#4a525c" ${INK}/><path d="M12 10h34" stroke="#8b96a3" stroke-width="3" stroke-linecap="round"/>`),
-  glove: svg(60, 46, `<path d="M2 23h22" stroke="#9aa4b0" stroke-width="5"/><path d="M4 16l6 14M11 16l6 14M18 16l6 14" ${INK} fill="none"/><path d="M24 13c6-9 27-10 31 4 3 11-4 20-17 19-10 0-15-4-15-11z" fill="#d3142f" ${INK}/><path d="M30 31c4-5 11-5 14-1" fill="none" ${INK}/>`),
-  cane: svg(70, 30, `<path d="M70 20H22C8 20 4 14 6 8s11-6 12 0" fill="none" stroke="#14181d" stroke-width="9" stroke-linecap="round"/><path d="M70 20H22C8 20 4 14 6 8s11-6 12 0" fill="none" stroke="#c98d4a" stroke-width="5" stroke-linecap="round"/>`),
-  ufo: svg(70, 40, `<path d="M22 20c0-16 26-16 26 0z" fill="#a9e8f0" ${INK}/><path d="M4 23c6-8 56-8 62 0-6 11-56 11-62 0z" fill="#8b96a3" ${INK}/><circle cx="17" cy="24" r="2.600" fill="#ffd34f"/><circle cx="35" cy="26" r="2.600" fill="#ff5a6a"/><circle cx="53" cy="24" r="2.600" fill="#3ddc84"/>`),
-  halo: svg(40, 16, '<ellipse cx="20" cy="8" rx="16" ry="5" fill="none" stroke="#14181d" stroke-width="5"/><ellipse cx="20" cy="8" rx="16" ry="5" fill="none" stroke="#ffd34f" stroke-width="2.600"/>'),
-  bang: svg(20, 40, `<path d="M6 4h8l-2 22H8z" fill="#ffd34f" ${INK}/><circle cx="10" cy="33" r="4" fill="#ffd34f" ${INK}/>`),
-  star: svg(40, 40, '<path d="M20 2l4 14 14 4-14 4-4 14-4-14-14-4 14-4z" fill="#fff"/>'),
-  crown: svg(40, 30, `<path d="M4 25 2 7l10 7 8-12 8 12 10-7-2 18z" fill="#ffd34f" ${INK}/>`),
-  dots: svg(40, 14, '<circle cx="7" cy="7" r="4" fill="#fff" stroke="#14181d" stroke-width="2"/><circle cx="20" cy="7" r="4" fill="#fff" stroke="#14181d" stroke-width="2"/><circle cx="33" cy="7" r="4" fill="#fff" stroke="#14181d" stroke-width="2"/>'),
+  anvil: svg(60, 46, `<path d="M4 8h12V5h38c0 10-9 13-16 14l-2 9 9 7v7H13v-7l9-7-2-8C11 19 5 15 4 8z" fill="#131316" ${INK}/><path d="M19 10h28M18 37h22" stroke="#6d7077" stroke-width="2" stroke-linecap="round"/>`),
+  glove: svg(60, 46, `<path d="M0 24h5l3-8 5 15 5-15 4 8h3" fill="none" stroke="#131316" stroke-width="7" stroke-linejoin="round"/><path d="M0 24h5l3-8 5 15 5-15 4 8h3" fill="none" ${INK}/><path d="M31 15c2-10 25-13 28 5 2 14-7 21-18 21-7 0-10-3-10-8z" fill="#c3122d" ${INK}/><path d="M33 17c-1-10 6-15 12-14 5 1 5 8 1 10-4 1-5 4-5 7" fill="#c3122d" ${INK}/><path d="M23 14h8v22h-8z" fill="#131316" ${INK}/>`),
+  cane: svg(70, 30, '<path d="M69 20H22C8 20 4 14 6 8s11-6 12 0" fill="none" stroke="#f5f3ee" stroke-width="9.500" stroke-linecap="round"/><path d="M69 20H22C8 20 4 14 6 8s11-6 12 0" fill="none" stroke="#131316" stroke-width="5" stroke-linecap="round"/><path d="M60 20h9" stroke="#c3122d" stroke-width="5" stroke-linecap="round"/>'),
+  ufo: svg(70, 40, `<path d="M21 20c0-18 28-18 28 0z" fill="#2c2d33" ${INK}/><path d="M28 14c1-4 4-6 8-6" fill="none" stroke="#9a9da5" stroke-width="2" stroke-linecap="round"/><path d="M3 23c6-9 58-9 64 0-6 12-58 12-64 0z" fill="#131316" ${INK}/><circle cx="17" cy="24" r="2.400" fill="#c3122d"/><circle cx="35" cy="26.500" r="2.400" fill="#f5f3ee"/><circle cx="53" cy="24" r="2.400" fill="#c3122d"/>`),
+  halo: svg(40, 16, '<ellipse cx="20" cy="8" rx="16" ry="5" fill="none" stroke="#131316" stroke-width="5.500"/><ellipse cx="20" cy="8" rx="16" ry="5" fill="none" stroke="#fff8e0" stroke-width="2.600"/>'),
+  bang: svg(20, 40, `<path d="M4 3l12-1-3 24H8z" fill="#c3122d" ${INK}/><circle cx="10.500" cy="34" r="4" fill="#c3122d" ${INK}/>`),
+  star: svg(40, 40, '<path d="M20 1c1 12 7 18 19 19-12 1-18 7-19 19-1-12-7-18-19-19 12-1 18-7 19-19z" fill="#fff"/>'),
+  crown: svg(40, 30, `<path d="M4 25 2 7l10 7 8-12 8 12 10-7-2 18z" fill="#131316" ${INK}/><path d="M9 21h22" stroke="#c3122d" stroke-width="2.600" stroke-linecap="round"/>`),
+  dots: svg(40, 14, '<g fill="#131316" stroke="#f5f3ee" stroke-width="2"><circle cx="7" cy="7" r="4"/><circle cx="20" cy="7" r="4"/><circle cx="33" cy="7" r="4"/></g>'),
 };
-const OUT = 'cubic-bezier(.16,.84,.32,1)', IN = 'cubic-bezier(.6,0,.9,.4)', BACK = 'cubic-bezier(.3,1.5,.5,1)';
+const OUT = 'cubic-bezier(.16,.84,.32,1)', IN = 'cubic-bezier(.6,0,.9,.4)', BACK = 'cubic-bezier(.3,1.2,.5,1)';
 /** one show on one board */
 class Show {
   constructor(b) { this.b = b; this.L = el('<div class="acts" aria-hidden="true"></div>'); b.root.append(this.L); this.A = []; this.T = []; this.hid = []; }

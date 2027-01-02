@@ -10,6 +10,7 @@ import { moment, fits } from './moments.js';
 import { facts, sayFacts } from './coach.js';
 import { spin } from './setfx.js';
 import { tempo } from './miku.js';
+import { BRUSH } from './brush.js';
 
 const WHO = { p: 'pip', n: 'honse', b: 'basil', r: 'rook', q: 'miku', k: 'kevin' };
 
@@ -40,7 +41,7 @@ export class Film {
     if (k === 'lit') { this.marks({ li: [...(this.li || []), ...a.map(x => [sq(x), c])] }); return this.nap(380); }
     if (k === 'sign') { if (this.last) { b.judge(this.last.to, a); } return this.nap(720); }
     if (k === 'fx') { if (!this.last || this.fast) { if (this.last && this.pos.inCheck() && !this.pos.moves().length) b.fall(this.pos.king(this.pos.turn)); return; } const m = this.last, q = this.pos, p0 = this.hist[this.hist.length - 2][0]; if (a === 'mate' || (q.inCheck() && !q.moves().length)) { const K = q.king(q.turn); if (!(await moment(b, 'mate', { k: K, by: q.attackers(K, m.piece < 'a' ? 'w' : 'b')[0], me: this.me }))) b.fall(K); return; } if (a === 'brilliant') { await moment(b, 'brilliant', { s: m.to, piece: m.piece }); return; } const y = sayFacts(facts(p0, m, { pv: [m.uci], me: m.piece < 'a' ? 'w' : 'b', line: { cp: 600 } }), 2), f = fits(p0, { pos: q, m, why: y }); if (f) await moment(b, ...f); return; }
-    if (k === 'fen') { this.quiet(); this.ar = []; this.li = []; b.root.animate(calm() ? [] : [{ opacity: 1 }, { opacity: .15 }, { opacity: 1 }], { duration: 360 }); this.open0(a); b.set(this.pos, { anim: false, quiet: true }); return this.nap(420); }
+    if (k === 'fen') { this.quiet(); this.ar = []; this.li = []; b.root.animate(calm() ? [] : [{ opacity: 1 }, { opacity: .45 }, { opacity: 1 }], { duration: 420, easing: 'ease-in-out' }); this.open0(a); b.set(this.pos, { anim: false, quiet: true }); return this.nap(420); }
     if (k === 'back' || k === 'start') { if (this.hist.length < 2) return; this.quiet(); this.ar = []; this.li = []; this.hist.length = k === 'start' ? 1 : this.hist.length - 1; [this.pos, this.last] = this.hist[this.hist.length - 1]; b.set(this.pos, { quiet: true, last: this.last ? [this.last.from, this.last.to] : null }); rewind(b); snd('rewind'); return this.nap(760); }
     this.quiet(); let q, m; if (k === 'walk') [q, m] = alone(P, a, c, d); else { m = P.parse(a); if (!m) return; q = P.play(m); } this.ar = []; this.li = []; this.pos = q; this.last = m; this.hist.push([q, m]); b.set(q, { move: m, slow: true }); if (!b.quietCheck && !this.nextFx && q.inCheck() && !q.moves().length) setTimeout(() => { if (this.on && this.pos === q) b.fall(q.king(q.turn)); }, 700); if (this.b.quietCheck) snd(m.cap ? 'capture' : 'move'); return this.nap(760);
   }
@@ -57,6 +58,6 @@ export class Film {
 }
 
 /** big words over the board for a moment: what comes next */
-export async function banner(b, t, ic, sub = '', ms = 1150) { const n = el(`<div class="bnr" aria-hidden="true"><div><span class="bi">${icon(ic)}</span><b></b>${sub ? '<small></small>' : ''}</div></div>`); $('b', n).textContent = t; if (sub) $('small', n).textContent = sub; b.root.append(n); snd('whoosh'); await wait(calm() ? 500 : ms); n.classList.add('out'); setTimeout(() => n.remove(), 300); await wait(160); }
+export async function banner(b, t, ic, sub = '', ms = 1150) { const n = el(`<div class="bnr" aria-hidden="true"><div>${BRUSH()}<span class="bi">${icon(ic)}</span><b></b>${sub ? '<small></small>' : ''}</div></div>`); $('b', n).textContent = t; if (sub) $('small', n).textContent = sub; b.root.append(n); snd('whoosh'); await wait(calm() ? 500 : ms); n.classList.add('out'); setTimeout(() => n.remove(), 300); await wait(160); }
 /** the name of the lesson, like at the start of a film */
-export async function title(b, t, sub, ic, col) { const n = el(`<div class="ttl" aria-hidden="true" style="--c:${col}"><i></i><i></i><div><span class="bi">${icon(ic)}</span><b></b><small></small></div></div>`); $('b', n).textContent = t; $('small', n).textContent = sub; b.root.append(n); snd('rise'); const done = new Promise(r => { n.addEventListener('pointerdown', r); }); await Promise.race([wait(calm() ? 700 : 1750), done]); n.classList.add('out'); setTimeout(() => n.remove(), 420); await wait(260); }
+export async function title(b, t, sub, ic, col) { const n = el(`<div class="ttl" aria-hidden="true" style="--c:${col}"><i></i><i></i><div><span class="bi">${icon(ic)}</span><span class="tb9">${BRUSH()}<b></b></span><small></small></div></div>`); $('b', n).textContent = t; $('small', n).textContent = sub; b.root.append(n); snd('rise'); const done = new Promise(r => { n.addEventListener('pointerdown', r); }); await Promise.race([wait(calm() ? 700 : 1750), done]); n.classList.add('out'); setTimeout(() => n.remove(), 420); await wait(260); }

@@ -141,6 +141,10 @@ img/bots/sam_sad.webp
 img/bots/vera_happy.webp
 img/bots/vera_neutral.webp
 img/bots/vera_sad.webp
+img/bots/x1.webp
+img/bots/x2.webp
+img/bots/x3.webp
+img/bots/x4.webp
 img/cast/kevin_happy.webp
 img/cast/kevin_neutral.webp
 img/cast/kevin_panic.webp
@@ -496,6 +500,7 @@ js/after.js
 js/again.js
 js/air.js
 js/album.js
+js/alive.js
 js/app.js
 js/ask.js
 js/awards.js
@@ -512,6 +517,7 @@ js/banter.js
 js/base.js
 js/basebook.js
 js/basefloor.js
+js/basemark.js
 js/basement.js
 js/basepics.js
 js/basesnd.js
@@ -524,6 +530,7 @@ js/botmove.js
 js/bots.js
 js/botsay.js
 js/brain.js
+js/brush.js
 js/build.js
 js/cast.js
 js/chain.js
