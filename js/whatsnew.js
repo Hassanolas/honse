@@ -3,6 +3,12 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-02e', t: 'Your match mistakes', items: [
+    ['circle-alert', 'The critical move', 'For every match you didn\'t win: the one move that decided it, and what it gave your opponent', ['mistakes']],
+    ['crown', 'How it became their win', 'Step by step, from your mistake to the end', ['mistakes']],
+    ['split', 'The other ways', 'The best move, other good ones, what happens if they miss it, and another trap. Each one plays on the board', ['mistakes']],
+    ['swords', 'Your turn again', 'Find a better move in the same position, or play the match again from there', ['mistakes']],
+  ] },
   { id: '2027-01-02d', t: 'Everything moves', items: [
     ['swords', 'The match', 'Five new animations: footprints on the way, pieces that nod when they protect each other, lines that open', ['play']],
     ['layout-grid', 'The menus', 'Pages come in from their side, windows grow from where you tapped. Off in Settings if you don\'t like it', ['settings']],

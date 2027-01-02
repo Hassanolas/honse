@@ -537,6 +537,7 @@ js/cloud.js
 js/cloudcfg.js
 js/coach.js
 js/crew.js
+js/crit.js
 js/cup.js
 js/days.js
 js/design.js
@@ -785,6 +786,7 @@ voice/19.mp3
 voice/190.mp3
 voice/191.mp3
 voice/193.mp3
+voice/195.mp3
 voice/2.mp3
 voice/20.mp3
 voice/21.mp3

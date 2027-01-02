@@ -39,6 +39,7 @@ import { side } from './lands.js';
 import { FRIENDS } from './build.js';
 import { pages, card } from './album.js';
 import { duelSigns } from './charts.js';
+import { critPart } from './crit.js';
 import { overview, titleBy, river, CUTS, nameOf } from './revpage.js';
 import { Story } from './rewatch.js';
 import { wallBand } from './scars.js';
@@ -85,15 +86,15 @@ const ends = new WeakMap(); export const endOf = g => { if (!ends.has(g)) { let 
 
 /** the page behind the pink door: the moments again, and the three things that cost the most */
 export function mistakes(host, o, nav) {
-  let on = true, own = []; host.innerHTML = `<div class="page"><header class="pt"><span class="sy" style="background:#ff8ac0">${icon('rotate-ccw')}</span><div><h1>My mistakes</h1><p class="sub">Your own games know best what you should practise.</p></div></header><div class="mis"><p class="sub">One moment…</p></div></div>`;
+  let on = true, own = []; host.innerHTML = `<div class="page"><header class="pt"><span class="sy" style="background:#ff8ac0">${icon('rotate-ccw')}</span><div><h1>Your match mistakes</h1><p class="sub">The moves that decided your matches, and how it could have gone.</p></div></header><div class="mis"><p class="sub">One moment…</p></div></div>`;
   profile(getGame).then(({ ins }) => {
     if (!on) return; const box = $('.mis', host); if (!ins) { box.innerHTML = `<div class="empty"><p>Play a game first. Then Miku can tell you what to fix.</p><button class="b p" data-do="play">${icon('swords')}Play a game</button></div>`; return; } own = ins.games;
     const top = ins.focus.filter(k => k !== 'plans').slice(0, 4), IC = { safety: 'shield', threats: 'triangle-alert', free: 'gem', mates: 'crown', defence: 'shield-check', tacticsD: 'split', trades: 'repeat', opening: 'book-open', kingsafety: 'castle', time: 'clock', endgames: 'flag', stalemate: 'lock' };
-    box.innerHTML = `${big({ k: 'From your own games', ki: 'user', ic: 'rotate-ccw', col: '#ff8ac0', t: 'Fix five of your real mistakes', s: 'You see what happened, and then you do it better.', min: 4 }, 'go', 1)}
+    box.innerHTML = `${critPart()}${big({ k: 'From your own games', ki: 'user', ic: 'rotate-ccw', col: '#ff8ac0', t: 'Fix five of your real mistakes', s: 'You see what happened, and then you do it better.', min: 4 }, 'go', 1)}
       <section class="sec"><h2>What costs you the most</h2><div class="foc">${top.map((k, i) => { const s = ins.skills[k], K = SKILLS[k], e = s.ex.find(z => z.text), v = videoFor(k); return `<article class="fc"><span class="sy">${icon(IC[k] || 'target')}</span><h3>${K.bad}</h3><p class="of">${s.puz ? 'You miss it in puzzles' : often(s.n, ins.n)}</p><p><b>${K.tip}</b></p><div class="row wrap"><button class="b p" data-do="less" data-x="${lesNow(K.lesson)}">${icon('graduation-cap')}Lesson</button>${K.drill ? `<button class="b" data-do="train" data-x="${k}">${icon('timer')}Practise</button>` : `<button class="b" data-do="pz" data-x="${K.themes[0]}">${icon('puzzle')}Puzzles</button>`}${s.ex[0] ? `<button class="b" data-do="see" data-x="${s.ex[0].g}:${s.ex[0].i}">${icon('eye')}Show me</button>` : ''}</div></article>`; }).join('')}</div></section>
       <section class="sec"><h2>GothamChess about exactly this</h2><div class="yts">${[...new Set(top.map(videoFor).filter(Boolean))].slice(0, 4).map(v => videoCard(v)).join('')}</div></section>`;
   });
-  clicks(host, { go: () => nav('puzzle', { mode: 'mine', n: 5 }), play: () => nav('play'), less: x => nav('lesson', { id: x }), pz: x => nav('puzzle', { mode: 'theme', theme: x, n: 8 }), train: x => nav('drill', { d: SKILLS[x].drill }), see: x => { const [g, i] = x.split(':'); nav('review', { game: own[+g], at: +i }); } }); return { destroy() { on = false; } };
+  clicks(host, { crit: id => nav('crit', { id }), go: () => nav('puzzle', { mode: 'mine', n: 5 }), play: () => nav('play'), less: x => nav('lesson', { id: x }), pz: x => nav('puzzle', { mode: 'theme', theme: x, n: 8 }), train: x => nav('drill', { d: SKILLS[x].drill }), see: x => { const [g, i] = x.split(':'); nav('review', { game: own[+g], at: +i }); } }); return { destroy() { on = false; } };
 }
 
 function bring(nav) {
