@@ -592,6 +592,7 @@ js/mikubot.js
 js/mirror.js
 js/moments.js
 js/moods.js
+js/more9.js
 js/move.js
 js/mull.js
 js/music.js
@@ -671,6 +672,7 @@ js/voice.js
 js/whatif.js
 js/whatsnew.js
 js/wheel.js
+js/world.js
 js/year.js
 js/yearmath.js
 js/yeartalk.js
@@ -777,6 +779,7 @@ voice/189.mp3
 voice/19.mp3
 voice/190.mp3
 voice/191.mp3
+voice/193.mp3
 voice/2.mp3
 voice/20.mp3
 voice/21.mp3

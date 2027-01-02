@@ -1,4 +1,5 @@
 // The album: every brilliant move and every checkmate of the player stays here, and the scene can be played again.
+import { mateShelf, matchById } from './more9.js';
 import { $, esc, icon, clicks, wait } from './ui.js';
 import { Pos, START, other, onward } from './chess.js';
 import { Stage } from './stage.js';
@@ -26,7 +27,7 @@ export const card = (x, i) => { const p = new Pos(x.f), m = p.find(x.u); return 
 
 export function album(host, o, nav) {
   let on = true, st = null, list = [], run = 0;
-  const grid = () => { host.classList.remove('lock'); host.innerHTML = `<div class="page"><header class="pt"><span class="sy" style="background:var(--teal)">${icon('sparkles')}</span><div><h1>Your best moves</h1><p class="sub">Every brilliant move and every checkmate stays here. Tap one, and see it again.</p></div></header><div class="alg">${list.map(card).join('')}${Array.from({ length: Math.max(1, 8 - list.length) }, () => `<div class="alc no"><span class="alb"><em>?</em></span><b>Still empty</b><small>Your next great move</small></div>`).join('')}</div>${list.length < 3 ? `<button class="b p big" style="justify-self:start" data-do="play">${icon('swords')}Go and make one</button>` : ''}</div>`; };
+  const grid = () => { setTimeout(() => { const g = host.querySelector('.alg'); if (on && g && !host.querySelector('.mtc9')) { const d = document.createElement('div'); d.innerHTML = mateShelf(); g.parentNode.insertBefore(d.firstElementChild, g); const h = document.createElement('h2'); h.textContent = 'Brilliant moves and last moves'; g.parentNode.insertBefore(h, g); } }, 30); host.classList.remove('lock'); host.innerHTML = `<div class="page"><header class="pt"><span class="sy" style="background:var(--teal)">${icon('sparkles')}</span><div><h1>Your best moves</h1><p class="sub">Every brilliant move and every checkmate stays here. Tap one, and see it again.</p></div></header><div class="alg">${list.map(card).join('')}${Array.from({ length: Math.max(1, 8 - list.length) }, () => `<div class="alc no"><span class="alb"><em>?</em></span><b>Still empty</b><small>Your next great move</small></div>`).join('')}</div>${list.length < 3 ? `<button class="b p big" style="justify-self:start" data-do="play">${icon('swords')}Go and make one</button>` : ''}</div>`; };
   /** one page of the album as a scene */
   const show = async i => {
     const x = list[i], P = new Pos(x.f), m = P.find(x.u), Q = P.play(m), id = ++run, ok = () => on && id === run; if (!st) { host.innerHTML = ''; host.classList.add('lock'); st = new Stage(host, { strips: false, bar: false, cls: 'albm' }); st.root.addEventListener('leave', e => { e.stopPropagation(); run++; st = null; grid(); }); } const b = st.board; b.turn(x.me === 'b'); b.noFall = true; b.set(P, { anim: false, quiet: true }); b.enable(null);
@@ -37,5 +38,5 @@ export function album(host, o, nav) {
     snd('good'); st.say({ mood: 'hype', head: x.k === 'm' ? 'And that was the game!' : 'Still brilliant!', text: `${words(headline(P, m, x.me))}.`, instant: true });
   };
   host.innerHTML = '<div class="page"><h1>Your best moves</h1></div>'; pages().then(L => { if (!on) return; list = L; if (o.i !== undefined && list[o.i]) show(+o.i); else grid(); });
-  clicks(host, { alb: i => show(+i), play: () => nav('play') }); return { destroy() { on = false; run++; if (st) st.stopShow(); }, get st() { return st; } };
+  clicks(host, { mate9: id => { const g = matchById(id); if (g) nav('review', { game: g, at: g.steps.length - 1 }); }, alb: i => show(+i), play: () => nav('play') }); return { destroy() { on = false; run++; if (st) st.stopShow(); }, get st() { return st; } };
 }

@@ -3,6 +3,15 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-02c', t: 'Your matches have more to tell', items: [
+    ['map-pin', 'You were here before', 'In the first moves: how often you had this position, and how often you won', ['play']],
+    ['footprints', 'The life of a piece', 'After a match, tap any piece: its whole way over the board', ['games']],
+    ['notebook-pen', 'Their notebook', 'In the tower: what an opponent has noticed about you', ['play']],
+    ['crown', 'Your checkmates', 'Twelve kinds to collect, next to your best moves', ['album']],
+    ['mail', 'Letters', 'Sometimes an opponent writes to you about a match. The envelope is on Home', ['home']],
+    ['sun', 'Your best time, and who hurts you', 'Two new cards in your numbers', ['me']],
+    ['equal', 'Offer a draw', 'In the tools of a match, after ten moves', ['play']],
+  ] },
   { id: '2027-01-02b', t: 'Your lost matches want to fight', items: [
     ['brick-wall', 'The wall', 'Under My games: every match you lost is an opponent now. Beat them at the point where it went wrong', ['wall']],
     ['heart', 'Three hearts', 'A mistake costs a heart, and the move goes back. Win, and the picture gets crossed out', ['wall']],
