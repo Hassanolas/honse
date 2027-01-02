@@ -2,6 +2,7 @@
 import * as T from './three.js';
 import { loadFigures, Figure, PAL, INK, FLAT, LEAN } from './b3fig.js';
 import { calm } from './ui.js';
+import { night } from './tdmore.js';
 /** where a pawn looks, the same as in the rules: this file is packed on its own */
 const FWD = { 1: [0, -1], '-1': [0, 1], 2: [1, 0], '-2': [-1, 0] };
 
@@ -214,3 +215,4 @@ export class Night3 {
   sparkle(x, y, z, n, c) { const k = C(c); for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), v = rnd(.3, 1.5); this.bit({ x, y, z, vx: Math.cos(a) * v, vy: rnd(.6, 2.4), vz: Math.sin(a) * v, g: 2.4, dr: 1, l: rnd(.5, 1.1), s: rnd(.05, .11), k: .4, sp: 0, c: [k.r, k.g, k.b], a: 1 }); } }
   dustStep(dt) { if (this.pl && this.pl.fall && Math.random() < dt * 14 && !calm()) this.bit({ x: rnd(-7, 7), y: 5, z: rnd(-7, 6), vx: .15, vy: -.7, vz: 0, g: 0, dr: 0, l: 7, s: rnd(.04, .09), k: .3, sp: 0, c: [1, 1, 1], a: .8 }); if (!this.pl2) return; let n = 0; for (let i = 0; i < this.pq.length; i++) { const q = this.pq[i]; if (!q) { this.pc[i * 4 + 3] = 0; continue; } q.t += dt; if (q.t > q.l) { this.pq[i] = null; this.pc[i * 4 + 3] = 0; continue; } n++; const d = Math.exp(-q.dr * dt); q.vx *= d; q.vz *= d; q.vy = q.vy * d - q.g * dt; if (q.sw) { q.x += Math.sin(q.t * 5 + q.l * 9) * dt * .35; if (q.vy < -.45) q.vy = -.45; } q.x += q.vx * dt; q.y = Math.max(.05, q.y + q.vy * dt); q.z += q.vz * dt; const u = q.t / q.l; this.pp[i * 3] = q.x; this.pp[i * 3 + 1] = q.y; this.pp[i * 3 + 2] = q.z; this.pc[i * 4] = q.c[0]; this.pc[i * 4 + 1] = q.c[1]; this.pc[i * 4 + 2] = q.c[2]; this.pc[i * 4 + 3] = q.a * (u > .6 ? (1 - u) / .4 : 1); this.ps[i * 2] = q.s * (1 + (q.gr || 0) * u); this.ps[i * 2 + 1] = q.k > 50 ? q.k + q.sp * q.t : q.k; } const g = this.pt.geometry.attributes; g.position.needsUpdate = g.aC.needsUpdate = g.aS.needsUpdate = true; if (!n) this.pl2 = false; }
 }
+night(Night3);

@@ -3,6 +3,12 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-02d', t: 'Everything moves', items: [
+    ['swords', 'The match', 'Five new animations: footprints on the way, pieces that nod when they protect each other, lines that open', ['play']],
+    ['layout-grid', 'The menus', 'Pages come in from their side, windows grow from where you tapped. Off in Settings if you don\'t like it', ['settings']],
+    ['puzzle', 'Puzzles, lessons and your games', 'Each has its own animations now', ['puzzles']],
+    ['gamepad-2', 'The four big games', 'At least ten new animations in each of them', ['modes']],
+  ] },
   { id: '2027-01-02c', t: 'Your matches have more to tell', items: [
     ['map-pin', 'You were here before', 'In the first moves: how often you had this position, and how often you won', ['play']],
     ['footprints', 'The life of a piece', 'After a match, tap any piece: its whole way over the board', ['games']],

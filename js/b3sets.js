@@ -3,6 +3,7 @@ import { Show, Figure, ease, T } from './b3play.js';
 import { rnd, kit3, INK, FLAT, upright } from './b3stage.js';
 import { icon, el, calm } from './ui.js';
 import { snd3 } from './basesnd.js';
+import { house } from './b3more.js';
 
 /** an icon as a picture that can be painted on something */
 const IMG = new Map();
@@ -76,4 +77,5 @@ export class House extends Show {
   /** he comes in: from the front edge, and the friends too */
   async arrive(pals = [], face = [-1, -.2]) { this.tx.style.opacity = 1; const me = this.me, p = [me.root.position.x, me.root.position.z]; for (const k of pals) this.friend(k); me.root.visible = true; me.root.position.set(p[0], 0, p[1] + 2.4); this.iris([p[0], .5, p[1]], false); await this.hop(me, [p[0], p[1] + 2.4], p, { ms: 430, h: 1.1 }); snd3('land'); this.faceTo(me, ...face); }
 }
+house(House);
 export { Figure, T, ease, kit3, INK, FLAT }; export { scene, dream } from './b3ends.js'; export { Ride3 } from './b3ride.js'; export { Links } from './b3chain.js';

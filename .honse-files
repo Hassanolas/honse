@@ -503,6 +503,7 @@ js/b3bits.js
 js/b3chain.js
 js/b3ends.js
 js/b3fig.js
+js/b3more.js
 js/b3play.js
 js/b3ride.js
 js/b3sets.js
@@ -593,6 +594,7 @@ js/mirror.js
 js/moments.js
 js/moods.js
 js/more9.js
+js/motion.js
 js/move.js
 js/mull.js
 js/music.js
@@ -640,6 +642,7 @@ js/site.js
 js/sky.js
 js/solo.js
 js/sound.js
+js/special.js
 js/speed.js
 js/stage.js
 js/starts.js
@@ -652,6 +655,7 @@ js/talk.js
 js/talklevel.js
 js/td.js
 js/tdlv.js
+js/tdmore.js
 js/tdrules.js
 js/tdstage.js
 js/team.js
@@ -661,6 +665,7 @@ js/threadlv.js
 js/threadrules.js
 js/three.js
 js/tok.js
+js/touches.js
 js/tower.js
 js/track.js
 js/trail.js

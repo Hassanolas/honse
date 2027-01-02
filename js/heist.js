@@ -1,4 +1,5 @@
 // The Heist, the screen: get the crown, and don't be seen. The rules are in heistrules.js, the rooms in heistlv.js.
+import { waveG } from './special.js';
 import { $, $$, el, esc, icon, clicks, calm, wait, sheet } from './ui.js';
 import { Grid } from './grid.js';
 import * as H from './heistrules.js';
@@ -44,7 +45,7 @@ class Heist {
     if (n.won) return this.win(); this.draw(); if (n.got && !was.got && L.back) { this.S0.bk = 1; this.say('You have it. Now out!', 'Back to the door.'); } else if (m.take >= 0) this.say('One less.', 'Nobody heard that.'); else this.say(['Quiet.', 'Keep going.', 'Nobody saw that.', 'Shh.'][n.n % 4]);
   }
   win() {
-    this.won = true; const { L, s, S0 } = this, k = 1 + (s.took ? 0 : 1) + (s.n <= (s.took ? L.n : L.c) ? 1 : 0), was = S0.st[this.i] || 0; S0.st[this.i] = Math.max(was, this.hinted > 2 ? Math.min(k, 2) : k); if (!was) { S0.n++; xp(3, 'heist'); } save(); this.draw(); confetti(70); snd('win'); this.say(k === 3 ? 'A perfect job.' : 'Got it!', ''); $('.mgp', this.host).innerHTML = `${stars(k)}${s.took ? '<small>Another star if you take no piece.</small>' : s.n > L.c ? `<small>It can be done in ${L.c}.</small>` : ''}`; if (this.o.road) import('./road.js').then(R => R.roadDone(this.o.road, 'win'));
+    this.won = true; waveG(this.g, ...this.L.goal); const { L, s, S0 } = this, k = 1 + (s.took ? 0 : 1) + (s.n <= (s.took ? L.n : L.c) ? 1 : 0), was = S0.st[this.i] || 0; S0.st[this.i] = Math.max(was, this.hinted > 2 ? Math.min(k, 2) : k); if (!was) { S0.n++; xp(3, 'heist'); } save(); this.draw(); confetti(70); snd('win'); this.say(k === 3 ? 'A perfect job.' : 'Got it!', ''); $('.mgp', this.host).innerHTML = `${stars(k)}${s.took ? '<small>Another star if you take no piece.</small>' : s.n > L.c ? `<small>It can be done in ${L.c}.</small>` : ''}`; if (this.o.road) import('./road.js').then(R => R.roadDone(this.o.road, 'win'));
   }
   back() { if (this.busy || !this.past.length) return; this.won = false; this.s = this.past.pop(); snd('tab'); this.paint(); this.draw(); this.say('One step back.'); }
   hint() { if (this.won) return; if (this.s.by >= 0) return this.back(); const r = H.solve(this.L, { from: this.s, clean: !this.s.took }) || H.solve(this.L, { from: this.s }); if (!r) { this.say('There is no way out from here.', 'Go back a few steps.'); return snd('bad'); } this.hinted++; snd('select'); this.draw(r.way[0]); this.say('Here.', `${r.n} more ${r.n === 1 ? 'step' : 'steps'}.`); }

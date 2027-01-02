@@ -3,6 +3,7 @@ import { T, Figure, rnd, ease } from './b3stage.js';
 import { INK, tone } from './b3fig.js';
 import { snd3 } from './basesnd.js';
 import { calm } from './ui.js';
+import { chain } from './b3more.js';
 
 const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = new T.Vector3(), S = new T.Vector3(1, 1, 1), RED = '#ff2440', GAP = .135;
 export class Links {
@@ -40,3 +41,4 @@ export class Links {
   async full() { this.hotT = 1; snd3('chain'); for (const q of this.L) q.v += rnd(3, -3); if (calm()) return; await this.H.tw(700, k => { this.up = ease.out(k) * .34; }); this.hotT = .55; }
   free() { const H = this.H; H.s.remove(this.g); this.ch.geometry.dispose(); this.hk[0] && this.hk[0].geometry.dispose(); this.mat.dispose(); for (const m of this.way) { H.s.remove(m); m.geometry.dispose(); } for (const id of [...this.arr.keys()]) this.bare(id); this.red.dispose(); this.glow.dispose(); if (this.am) this.am.dispose(); if (H.links === this) H.links = null; }
 }
+chain(Links);

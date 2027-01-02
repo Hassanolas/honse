@@ -1,4 +1,6 @@
 // The chess board: drag or tap to move, animated pieces, arrows, badges and effects.
+import { lift } from './special.js';
+import { touched } from './touches.js';
 import { sq, nameOf, file, rank, colorOf, typeOf, NAME, dist } from './chess.js';
 import { el, $, $$, icon, calm } from './ui.js';
 import { play as snd } from './sound.js';
@@ -59,7 +61,7 @@ export class Board {
     this.els = next;
     for (const p of next.values()) if (p.classList.contains('fallen')) { p.classList.remove('fallen'); p.getAnimations().forEach(x => x.cancel()); }
     for (const [s, p] of next) { p.classList.toggle('still', !anim || !!(o.dropped && m && s === m.to)); this.put(p, s); }
-    if (m && next.get(m.to)) { const p = next.get(m.to); p.classList.add('top'); setTimeout(() => p.classList.remove('top'), o.slow ? 620 : 260); if (anim && gait() !== 'none') { const ms = o.slow ? 540 : gait() === 'quick' ? 90 : 190, f = this.center(m.from); if (!o.dropped && !show) { const [x0, y0] = this.xy(m.from), [x1, y1] = this.xy(m.to); walk(p, ms, x1 - x0, y1 - y0); } if (!o.quiet && !show) setTimeout(() => { if (this.pos === pos) { const [x, y, w] = this.center(m.to); land(x, y, w, o.dropped ? null : f); } }, o.dropped ? 20 : ms - 40); } }
+    if (m && next.get(m.to)) { const p = next.get(m.to); p.classList.add('top'); setTimeout(() => p.classList.remove('top'), o.slow ? 620 : 260); if (anim && gait() !== 'none') { const ms = o.slow ? 540 : gait() === 'quick' ? 90 : 190, f = this.center(m.from); if (!o.dropped && !show) { const [x0, y0] = this.xy(m.from), [x1, y1] = this.xy(m.to); walk(p, ms, x1 - x0, y1 - y0); } if (!o.quiet && !show && old && !this.rush && !quick) try { touched(this, old, pos, m, o.dropped ? 0 : ms); } catch (e) { /* a board with its own rules */ } if (!o.quiet && !show) setTimeout(() => { if (this.pos === pos) { const [x, y, w] = this.center(m.to); land(x, y, w, o.dropped ? null : f); } }, o.dropped ? 20 : ms - 40); } }
     if (show) { show.p.classList.add('still'); const hit = take(this, show); setTimeout(() => { if (this.pos === pos) this.noise(m, pos, o); }, Math.max(0, hit - 20)); }
     if (m && !o.quiet && !show) { if (o.slow && anim) setTimeout(() => { if (this.pos === pos) this.noise(m, pos, o); }, 400); else this.noise(m, pos, o); }
     this.paint(); return this;
@@ -96,7 +98,7 @@ export class Board {
     const A = [...(this.ws && !this.lz && !this.arrows.length ? this.ws.ar : []), ...this.arrows, ...(this.lz ? this.lz.ar : [])], n = v => (typeof v === 'string' ? sq(v) : v), N = {};
     this.co9.draw(A.map(([a, b, c = 'orange']) => { a = n(a); b = n(b); const [x1, y1] = this.xy(a).map(v => v + .5), [x2, y2] = this.xy(b).map(v => v + .5), dx = Math.abs(x2 - x1), dy = Math.abs(y2 - y1), k = `${a}-${b}-${c}-${this.flip}`; if (N[k] || a === b) return null; N[k] = 1; return [k, arrow9(x1, y1, x2, y2, COL[c] || c, { L: (dx === 1 && dy === 2) || (dx === 2 && dy === 1) })]; }).filter(Boolean)); this.ink.sync();
   }
-  marks({ arrows, lit, extra } = {}) { if (arrows) this.arrows = arrows; if (lit) this.lit = lit; if (extra) this.extra = extra; this.paint(); }
+  marks({ arrows, lit, extra } = {}) { if (arrows) this.arrows = arrows; if (lit) { this.lit = lit; if (lit.length === 1 && this.free) { const s9 = Array.isArray(lit[0]) ? lit[0][0] : lit[0], c9 = this.pos && this.pos.b[s9]; if (c9) lift(this, s9); } } if (extra) this.extra = extra; this.paint(); }
   /** little stars to collect */
   stars(l) { $$('.str', this.tops).forEach(x => x.remove()); for (const s of l) { const [a, b] = this.xy(s); this.tops.append(el(`<i class="str" style="left:${a * 12.5}%;top:${b * 12.5}%">${icon('star')}</i>`)); } }
   /** light up pieces for a moment: somebody is talking about them */

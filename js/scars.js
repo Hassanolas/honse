@@ -1,5 +1,6 @@
 // The wall: every match that was lost comes back as somebody. They stand where the match went wrong, and wait.
 // The fight starts at exactly that position, before the move that lost it. Beat them, and the picture gets crossed out.
+import { cross9 } from './special.js';
 import { $, $$, el, esc, icon, clicks, wait, calm, toast, sheet } from './ui.js';
 import { state, save, xp } from './store.js';
 import { typeOf, other, NAME } from './chess.js';
@@ -79,7 +80,7 @@ export async function appear(T) {
   mood('tense'); snd('boss'); const go = new Promise(r => $('button', n).addEventListener('click', r)), key = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); $('button', n).click(); } }; document.addEventListener('keydown', key, true); go.then(() => document.removeEventListener('keydown', key, true)); setTimeout(() => { const p = $('.fsy', n); if (!p || !n.isConnected) return; p.classList.add('on'); babble(p, x.W[2], id, 26); }, calm() ? 60 : 700); await go; snd('slam'); n.classList.add('out'); await wait(300); n.remove();
 }
 /** crossed out */
-export function scarDone(id) { const T = (state.scr = state.scr || {}), first = !T[id]; T[id] = Date.now(); save(); if (first) xp(25, 'game'); return first; }
+let just = ''; export function scarDone(id) { just = id; const T = (state.scr = state.scr || {}), first = !T[id]; T[id] = Date.now(); save(); if (first) xp(25, 'game'); return first; }
 
 // ---------- the wall
 const face = (x, m = 'neutral') => doll(x.f, m);
@@ -91,7 +92,7 @@ export function wall(host, o, nav) {
       <section class="wlm9"><div class="wlp9${won ? ' ok' : ''}">${face(cur, won ? 'sad' : 'neutral')}${won ? '<i class="wlx9"></i>' : ''}</div><div class="wlt9"><small>Against ${esc(whoIs(cur.g) === 'chess.com' ? 'somebody on chess.com' : whoIs(cur.g))}, ${day(cur.g)}</small><h2>${esc(cur.n)}</h2><p>Move ${cur.no}. ${esc(cur.why)}. ${cur.v > .65 ? 'You were winning until then.' : cur.v > .45 ? 'It was still even until then.' : 'It was not lost until then.'}</p><div class="row"><button class="b p big" data-do="go" data-x="${esc(cur.id)}">${icon('swords')}${won ? 'Once more' : 'Fight'}</button><button class="b big" data-do="see" data-x="${esc(cur.id)}">${icon('film')}The match</button></div></div><div class="wlb9">${mini(cur.p.fen(), { flip: cur.g.me === 'b', last: cur.last ? [cur.last.from, cur.last.to] : null })}<small>Here you sit down again</small></div></section>
       <section class="wlg9">${L.map(x => `<button data-do="pick" data-x="${esc(x.id)}" class="${scarWon(x.id) ? 'ok' : ''}" aria-pressed="${x === cur}"><span>${face(x)}${scarWon(x.id) ? '<i class="wlx9"></i>' : ''}</span><b>${esc(x.n)}</b><small>${day(x.g)}</small></button>`).join('')}</section></div>`;
   };
-  draw(); if (!here()) you().then(() => { memo = null; if (on) draw(); }); clicks(host, { pick: id => { at = id; snd('tab'); const t = host.scrollTop; draw(); host.scrollTop = innerWidth < 860 ? 0 : t; }, go: id => { const x = scars().find(q => q.id === id); if (x) nav('game', duelWith(x)); }, see: id => { const x = scars().find(q => q.id === id); if (x) nav('review', { game: x.g, at: x.i }); } });
+  if (just && !at) at = just; draw(); if (just) { const b = $('.wlp9', host); just = ''; cross9(b); } if (!here()) you().then(() => { memo = null; if (on) draw(); }); clicks(host, { pick: id => { at = id; snd('tab'); const t = host.scrollTop; draw(); host.scrollTop = innerWidth < 860 ? 0 : t; }, go: id => { const x = scars().find(q => q.id === id); if (x) nav('game', duelWith(x)); }, see: id => { const x = scars().find(q => q.id === id); if (x) nav('review', { game: x.g, at: x.i }); } });
   return { destroy() { on = false; } };
 }
 /** the way to it, on the page with the matches */

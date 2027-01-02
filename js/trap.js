@@ -1,4 +1,5 @@
 // The Trap: a king, and a few pieces that are missing. Put them on the board so that it is checkmate. All of them come from real games (traplv.js).
+import { waveG } from './special.js';
 import { $, clicks, icon, wait, el } from './ui.js';
 import { Grid } from './grid.js';
 import LV from './traplv.js';
@@ -36,7 +37,7 @@ class Trap {
     if (!c) this.say(M.length ? 'He is not even attacked.' : 'Stalemate. The king can\'t move, but he is not in check.', 'Checkmate starts with a check.'); else if (run.length) this.say(run.length === 1 ? 'He gets away. One way out!' : `He gets away. ${run.length} ways out.`, 'The green dots show where he can go.'); else this.say(cut[0].to === at[0] ? 'They take your piece.' : 'A piece can block the check.', 'The red arrow shows who helps him.');
   }
   win() {
-    this.done = true; const k = Math.max(1, 3 - Math.min(2, (this.tries > 1 ? 1 : 0) + (this.tries > 4 ? 1 : 0) + this.helped)), S = this.S0, was = S.st[this.i] || 0; S.st[this.i] = Math.max(was, k); if (!was) { S.n++; xp(2, 'trap'); } save(); this.bad = null; const K = this.p.king('b'), [x, y] = xy(K), [a, b, w] = this.g.center(x, y); burst(a, b, ['#ffd34f', '#fff', '#ff5a4a'], 34, { kind: 'star', v: 8, z: w / 5, g: .06 }); this.draw(); this.g.pop(x, y, 'Checkmate!'); confetti(60); snd('win'); this.say(k === 3 ? 'Snap.' : 'Got him!'); $('.mgp', this.host).innerHTML = stars(k); if (this.o.road) import('./road.js').then(R => R.roadDone(this.o.road, 'win'));
+    this.done = true; { const q9 = this.p.king('b'); waveG(this.g, q9 % 8, q9 >> 3, '#ff6a5e', 'in'); } const k = Math.max(1, 3 - Math.min(2, (this.tries > 1 ? 1 : 0) + (this.tries > 4 ? 1 : 0) + this.helped)), S = this.S0, was = S.st[this.i] || 0; S.st[this.i] = Math.max(was, k); if (!was) { S.n++; xp(2, 'trap'); } save(); this.bad = null; const K = this.p.king('b'), [x, y] = xy(K), [a, b, w] = this.g.center(x, y); burst(a, b, ['#ffd34f', '#fff', '#ff5a4a'], 34, { kind: 'star', v: 8, z: w / 5, g: .06 }); this.draw(); this.g.pop(x, y, 'Checkmate!'); confetti(60); snd('win'); this.say(k === 3 ? 'Snap.' : 'Got him!'); $('.mgp', this.host).innerHTML = stars(k); if (this.o.road) import('./road.js').then(R => R.roadDone(this.o.road, 'win'));
   }
   hint() { if (this.done) return; const L = this.L, a = L.a, free = a.findIndex(([c, s], j) => !Object.entries(this.put).some(([k, q]) => q === s && L.h[k] === c)); if (free < 0) return; this.helped++; const [c, s] = a[free]; for (const k of Object.keys(this.put)) if (this.put[k] === s) delete this.put[k]; this.sel = [...L.h].findIndex((h, k) => h === c && !(k in this.put)); if (this.sel < 0) { this.put = {}; this.sel = [...L.h].indexOf(c); } this.hsq = s; this.bad = null; snd('select'); this.draw(); this.say(`The ${NAME[c]} likes this square.`, 'That is one way. There may be others.'); }
 }

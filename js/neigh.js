@@ -1,5 +1,6 @@
 // "Neigh or yeah?": the Neighsayer holds up his sign. Somebody wants to play a move, and he always says no. Who is right, he or the move?
 // It trains the one habit that saves the most games: a look at the move before it is played. The questions come from data/neigh.json (engine and coach, made beforehand) and from the player's own games.
+import { wave, no } from './special.js';
 import { $, el, esc, icon, clicks, calm, wait, pick } from './ui.js';
 import { Pos } from './chess.js';
 import { Board } from './board.js';
@@ -58,7 +59,7 @@ class Neigh {
   }
   async say(v) {
     if (!this.live) return; this.live = false; const q = this.g, ok = v === q.y; this.r.push(ok ? 1 : 0); this.dots(); const T = S(); if (!q.id.startsWith('o')) { T.seen.push(q.id); T.seen = T.seen.slice(-160); }
-    snd(ok ? 'good' : 'bad'); if (ok) { const [x, y, w] = this.b.center(this.mv.to); burst(x, y, ['#ffd34f', '#fff', '#8fca57'], 18, { kind: 'star', v: 6, z: w / 6, g: .05 }); } this.face(q.y ? 'happy' : 'neutral'); this.tell(pick(ok ? (q.y ? TALK.wrong : TALK.hesays) : v ? TALK.youyeah : TALK.youneigh));
+    snd(ok ? 'good' : 'bad'); if (ok) wave(this.b, this.mv.to); else no(this.b, this.mv.to); if (ok) { const [x, y, w] = this.b.center(this.mv.to); burst(x, y, ['#ffd34f', '#fff', '#8fca57'], 18, { kind: 'star', v: 6, z: w / 6, g: .05 }); } this.face(q.y ? 'happy' : 'neutral'); this.tell(pick(ok ? (q.y ? TALK.wrong : TALK.hesays) : v ? TALK.youyeah : TALK.youneigh));
     this.x.innerHTML = `<b class="${q.y ? 'gy' : 'gn'}">${q.y ? 'Yeah!' : 'Neigh!'} ${esc(flat(q.h || ''))}</b> ${esc(flat(q.t || ''))}${q.own ? `<small>${icon('history')}You played this in ${esc(q.own)}.</small>` : ''}`; this.c.innerHTML = `<button class="b big" data-do="show">${icon('rotate-ccw')}Once more</button><button class="b p big" data-do="next">${this.r.length >= this.L.length ? 'The result' : 'Next'}${icon('arrow-right')}</button>`; this.wait = true; await wait(260); if (this.on && this.wait) this.show();
   }
   /** plays what happens: the move, and the answer to it */
