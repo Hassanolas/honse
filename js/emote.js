@@ -30,7 +30,7 @@ const A = {
   miku: ['Hehe! Thank you!', 'Oopsie! I\'ll pretend I didn\'t see it.', 'Hmmmm. Me too. Hmmmm.', 'I was singing!', 'Hahaha! Wait, why?'],
 };
 const ANY = ['Thanks.', 'It happens.', 'Yes. Hmm.', 'Still here.', 'Very funny.'];
-export const answer = (b, i) => (b.says9 && b.says9[i]) || (A[b.id] || (b.pic === 'miku' ? A.miku : ANY))[i];
+export const answer = (b, i) => (b.says9 && b.says9[i]) || (A[b.id] || A[b.pic] || ANY)[i];
 /** the five faces next to where somebody tapped. at: a box on the screen. say(i): what happens then */
 export function emotes(at, say) {
   const old = $('.emo9'); if (old) return old.remove(); const d = el(`<div class="emo9" role="menu">${EMO9.map(([t, f], i) => `<button data-i="${i}" role="menuitem"><img src="${pic('honse', f)}" alt=""><b>${esc(t)}</b></button>`).join('')}</div>`); document.body.append(d); const w = d.offsetWidth; d.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, at.left))}px`; d.style.top = `${at.top > innerHeight / 2 ? at.top - d.offsetHeight - 8 : at.bottom + 8}px`; snd('tab');

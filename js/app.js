@@ -1,4 +1,5 @@
 // Start of the app: views, navigation, settings that affect the whole page.
+import { onLock } from './lock.js';
 import { enter, glide, motionOn, onSheet } from './motion.js';
 import { paper9, draws } from './special.js';
 import { greySoon } from './grey.js';
@@ -103,6 +104,7 @@ export function nav(v, o = {}, quiet = false) {
 motionOn(view); onSheet.push(paper9); addEventListener('resize', () => glide($('nav')));
 Stage.extra = () => quick(nav); awardsOn(); newYear(); easeOn(nav, openToday); Stage.quiet = quiet8; airOn(); findOn(nav);
 view.addEventListener('leave', () => { const v = name === 'year' && way.prev === 'games' ? 'games' : TAB[name] === 'fun' && way.prev === 'home' ? 'home' : from || BACK[name] || TAB[name] || 'home'; /* the games also have a door on Home */ nav(v, way.before(v)); });
+onLock(() => { voice.newCoach(); apply(); });
 export function apply() {
   migrate(); dress(); const s = state.set; document.body.classList.toggle('flk', !!s.flk); document.body.classList.toggle('bb8', !!s.bb8); setPieces(s.pieces, s.psty, s.pcol); setSound(s.sound, s.blips, s.vsnd ?? 1, !s.pack || s.pack === 'auto' ? packOf() : s.pack); setFx(s.fx);
 }

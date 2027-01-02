@@ -1,5 +1,6 @@
 // The Path: one road of chess squares through thirteen lands. Honse stands on the square that comes now, like a piece. Done squares turn to gold, and at the end of a land somebody guards the gate.
 // The lands are pictures (lands.js), and here is only what lies on them. In the chests are letters (tale.js).
+import { has } from './lock.js';
 import { $, $$, el, esc, icon, clicks, wait, calm, clamp, pick, pull, sheet } from './ui.js';
 import { doneAt, chapters, where, step, nextStep, news, isDone, TOPICS, credit, side8, detour, swap8, other8, peek8 } from './road.js';
 import { LANDS, landOf, GEO, places, paint, unpaint, warm, chip, STYLES, styleNow, side } from './lands.js';
@@ -28,7 +29,7 @@ export function path(host, o, nav) { return new Path(host, o, nav); }
 /** the light on the road is the light outside: morning, day, evening, night. the same the whole time somebody looks at it */
 const part8 = () => { const h = new Date().getHours(); return h < 5 || h >= 21 ? 'night' : h < 8 ? 'dawn' : h < 17 ? 'day' : 'dusk'; }, light8 = () => { const p = state.set.dn8 === false ? 'day' : part8(); if (p === 'day') return ''; let s = ''; if (p === 'night') for (let i = 0; i < 150; i++) s += `<i style="left:${(i * 61.8) % 100}%;top:${((i * 37.37) % 100).toFixed(1)}%;--z:${1 + (i % 3)}px;opacity:${(.35 + (i % 5) / 8).toFixed(2)}"></i>`; return `<div class="lgt8 ${p}" aria-hidden="true">${s}</div>`; };
 /** who walks along. everybody who was beaten once, and the coach */
-const walkers = () => ['miku', ...BOTS.filter(b => b.id !== 'miku' && b.id !== 'fish' && state.tower[b.id] && state.tower[b.id].w).map(b => b.id)], buddy = () => (walkers().includes(state.set.cmp) ? state.set.cmp : ''), bface = id => (id === 'miku' ? pic('miku', 'happy') : `img/bots/${id}_happy.webp`);
+const walkers = () => [has('k') ? 'miku' : 'rook', ...BOTS.filter(b => b.id !== 'miku' && (b.id !== 'rook' || has('k')) && b.id !== 'fish' && state.tower[b.id] && state.tower[b.id].w).map(b => b.id)], buddy = () => (walkers().includes(state.set.cmp) ? state.set.cmp : ''), bface = id => (id === 'miku' ? pic('miku', 'happy') : `img/bots/${id}_happy.webp`);
 class Path {
   constructor(host, o, nav) {
     this.nav = nav; this.on = true; this.host = host;

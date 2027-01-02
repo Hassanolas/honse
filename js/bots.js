@@ -1,6 +1,7 @@
 // The opponents. Each one plays human-like moves from the Maia network, bent a little by their character.
 import { rival, arm } from './rival.js';
-import { mikuBot, MINE } from './mikubot.js';
+import { mikuBot, MINE, stand } from './mikubot.js';
+import { shown, onLock } from './lock.js';
 import { FRIENDS } from './build.js';
 import { MORE, AGAIN } from './botsay.js';
 import { SAY9 } from '../data/morelines.js';
@@ -10,7 +11,7 @@ import { typeOf, colorOf, dist, sq, nameOf, VAL, other, rank } from './chess.js'
 
 /** m: network level (Lichess scale, roughly chess.com + 250), temp: how random, slip: chance of a careless move, style: bends the odds,
     care: [how much winning chance a move may give away, how often that gets checked] */
-export const BOTS = [
+const ALL = [
   { id: 'pip', name: 'Pip', lvl: 150, m: 600, temp: 1.35, slip: .15, col: '#9fdcb8', job: 'First week of chess', about: 'Pip forgets that pieces can be taken. Perfect to practise grabbing free stuff.', train: 'Take free pieces',
     say: { hi: ['Which one is the horse again?', 'Hi! I know almost all the rules!'], take: ['I got one!', 'Is this mine now?'], lost: ['Hey, I was using that.', 'Oh. That was allowed?'], check: ['Check! I think?'], win: ['I won? I WON!'], lose: ['Again! Again!'] } },
   { id: 'sam', name: 'Sam', lvl: 250, m: 600, temp: 1.2, slip: .07, style: 'scholar', col: '#8cc4ee', job: 'Wants the 4-move checkmate', about: 'Sam goes for the pawn next to your king with the queen and a bishop, in every single game. Learn to stop it once and you stop it forever.', train: "Stop Scholar's Mate",
@@ -53,8 +54,11 @@ export const BOTS = [
   { id: 'miku', name: 'Miku', lvl: 3939, engine: { depth: 24, time: 1500 }, secret: true, col: '#1f9d94', job: '初音ミク. The end of the tower', about: 'Your own coach. She was never guessing. If you ever beat her, take a screenshot.', train: 'World is Mine',
     say: { hi: ['Let me show you something.', 'Are you ready? I am always ready!'], take: ['Thank you! Hehe.', 'I saw that a long time ago.'], lost: ['You can have that one!', 'That was a present.'], check: ['Check! Is this not fun?', 'Miku miku ni shite ageru!'], win: ['Good game! You lasted long! Leek?'], lose: ['You... beat me? For real? ...39.'] } },
 ];
-for (const b of BOTS) { Object.assign(b.say, MORE[b.id], AGAIN[b.id]); for (const [k, L] of Object.entries(SAY9[b.id] || {})) b.say[k] = [...(b.say[k] || []), ...L]; }
-export const botById = id => BOTS.find(b => b.id === id) || (id === 'rv' ? rival() : /^mk-/.test(id || '') ? mikuBot(id) : /^own-/.test(id || '') ? ownBot(id) : undefined);
+for (const b of ALL) { Object.assign(b.say, MORE[b.id], AGAIN[b.id]); for (const [k, L] of Object.entries(SAY9[b.id] || {})) b.say[k] = [...(b.say[k] || []), ...L]; }
+stand.say = ALL.find(b => b.id === 'rook').say;
+/** everybody one can play. whoever is behind a lock is not in here, old games against them still find them */
+export const BOTS = []; const fill = () => { BOTS.splice(0, BOTS.length, ...ALL.filter(b => shown(b.id))); }; fill(); onLock(fill);
+export const botById = id => ALL.find(b => b.id === id) || (id === 'rv' ? rival() : /^mk-/.test(id || '') ? mikuBot(id) : /^own-/.test(id || '') ? ownBot(id) : undefined);
 
 const bend = {
   ...MINE,

@@ -13,7 +13,7 @@ import { badge } from './stage.js';
 import { now } from './learn.js';
 import { larpBars } from './larp.js';
 
-const REAL = new Set([...BOTS.map(b => b.id), 'rv']), dm = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const REAL = new Set([...BOTS.map(b => b.id), 'rv', 'miku', 'mare']), dm = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 /** the level before every game that counted, and now */
 export function levels() { const o = []; for (const g of state.games) { if (!REAL.has(g.bot)) continue; const x = getGame(g.id); if (x && x.my && x.d !== undefined) o.push({ t: x.at, v: x.my, n: `before the game against ${(BOTS.find(b => b.id === x.bot) || {}).name}` }); } if (o.length) o.push({ t: Date.now(), v: state.elo, n: 'now' }); return o; }
 const nice = (a, b) => { const s = [25, 50, 100, 200, 500, 1000].find(q => (b - a) / q <= 4) || 1000, o = []; for (let v = Math.floor(a / s) * s; v <= Math.ceil(b / s) * s; v += s) o.push(v); return o; };

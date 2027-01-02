@@ -1,11 +1,12 @@
 // Some days are special, and somebody small lives in here. Nothing in this file is ever explained anywhere.
+import { has } from './lock.js';
 import { $, el, calm, icon, toast } from './ui.js';
 import { state, save, day } from './store.js';
 import { burst, fxOn } from './fx.js';
 import { play as snd } from './sound.js';
 
 const now = () => (window.__day ? new Date(window.__day) : new Date()), md = (d = now()) => (d.getMonth() + 1) * 100 + d.getDate();
-export const special = () => { const k = md(), h = now().getHours(); return k === 1231 || k === 101 ? 'year' : k === 309 || k === 831 ? 'miku' : k === 401 ? 'fool' : k === 1031 ? 'pumpkin' : k >= 1224 && k <= 1226 ? 'xmas' : k === 214 ? 'heart' : k === 720 ? 'chess' : h >= 1 && h < 5 ? 'late' : ''; };
+export const special = () => { const k = md(), h = now().getHours(); return k === 1231 || k === 101 ? 'year' : (k === 309 || k === 831) && has('k') ? 'miku' : k === 401 ? 'fool' : k === 1031 ? 'pumpkin' : k >= 1224 && k <= 1226 ? 'xmas' : k === 214 ? 'heart' : k === 720 ? 'chess' : h >= 1 && h < 5 ? 'late' : ''; };
 /** what is said on that day, once a day */
 export const dayLine = () => ({ year: md() === 101 ? 'Happy new year! New year, new brilliant moves!' : 'Last day of the year! One more win before midnight?', miku: 'Today is a very special day. I wonder why.', fool: 'Did you know that pawns can move backwards today? No, they can\'t.', pumpkin: 'Somebody is giggling in the tower tonight.', xmas: 'There is a present under the board. It is a free pawn.', heart: 'The king and the queen have a date today. Protect them both.', chess: 'Today is International Chess Day!', late: '' }[special()] || '');
 let tm = 0, bugT = 0;

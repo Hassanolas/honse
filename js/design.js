@@ -26,6 +26,9 @@ export const LOOKS = {
 };
 /** what is offered: nine dark ones, three bright ones. the others still work for somebody who wears one */
 export const SHOW = ['miku', '', 'midnight', 'forest', 'sunset', 'ocean', 'coffee', 'galaxy', 'gry', 'gryr', 'gryw', 'emo', 'day', 'paper'];
+import { has } from './lock.js';
+/** the MARETU ones are only offered once they are open */
+export const gryOk = k => has('m') || !(/^gry/.test(k) || ['cut', 'hallk', 'sign', 'tou'].includes(k));
 export const SHOWK = ['miku', 'emo', 'gry', 'cut', 'hallk', 'sign', 'pir', 'bug', 'toy', 'pixel', 'win', 'gold', 'club'];
 export const own = () => { const o = state.set.own || ['#1d2433', '#ff9e5e']; return brew(o[0], o[1]); };
 export const swatch = id => { const l = id === 'own' ? own() : LOOKS[id][1]; if (Array.isArray(l)) return l; const c = l.split(' '); return [c[0], c[9], c[12]]; };
@@ -46,7 +49,7 @@ export function wear(k) { const { n, s: _, ...x } = KITS[k]; Object.assign(state
 /** colours, sizes and everything else that sits on the page itself */
 export function dress() {
   const s = state.set, B = document.body, L = LOOKS[s.look] ? s.look : '', v = L === 'own' ? own() : LOOKS[L][1]; B.dataset.look = L; const day = typeof v === 'string' && lum(v.slice(0, 7)) > .55; B.dataset.pat = s.nopat ? '' : LOOKS[L][2] || ''; B.dataset.day = day ? 1 : ''; const l = typeof v === 'string' ? v.split(' ') : null; K.forEach((k, i) => (l ? B.style.setProperty('--' + k, l[i]) : B.style.removeProperty('--' + k))); for (const [k, i] of [['--hero', 13], ['--herob', 1]]) l ? B.style.setProperty(k, l[i]) : B.style.removeProperty(k); l ? B.style.setProperty('--herot', '#fff') : B.style.removeProperty('--herot');
-  B.style.setProperty('--ov', day ? '18 40 56' : '255 255 255'); document.documentElement.style.colorScheme = day ? 'light' : 'dark'; B.dataset.co = s.co || 'miku'; B.dataset.pc = s.pieces || 'p3'; B.dataset.st = s.psty || '3d'; B.dataset.tz = s.tz || 'm'; B.dataset.hl = s.hl || 'soft'; if (s.dotc) B.dataset.dotc = s.dotc; else delete B.dataset.dotc; B.dataset.mv = s.mvst || 'slide'; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(B).getPropertyValue('--bg2').trim(); grey();
+  B.style.setProperty('--ov', day ? '18 40 56' : '255 255 255'); document.documentElement.style.colorScheme = day ? 'light' : 'dark'; B.dataset.co = s.co || 'miku'; B.classList.toggle('k39', has('k')); B.dataset.pc = s.pieces || 'p3'; B.dataset.st = s.psty || '3d'; B.dataset.tz = s.tz || 'm'; B.dataset.hl = s.hl || 'soft'; if (s.dotc) B.dataset.dotc = s.dotc; else delete B.dataset.dotc; B.dataset.mv = s.mvst || 'slide'; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(B).getPropertyValue('--bg2').trim(); grey();
 }
 /** settings from before this file existed */
 export function migrate() { const s = state.set; if (s.d2) return; s.d2 = 1; if (s.tex === 0) s.one = BOARDS[s.board] ? s.board : 'play'; delete s.tex; if (s.pieces === 'pix' && s.look !== 'tou') s.pieces = 'p3'; if (s.pieces !== 'pix' && !s.psty) s.psty = '3d'; }

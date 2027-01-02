@@ -1,9 +1,10 @@
 // The cast. Miku coaches (and has a secret), Honse is you, King Kevin worries.
 import { FRIENDS } from './build.js';
 import { state } from './store.js';
+import { has } from './lock.js';
 import { FACES, md, hi1 } from './persona.js';
 
-export const CAST = { miku: { name: 'Miku', col: '#1a9c92' }, honse: { name: 'Honse', col: '#2b5f86' }, kevin: { name: 'King Kevin', col: '#8a2433' }, rv: { name: 'Esnoh', col: '#5c0d18' } };
+export const CAST = { get miku() { return has('k') ? { name: 'Miku', col: '#1a9c92' } : { name: 'The Rook', col: '#c2562a' }; }, honse: { name: 'Honse', col: '#2b5f86' }, kevin: { name: 'King Kevin', col: '#8a2433' }, rv: { name: 'Esnoh', col: '#5c0d18' } };
 // every feeling the app knows, and the picture each of them has for it
 const AS = {
   miku: { neutral: 'neutral', happy: 'happy', talk: 'neutral', point: 'point', think: 'think', shock: 'shock', scream: 'shock', facepalm: 'angry', sad: 'sad', cry: 'sad', sus: 'think', angry: 'angry', hype: 'hype', mind: 'hype', thumb: 'proud', oops: 'shock', wow: 'hype', snap: 'snap' },
@@ -19,11 +20,14 @@ export const COACHES = {
   '': { name: 'Miku', about: 'Cheerful, and explains everything' }, lumi: { name: 'Lumi', about: 'A jellyfish. Gentle and musical' }, rook: { name: 'The Rook', about: 'A streamer. Loud, and loves rooks' },
   nobody: { name: 'Nobody', about: 'An empty cloak. Dry and never impressed' }, sarge: { name: 'The Sergeant', about: 'An old pawn. Strict and loud' }, wisp: { name: 'Wisp', about: 'A shy ghost. Very polite' }, plush: { name: 'Plushie', about: 'Miku as a plushie. Soft and calm' },
 };
+/** who stands in for Miku as long as she is behind her lock */
+export const lead = () => (has('k') ? '' : 'rook');
+export const coachList = () => Object.entries(COACHES).filter(([k]) => has('k') || (k && k !== 'plush'));
 export const co = () => (COACHES[state.set.co] ? state.set.co : '');
 /** how the coach says hello */
 export const hello = () => hi1() || { '': 'Hi hi! I am Miku, and I am your coach now!', lumi: 'Hi hi! I am Lumi, and I am your coach now!', rook: 'Hello hello hello! I am The Rook, and we are live!' }[co()] || 'Hi hi!';
 /** texts that name the coach name the one who is there. opponents, songs and the settings keep their names */
-export function rename(root) { const n = coName(); if (n === 'Miku' || !root || !root.querySelectorAll) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: t => (t.nodeValue.includes('Miku') && !t.parentElement.closest('.setp,.tw,[data-x=miku],.scene,.keepn') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) }), L = []; while (w.nextNode()) L.push(w.currentNode); for (const t of L) t.nodeValue = t.nodeValue.replace(/\bMiku\b/g, n); root.querySelectorAll('[placeholder*=Miku],[aria-label*=Miku]').forEach(e => { for (const a of ['placeholder', 'aria-label']) if (e.hasAttribute(a)) e.setAttribute(a, e.getAttribute(a).replace(/\bMiku\b/g, n)); }); } export const coName = () => COACHES[co()].name;
+export function rename(root) { const n = coName(); if (n === 'Miku' || !root || !root.querySelectorAll) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: t => (t.nodeValue.includes('Miku') && (!has('k') || !t.parentElement.closest('.setp,.tw,[data-x=miku],.scene,.keepn')) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) }), L = []; while (w.nextNode()) L.push(w.currentNode); for (const t of L) t.nodeValue = t.nodeValue.replace(/\bMiku\b/g, n); root.querySelectorAll('[placeholder*=Miku],[aria-label*=Miku],[alt*=Miku],[title*=Miku]').forEach(e => { for (const a of ['placeholder', 'aria-label', 'alt', 'title']) if (e.hasAttribute(a)) e.setAttribute(a, e.getAttribute(a).replace(/\bMiku\b/g, n)); }); } export const coName = () => COACHES[co()].name;
 /** all faces in the order of the sheets: five in a row. and those with another mouth: four in a row, the last one is a blink */
 export const LU = ['neutral', 'happy', 'laugh', 'wink', 'think', 'point', 'shock', 'scream', 'angry', 'snap', 'sad', 'cry', 'hype', 'love', 'dizzy', 'sleep', 'cool', 'oops', 'sing', 'proud', 'sus', 'wow', 'wave', 'evil', 'grump', 'palm', 'shrug', 'pop', 'clap', 'hide', 'clock', 'book', 'phone', 'pray', 'tired', 'lookl', 'looku', 'giggle', 'gasp', 'yawn', 'sly', 'shy', 'teach', 'whisper', 'relief'], LT = ['neutral', 'happy', 'wink', 'think', 'point', 'angry', 'snap', 'sad', 'hype', 'cool', 'proud', 'sus', 'wow', 'evil', 'grump', 'blink', 'teach', 'giggle', 'sly', 'whisper'];
 /** more than one face for most feelings, so nobody looks the same twice in a row */
@@ -38,11 +42,11 @@ const TALKS = ['b_neutral', 'b_happy'];
 /** can this face talk? */
 export const flaps = (c, k) => TALKS.includes(k) || (LT.includes(k) && k !== 'blink');
 /** what they wear: Miku and Lumi each have a wardrobe of their own */
-const EVERY = ['', 'honse', 'win', 'neon', 'sea', 'witch', 'space', 'sakura', 'stream', 'moth', 'rain', 'lab', 'dark', 'sleep', 'gry'];
+const EVERY = ['', 'honse', 'win', 'neon', 'sea', 'witch', 'space', 'sakura', 'stream', 'moth', 'rain', 'lab', 'dark', 'sleep', 'gry'], ALLF = () => EVERY.filter(k => k !== 'gry' || has('m'));
 /** what she wears. 'day': something else every day, the same on the phone and on the laptop */
-export const wears = c => { const f = (c === 'lumi' ? state.set.fit : c === '' ? state.set.mfit : '') || ''; if (f !== 'day') return f; const d = new Date(); const t = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), s = state.set; return s.mrd === t && EVERY.includes(s.mrnd) ? s.mrnd : EVERY[(t * 7 + 3) % EVERY.length]; };
+export const wears = c => { const f = (c === 'lumi' ? state.set.fit : c === '' ? state.set.mfit : '') || ''; if (f !== 'day') return f; const d = new Date(); const t = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), s = state.set; return s.mrd === t && EVERY.includes(s.mrnd) ? s.mrnd : ALLF()[(t * 7 + 3) % ALLF().length]; };
 /** throws the dice: something else than what she wears right now */
-export function surprise() { const d = new Date(), now = wears(''), L = EVERY.filter(k => k !== now); state.set.mrnd = L[Math.floor(Math.random() * L.length)]; state.set.mrd = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); return state.set.mrnd; }
+export function surprise() { const d = new Date(), now = wears(''), L = ALLF().filter(k => k !== now); state.set.mrnd = L[Math.floor(Math.random() * L.length)]; state.set.mrd = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); return state.set.mrnd; }
 export const sheetOf = (c, t, f = wears(c)) => (c === 'lumi' ? `img/lumi/${f || 'n'}` : `img/co/${c || 'miku'}${f ? '_' + f : ''}`) + (t ? '_t' : '') + '.webp';
 const BL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 /** [picture, style] of a face. t: with an open mouth, f: other clothes than now */
@@ -97,7 +101,8 @@ export const growth = () => { const g = stage(), nx = STAGES[g + 1], from = g ||
 export const stage = () => { const p = peak(); let i = 0; STAGES.forEach((s, k) => { if (p >= s.at) i = k; }); return i; };
 
 /** path of a picture. who: one of CAST, m: a feeling, st: Honse's age */
-export const pic = (who, m, st) => (who === 'rv' ? `img/bots/rv_${m}.webp` : who === 'honse' ? `img/honse/${st ?? stage()}_${moodOf('honse', m)}.webp` : `img/cast/${who}_${moodOf(who, m)}.webp`);
+const RK = { happy: 'happy', hype: 'happy', proud: 'happy', b_happy: 'happy', sad: 'sad', angry: 'sad', snap: 'sad', shock: 'sad', b_sad: 'sad' };
+export const pic = (who, m, st) => (who === 'miku' && !has('k') ? `img/bots/rook_${RK[moodOf('miku', m)] || 'neutral'}.webp` : who === 'rv' ? `img/bots/rv_${m}.webp` : who === 'honse' ? `img/honse/${st ?? stage()}_${moodOf('honse', m)}.webp` : `img/cast/${who}_${moodOf(who, m)}.webp`);
 
 /** a line King Kevin shouts in after her words */
 export const shout = (who, mood, text) => (text ? `<span class="aside kv"><img src="${pic(who, mood)}" alt=""><span>${text}</span></span>` : '');

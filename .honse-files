@@ -591,6 +591,7 @@ js/lens.js
 js/line.js
 js/linerules.js
 js/lines.js
+js/lock.js
 js/looks.js
 js/maia-worker.js
 js/maker.js

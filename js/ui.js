@@ -1,4 +1,5 @@
 // Small helpers: DOM, icons, dialogs, messages.
+import { clean } from './lock.js';
 import { ICONS } from './icons.js';
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -6,7 +7,7 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
 export const el = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 export const icon = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 export const wait = ms => new Promise(r => setTimeout(r, ms));
-export const pick = a => a[Math.floor(Math.random() * a.length)];
+export const pick = l => { const a = clean(l); return a[Math.floor(Math.random() * a.length)]; };
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** something lies on top of a scrolling page: a finger or the mouse wheel on it moves that page, as if it were not there */

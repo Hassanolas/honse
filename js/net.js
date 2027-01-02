@@ -10,7 +10,7 @@ export function netCard(always = false) {
   const c = (i, t, s, b = '') => `<div class="net">${i}<div class="t"><b>${t}</b><small>${s}</small></div>${b}</div>`, B = (t, p = 'p') => `<button class="b s ${p}" data-do="net">${t}</button>`;
   if (busy) return c('<span class="spin"></span>', 'Miku looks at your new chess.com game', `<span class="prog"><i style="width:${Math.max(4, Math.round(100 * busy.i / Math.max(1, busy.n)))}%"></i></span>`);
   switch (net.state) {
-    case 'noname': return c(icon('radar'), 'Do you play on chess.com?', 'Tell Miku your name there, and she looks at your finished matches.', B('Connect'));
+    case 'noname': return c(icon('radar'), 'Do you play on chess.com?', 'Tell Miku your name there, and your finished matches get looked at.', B('Connect'));
     case 'file': return c(icon('radar'), `You are ${esc(me())} on chess.com`, 'After a match, get your games here, and Miku goes through them with you.', B('Get my games'));
     case 'available': return c(icon('monitor-down'), 'Put Honse on this laptop', 'As its own app it can watch for finished chess.com matches and call you right after.', B('Install'));
     case 'installed': return c(icon('monitor-check'), 'Honse is installed on this laptop', net.hand ? `${/Mac/.test(navigator.userAgent) ? 'Open it like any other app: press Command and the space bar, type <b>Honse</b>, press Enter.' : 'Open it like any other app: press the Windows key, type <b>Honse</b>, press Enter.'} Leave it open while you play on chess.com, and it calls you after the match.` : 'Open the app and leave it open while you play on chess.com. It calls you after the match.', net.hand ? '' : B('Open the app'));

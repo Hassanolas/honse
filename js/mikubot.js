@@ -2,18 +2,21 @@
 import { VAL, Pos, typeOf, other, nameOf } from './chess.js';
 import { state, getGame } from './store.js';
 import { YOU } from './you.js';
+import { has } from './lock.js';
 
 /** level, scale of the human network, how freely she picks, how often she plays anything at all, how carefully she checks (most she may lose, how often she looks). measured in games of the tower against itself */
 const STEP = [[150, 600, 1.35, .15, 0, 0], [250, 600, 1.2, .07, 0, 0], [350, 600, 1, .02, 0, 0], [450, 670, 1, .02, 0, 0], [600, 820, 1, 0, 0, 0], [700, 900, 1, 0, .5, .2], [850, 980, .95, 0, .4, .3], [970, 1130, .9, 0, .3, .5], [1100, 1250, .95, 0, .22, .75], [1230, 1380, .85, 0, .18, .85], [1350, 1480, .8, 0, .15, .9], [1550, 1700, .8, 0, .13, .9], [1750, 1950, .7, 0, .09, 1], [1950, 2200, .55, 0, .05, 1], [2100, 2300, .5, 0, .04, 1], [2250, 2400, .4, 0, .03, 1]];
 export const LOW = 200, HIGH = 3600;
 export const STYLES = {
-  '': ['Normal', 'Plays like a person', 'chess-pawn'], me: ['Like me', 'Your openings, your habits', 'user'], against: ['Against me', 'Goes for what you miss the most', 'crosshair'], attack: ['Attacker', 'Everything at your king', 'swords'], solid: ['Wall', 'Protects everything', 'shield'], knights: ['Trickster', 'Jumps around and looks for forks', 'chess-knight'], scholar: ['Early mate', 'Queen and bishop, as fast as possible', 'zap'], trade: ['Endgame', 'Trades until few pieces are left', 'flag'], rnd: ['Surprise', 'She does not tell you', 'shuffle'],
+  '': ['Normal', 'Plays like a person', 'chess-pawn'], me: ['Like me', 'Your openings, your habits', 'user'], against: ['Against me', 'Goes for what you miss the most', 'crosshair'], attack: ['Attacker', 'Everything at your king', 'swords'], solid: ['Wall', 'Protects everything', 'shield'], knights: ['Trickster', 'Jumps around and looks for forks', 'chess-knight'], scholar: ['Early mate', 'Queen and bishop, as fast as possible', 'zap'], trade: ['Endgame', 'Trades until few pieces are left', 'flag'], rnd: ['Surprise', 'You find out during the game', 'shuffle'],
 };
 const HI = ['I hold back today. Promise!', 'Hehe. Just us two!', 'I tied one hand behind my back. I have small hands.', 'Ready? I am a little bit ready!'], SAY = { hi: HI, take: ['Thank you! Hehe.', 'Snack time!', 'Yoink!'], lost: ['You can have that one!', 'Hey! That was mine!', 'Rude!'], check: ['Check! Is this not fun?', 'Check! Hehe!', 'Knock knock!'], win: ['Good game! Again?', 'I won! Do not tell anybody how hard it was.'], lose: ['You beat me! I want a rematch!', 'Okay, okay. You were better today.'], idle: ['Are you still there?', 'I can hum while you think.'], up: ['Hehe. I like this position.'], down: ['Hmm. I do not like this at all.'], blun: ['Wait. Was that a present?'], wow: ['Ooh! Where did you learn that?'] };
 const made = new Map();
+/** as long as Miku is behind her lock, The Rook trains with you. bots.js puts his lines in here */
+export const stand = { say: null };
 /** the opponent that belongs to such an id */
 export function mikuBot(id) {
-  if (made.has(id)) return made.get(id); const [, l, st = ''] = id.split('-'), lvl = Math.max(LOW, Math.min(HIGH, +l || 400)), b = { id, pic: 'miku', name: 'Miku', lvl, col: '#1f9d94', job: 'Your training partner', about: 'Your coach, with one hand behind her back.', train: 'Whatever you like', say: SAY, mk: st };
+  if (made.has(id)) return made.get(id); const [, l, st = ''] = id.split('-'), lvl = Math.max(LOW, Math.min(HIGH, +l || 400)), b = { id, get pic() { return has('k') ? 'miku' : 'rook'; }, get name() { return has('k') ? 'Miku' : 'The Rook'; }, lvl, get col() { return has('k') ? '#1f9d94' : '#c2562a'; }, job: 'Your training partner', get about() { return has('k') ? 'Your coach, with one hand behind her back.' : 'Plays on exactly the level you choose.'; }, train: 'Whatever you like', get say() { return has('k') ? SAY : stand.say || SAY; }, mk: st };
   Object.assign(b, power(lvl));
   const real = st === 'rnd' ? ['', 'attack', 'solid', 'knights', 'trade'][Math.floor(Math.random() * 5)] : st; if (real && real !== '') b.style = real; made.set(id, b); return b;
 }

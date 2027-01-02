@@ -1,6 +1,7 @@
 // The boards, and which one belongs to what the player is doing. The pictures in img/board come from tools/boards.py.
 import { state } from './store.js';
 import { landOf } from './lands.js';
+import { has, shown, GREYB } from './lock.js';
 
 /** id: name, light squares, dark squares. t: there is a picture for it */
 export const BOARDS = {
@@ -19,8 +20,8 @@ const drawn = id => { const a = ART[BOARDS[id][4]]; if (!a) return 'none'; const
 export const addWon = L => { for (const [id, [n, l, d, art]] of L) BOARDS['w_' + id] = [n, l, d, 0, art, id]; };
 /** the boards worth looking at. the others still work for somebody who has one */
 const GOODB = ['calm', 'play', 'walnut', 'marble', 'night', 'stars', 'beach', 'moss', 'playroom', 'concrete', 'tally', 'string', 'poster', 'hall', 'street', 'noise', 'ice2', 'candy', 'lessons', 'openings', 'review', 'castle', 'lamp', 'green', 'miku', 'mono'];
-export const shownB = now => mineOnly().filter(([k]) => GOODB.includes(k) || k.startsWith('w_') || k === now);
-export const mineOnly = () => Object.entries(BOARDS).filter(([, b]) => !b[5] || (state.tower[b[5]] && state.tower[b[5]].x));
+export const shownB = now => mineOnly().filter(([k]) => (has('m') || !GREYB.includes(k)) && (GOODB.includes(k) || k.startsWith('w_') || k === now));
+export const mineOnly = () => Object.entries(BOARDS).filter(([, b]) => !b[5] || shown(b[5]) && (state.tower[b[5]] && state.tower[b[5]].x));
 /** the places that can have a board of their own: name, symbol, the board it has when nobody changed it */
 export const PLACES = { play: ['Games', 'swords', 'play'], puzzle: ['Puzzles', 'puzzle', 'calm'], mistakes: ['My mistakes', 'rotate-ccw', 'mistakes'], lessons: ['Lessons', 'graduation-cap', 'lessons'], openings: ['Openings', 'book-open', 'openings'], review: ['Going through games', 'list', 'review'], drill: ['One minute games', 'timer', 'drill'] };
 const BY = { game: 'play', play: 'play', home: 'play', me: 'play', path: 'play', puzzles: 'puzzle', levels: 'puzzle', mistakes: 'mistakes', learn: 'lessons', lesson: 'lessons', openings: 'openings', opening: 'openings', games: 'review', review: 'review', drill: 'drill', gotham: 'play', album: 'play', free: 'play', online: 'play' };

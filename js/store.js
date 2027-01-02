@@ -10,6 +10,7 @@ const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); retu
 const f = fresh(), l = read(KEY);
 export const state = l ? { ...f, ...l, puz: { ...f.puz, ...l.puz }, set: { ...f.set, ...l.set } } : f;
 if (!state.set.v9) { state.set.v9 = 1; if (state.set.vm === 'matter') state.set.vm = 'all'; } // asked for: less to read, more said out loud. the switch in the settings still decides
+const fixers = []; /** f: looks over everything that came in from another device */ export const onTake = f => { fixers.push(f); }; const take = m => { Object.assign(state, m); fixers.forEach(f => f()); };
 const subs = new Set(); export const onChange = fn => { subs.add(fn); return () => subs.delete(fn); };
 
 export const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -19,7 +20,7 @@ export function streak() { let n = 0; const d = new Date(); if (!(state.days[day
 
 let t1, t2, db = null, pushing = false, again = false;
 export function save() { state.at = Date.now(); clearTimeout(t1); t1 = setTimeout(() => write(KEY, state), 120); clearTimeout(t2); t2 = setTimeout(push, db && db.cloud ? 3000 : 1500); subs.forEach(s => s(state)); }
-async function push(last) { t2 = 0; if (!db) return; if (pushing) { again = true; return; } pushing = true; try { if (db.push) await db.push(() => JSON.parse(JSON.stringify(state)), r => { Object.assign(state, merge(state, r)); write(KEY, state); fetchGames(); }, last === true); else await db.doc('state/main').set(JSON.parse(JSON.stringify(state))); } catch (e) { /* stays in this browser */ } pushing = false; if (again) { again = false; push(); } }
+async function push(last) { t2 = 0; if (!db) return; if (pushing) { again = true; return; } pushing = true; try { if (db.push) await db.push(() => JSON.parse(JSON.stringify(state)), r => { take(merge(state, r)); write(KEY, state); fetchGames(); }, last === true); else await db.doc('state/main').set(JSON.parse(JSON.stringify(state))); } catch (e) { /* stays in this browser */ } pushing = false; if (again) { again = false; push(); } }
 
 // ---- the game that is still running, so a closed page loses nothing
 const LK = 'rookie-live', SK = 'rookie-spots', gone = k => { try { localStorage.removeItem(k); } catch (e) { /* fine */ } };
@@ -61,7 +62,7 @@ function merge(a, b) { // b: what the database has
   if (a.ep || b.ep) o.ep = { ...(older.ep || {}), ...(newer.ep || {}) }; if (a.rev || b.rev) { o.rev = { ...(older.rev || {}) }; for (const k in newer.rev || {}) { const x = o.rev[k], y = newer.rev[k]; o.rev[k] = !x || (y.last || 0) > (x.last || 0) || ((y.last || 0) === (x.last || 0) && y.at >= x.at) ? y : x; } }
   o.days = { ...(older.days || {}) }; for (const k in newer.days || {}) { const x = o.days[k], y = newer.days[k]; if (!x) o.days[k] = y; else { const m = y.xp >= x.xp ? y : x, n = m === y ? x : y; o.days[k] = { ...n, ...m, t: { ...(n.t || {}), ...(m.t || {}) } }; for (const q in n.t || {}) if (typeof n.t[q] === 'number') o.days[k].t[q] = Math.max(n.t[q], (m.t || {})[q] || 0); } }
   o.book = { ...(older.book || {}) }; for (const k in newer.book || {}) if (!o.book[k] || (newer.book[k].t || 0) >= (o.book[k].t || 0)) o.book[k] = newer.book[k];
-  const ca = a.cc || {}, cb = b.cc || {}; o.cc = { ...ca, ...cb, last: Math.max(ca.last || 0, cb.last || 0), seen: [...new Set([...(ca.seen || []), ...(cb.seen || [])])].slice(-80), done: { ...(ca.done || {}), ...(cb.done || {}) }, rating: (ca.last || 0) > (cb.last || 0) ? ca.rating : cb.rating || ca.rating }; o.peak = Math.max(a.peak || 0, b.peak || 0); o.miku = Math.max(a.miku || 0, b.miku || 0); o.hello = Math.max(a.hello || 0, b.hello || 0); o.secret = { ...(a.secret || {}), ...(b.secret || {}) };
+  const ca = a.cc || {}, cb = b.cc || {}; o.cc = { ...ca, ...cb, last: Math.max(ca.last || 0, cb.last || 0), seen: [...new Set([...(ca.seen || []), ...(cb.seen || [])])].slice(-80), done: { ...(ca.done || {}), ...(cb.done || {}) }, rating: (ca.last || 0) > (cb.last || 0) ? ca.rating : cb.rating || ca.rating }; o.peak = Math.max(a.peak || 0, b.peak || 0); o.miku = Math.max(a.miku || 0, b.miku || 0); o.hello = Math.max(a.hello || 0, b.hello || 0); o.secret = { ...(a.secret || {}), ...(b.secret || {}) }; if (a.lk || b.lk) { const x = a.lk || {}, y = b.lk || {}, l = { sv: { ...((older.lk || {}).sv || {}), ...((newer.lk || {}).sv || {}) } }; for (const k of ['k', 'm']) if (x[k] || y[k]) l[k] = ((x[k] || {}).t || 0) >= ((y[k] || {}).t || 0) ? x[k] : y[k]; o.lk = l; }
   const g = new Map(); for (const x of [...(a.games || []), ...(b.games || [])]) g.set(x.id, x); o.games = [...g.values()].sort((x, y) => x.at - y.at).slice(-60);
   o.set = { ...fresh().set, ...(older.set || {}), ...(newer.set || {}) }; if (a.at && a.set) for (const k of ['sound', 'blips', 'vo', 'fx']) o.set[k] = a.set[k]; /* loudness belongs to the device, everything else to the player */ o.puz = { ...fresh().puz, ...(older.puz || {}), ...(newer.puz || {}) }; for (const k of ['lv', 'l6', 'best']) if ((older.puz || {})[k]) o.puz[k] = fuse((newer.puz || {})[k], older.puz[k]);
   if ((older.set || {}).v9 && !(newer.set || {}).v9) o.set.vm = older.set.vm;
@@ -77,7 +78,7 @@ export async function connect(onMerged) {
     if (FRIENDS || !window.claude || !window.claude.use) return false;
     const d = await window.claude.use('db'); if (!d) return false;
     const s = await Promise.race([d.doc('state/main').get(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 10000))]);
-    if (s.exists) { const m = merge(state, JSON.parse(JSON.stringify(s.data()))); Object.assign(state, m); write(KEY, state); onMerged && onMerged(); } else if (s.metadata && s.metadata.fromCache) return false;
+    if (s.exists) { const m = merge(state, JSON.parse(JSON.stringify(s.data()))); take(m); write(KEY, state); onMerged && onMerged(); } else if (s.metadata && s.metadata.fromCache) return false;
     db = d; if (state.at) push();
     try { const r = await d.collection('ref').limit(80).get(); refGames = r.docs.map(x => JSON.parse(JSON.stringify(x.data()))); if (refGames.length) onMerged && onMerged(); } catch (e) { /* none yet */ }
     try { const c = await d.doc('coach/notes').get(); if (c.exists) { coachNotes = JSON.parse(JSON.stringify(c.data())); onMerged && onMerged(); } } catch (e) { /* none yet */ }
@@ -87,26 +88,26 @@ export async function connect(onMerged) {
 /** now it is known how good somebody is. Honse grows from here */
 export function level(n) { state.elo = state.base = state.peak = Math.round(Math.max(100, Math.min(3000, n))); state.grown = 0; save(); }
 /** progress that comes from another Honse: both count, nothing gets lost */
-export function takeOver(s, G) { for (const g of G) write(GK + g.id, g); const b = state.base, m = merge(state, s); Object.assign(state, m); state.base = s.base || b; state.from0 = s.from0 || 0; for (const g of [...state.games]) if (!getGame(g.id)) state.games.splice(state.games.indexOf(g), 1); state.hello = 3; state.grown = undefined; if (db) for (const g of G) db.doc('games/' + g.id).set(JSON.parse(JSON.stringify(g))).catch(() => {}); save(); }
+export function takeOver(s, G) { for (const g of G) write(GK + g.id, g); const b = state.base, m = merge(state, s); take(m); state.base = s.base || b; state.from0 = s.from0 || 0; for (const g of [...state.games]) if (!getGame(g.id)) state.games.splice(state.games.indexOf(g), 1); state.hello = 3; state.grown = undefined; if (db) for (const g of G) db.doc('games/' + g.id).set(JSON.parse(JSON.stringify(g))).catch(() => {}); save(); }
 export const synced = () => !!db;
 // ---------- the online storage of the app of its own (cloud.js)
 /** a copy of this device from before the very first sync, in a place of its own */
 const CK = 'https://honse.local/before', box = () => caches.open('keep-honse');
 async function keepCopy() { try { const c = await box(); if (await c.match(CK)) return; const G = {}; for (const g of state.games) { const x = getGame(g.id); if (x) G[g.id] = x; } await c.put(CK, new Response(JSON.stringify({ at: Date.now(), state, G }))); } catch (e) { /* no room for a copy */ } }
 export const kept = async () => { try { return !!(await (await box()).match(CK)); } catch (e) { return false; } };
-export async function bringBack() { try { const r = await (await box()).match(CK); if (!r) return false; const d = await r.json(); for (const k in d.G) write(GK + k, d.G[k]); for (const k of Object.keys(state)) delete state[k]; Object.assign(state, fresh(), d.state, { at: Date.now() }); write(KEY, state); return true; } catch (e) { return false; } }
+export async function bringBack() { try { const r = await (await box()).match(CK); if (!r) return false; const d = await r.json(); for (const k in d.G) write(GK + k, d.G[k]); const lk = state.lk; for (const k of Object.keys(state)) delete state[k]; take({ ...fresh(), ...d.state, lk: lk || d.state.lk, at: Date.now() }); write(KEY, state); return true; } catch (e) { return false; } }
 /** the games themselves: what is missing online goes up, what is missing here comes down */
 let fetching = false; async function fetchGames() { if (!db || !db.cloud || fetching) return; fetching = true; try { const have = new Set(await db.ids()); for (const g of [...state.games].reverse()) { const l = getGame(g.id); if (l && !have.has(g.id)) await db.doc('games/' + g.id).set(l); else if (!l && have.has(g.id)) { const s = await db.doc('games/' + g.id).get(); if (s.exists) { write(GK + g.id, s.data()); lately(); } } } } catch (e) { /* next time */ } fetching = false; }
 let told = null, t4; const lately = () => { clearTimeout(t4); t4 = setTimeout(() => told && told(), 900); };
 /** connects this device. on(): something new came in from another device */
 export async function link(on) {
   if (on) told = on; if (!user()) return false; await keepCopy(); const d = base();
-  try { const s = await d.doc('state/main').get(); if (s.exists) { Object.assign(state, merge(state, s.data())); write(KEY, state); } db = d; await pullLive(); await db.push(() => JSON.parse(JSON.stringify(state)), r => { Object.assign(state, merge(state, r)); write(KEY, state); }); fetchGames(); db.live(async () => { state.pulled = 0; if (await refresh()) { fetchGames(); told && told(); } }, async t => { if (t !== sent && await pullLive()) told && told(); }); if (told) told(); return true; } catch (e) { db = d; return false; }
+  try { const s = await d.doc('state/main').get(); if (s.exists) { take(merge(state, s.data())); write(KEY, state); } db = d; await pullLive(); await db.push(() => JSON.parse(JSON.stringify(state)), r => { take(merge(state, r)); write(KEY, state); }); fetchGames(); db.live(async () => { state.pulled = 0; if (await refresh()) { fetchGames(); told && told(); } }, async t => { if (t !== sent && await pullLive()) told && told(); }); if (told) told(); return true; } catch (e) { db = d; return false; }
 }
 export function unlink() { db = null; clearTimeout(t2); clearTimeout(t3); }
-export async function syncNow() { if (!db || !db.cloud) return link(); state.pulled = 0; try { await refresh(); await db.push(() => JSON.parse(JSON.stringify(state)), r => { Object.assign(state, merge(state, r)); write(KEY, state); }); await fetchGames(); if (told) told(); return true; } catch (e) { return false; } }
+export async function syncNow() { if (!db || !db.cloud) return link(); state.pulled = 0; try { await refresh(); await db.push(() => JSON.parse(JSON.stringify(state)), r => { take(merge(state, r)); write(KEY, state); }); await fetchGames(); if (told) told(); return true; } catch (e) { return false; } }
 /** leaving the app: what is still waiting goes out now */
 document.addEventListener('visibilitychange', () => { if (!document.hidden || !db || !db.cloud) return; if (t2) { clearTimeout(t2); t2 = 0; push(true); } if (t3) sendLive(true); }); addEventListener('online', () => { if (db && db.cloud) { state.pulled = 0; refresh().then(y => y && told && told()); push(); } });
 /** look again what the other device has saved */
-export async function refresh() { if (!db || Date.now() - (state.pulled || 0) < 20000) return false; state.pulled = Date.now(); try { const lv = db.cloud ? await pullLive() : false; if (db.newer && !(await db.newer())) return lv; const s = await db.doc('state/main').get(); if (!s.exists) return false; const d = JSON.parse(JSON.stringify(s.data())); if (!db.cloud && (d.at || 0) <= (state.at || 0)) return false; Object.assign(state, merge(state, d)); write(KEY, state); return true; } catch (e) { return false; } }
+export async function refresh() { if (!db || Date.now() - (state.pulled || 0) < 20000) return false; state.pulled = Date.now(); try { const lv = db.cloud ? await pullLive() : false; if (db.newer && !(await db.newer())) return lv; const s = await db.doc('state/main').get(); if (!s.exists) return false; const d = JSON.parse(JSON.stringify(s.data())); if (!db.cloud && (d.at || 0) <= (state.at || 0)) return false; take(merge(state, d)); write(KEY, state); return true; } catch (e) { return false; } }
 export function reset() { gone(SK); write('rookie-live-t', Date.now()); for (const g of state.games) try { localStorage.removeItem(GK + g.id); } catch (e) { /* fine */ } const s = state.set; Object.assign(state, fresh(), { set: s, zero: Date.now() - 1 }); save(); }
