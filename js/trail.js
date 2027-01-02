@@ -9,21 +9,23 @@ const flat = o => (Object.values(o || {}).every(v => v === null || typeof v !== 
 
 /** view: what scrolls. sub: pages that are left for good (a game, a lesson): Back never opens them again. open(v, o): shows a page */
 export function trail(view, sub, open) {
-  let L = [], at = -1, mute = 0, going = false;
+  let L = [], at = -1, mute = 0, going = false, busy = 0; const Q = [];
+  /** the browser goes back a moment later, not at once. what comes in that moment waits for it: a new page put in too early would end up in the wrong place, and the next Back would leave the app */
+  const free = () => { clearTimeout(busy); busy = 0; while (Q.length && !busy) Q.shift()(); }, go = d => { mute++; history[d](); clearTimeout(busy); busy = setTimeout(free, 700); }, then = f => (busy ? Q.push(f) : f());
   if (PUSH) try { const i = history.state && history.state.i; if (i > 0) { L = JSON.parse(sessionStorage[KEY] || '[]').slice(0, i); at = L.length === i ? i - 1 : -1; } } catch (e) { /* starts anew */ }
-  const put = (how, v, quiet) => {
+  const put = (how, v, quiet) => then(() => write(how, v, quiet, at, L.map(t => ({ v: t.v, o: flat(t.o), y: t.y })))), write = (how, v, quiet, at, now) => {
     const url = '#' + (sub[v] ? location.hash.slice(1) || 'home' : v);
     try {
-      if (PUSH) { history[how]({ i: at }, '', url); sessionStorage[KEY] = JSON.stringify(L.map(t => ({ v: t.v, o: flat(t.o), y: t.y }))); }
+      if (PUSH) { history[how]({ i: at }, '', url); sessionStorage[KEY] = JSON.stringify(now); }
       else if (!quiet && !sub[v] && location.hash.slice(1) !== v) history.replaceState(null, '', url);
     } catch (e) { /* framed, or no room */ }
   };
   if (PUSH) addEventListener('popstate', e => {
-    if (mute) { mute--; return; }
+    if (mute) { mute--; free(); return; }
     const i = e.state && e.state.i; if (i === undefined || i === null) return;
     const top = $$('.scrim.on,.fin.on').pop(), x = top && $('[data-do=x]', top);
-    if (x && i < at) { mute++; history.forward(); x.click(); return; } // first the window that lies on top
-    const t = L[i]; if (t && sub[t.v] && i > at) { mute++; history.back(); return; }
+    if (x && i < at) { go('forward'); x.click(); return; } // first the window that lies on top
+    const t = L[i]; if (t && sub[t.v] && i > at) { go('back'); return; }
     if (L[at]) L[at].y = view.scrollTop;
     at = i; going = true; if (!t) L[i] = { v: 'home', o: {} }; open(L[i].v, L[i].o); going = false;
   });
@@ -34,7 +36,7 @@ export function trail(view, sub, open) {
     const b = L[at - 1], c = L[at], cut = n => { L.length = n; L.push({ v, o }); }; let y = 0;
     if (going) y = c.y;
     else if (quiet) { cut(++at); put('replaceState', v, quiet); }
-    else if (b && b.v === v && same(b.o, o)) { at--; y = b.y; if (PUSH) { mute++; history.back(); } else put('', v); }
+    else if (b && b.v === v && same(b.o, o)) { at--; y = b.y; if (PUSH) then(() => go('back')); else put('', v); }
     else if (c && (sub[c.v] || (c.v === v && same(c.o, o)))) { cut(at); put('replaceState', v); }
     else { cut(++at); put('pushState', v); }
     if (!y || v === 'path' || sub[v]) return;

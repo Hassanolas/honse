@@ -8,27 +8,13 @@ export const EASE9 = 'cubic-bezier(.22,.8,.28,1)'; export const spring = () => S
 export const moves = () => !calm() && state.set.mmv !== 0;
 const seen = (n, pad = 40) => { const r = n.getBoundingClientRect(); return r.width > 0 && r.bottom > -pad && r.top < innerHeight + pad; };
 
-// ---------- 1. a page comes from the side where it lies
-const ORDER = ['home', 'path', 'play', 'learn', 'puzzles', 'fun', 'games', 'me', 'awards', 'settings'];
-/** was, now: names of tabs. deeper: a page inside the same tab */
-let late = 0;
-export function enter(view, was, now, back) {
-  if (!moves()) return; late = performance.now() + 1600; const P = view.querySelector(':scope > .page'); if (!P) return; const a = ORDER.indexOf(was), b = ORDER.indexOf(now), d = back ? -1 : a < 0 || b < 0 || a === b ? 0 : b > a ? 1 : -1, wide = innerWidth > 860, side = wide ? 0 : d * 26, up = wide ? d * 20 : d ? 0 : 14;
-  P.animate([{ transform: `translate(${side}px,${up}px)`, opacity: 0 }, { opacity: 1, offset: .55 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: EASE9 }); cascade(P);
-}
-/** a page that gets its content a moment later: then only the cards come in */
-const later = L => { if (performance.now() > late || !moves()) return; const N = []; for (const m of L) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('.page')) return cascade(n); N.push(n); } for (const n of N.slice(0, 12)) if (n.isConnected) cascade(n.parentElement || n); };
-
-// ---------- 2. the cards of a page rise into their places, all in one short breath
-const CARDS = '.tl3w,.tl3,.mnc,.big9,.lsx>button,.wlg9>button,.mtg9>*,.alg>button,.awg>*,.stc,.hab9,.lmw9,.ls9,.pzt>button,.knd>button,.opc,.sgr>*,.fl';
-function cascade(P) {
-  const L = $$(CARDS, P).filter(n => !n._c9 && !n.parentElement.closest(CARDS) && seen(n, 0)).slice(0, 16); for (const n of L) n._c9 = 1; L.forEach((n, i) => n.animate([{ transform: 'translateY(14px)', opacity: 0 }, { opacity: 1, offset: .55 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: Math.min(5, i) * 16, easing: EASE9, fill: 'backwards' }));
-}
+// ---------- 1. a page that opens is simply there. It slid in once and the cards rose after it: on a laptop that looked like the whole screen shaking.
+// Please leave it like this. tabs.js in the tests counts every pixel that moves after a tap on a tab, and it has to be none.
 
 // ---------- 3. the mark of the open tab glides to the next one
 let mark = null; export function glide(nav) {
   const on = $('button.n[aria-current=page]', nav), wide = innerWidth > 860; if (!wide || !on) { if (mark) mark.style.opacity = 0; return; } if (!mark || !mark.isConnected) { mark = document.createElement('i'); mark.className = 'mrk9'; mark.setAttribute('aria-hidden', 'true'); nav.prepend(mark); mark.dataset.y = ''; }
-  const y = on.offsetTop, h = on.offsetHeight, o = mark.dataset.y; mark.style.cssText = `opacity:1;top:${y}px;height:${h}px;left:${on.offsetLeft}px;width:${on.offsetWidth}px`; mark.dataset.y = y; if (o !== '' && +o !== y && moves()) { const d = +o - y; mark.animate([{ transform: `translateY(${d}px)` }, { transform: `translateY(${d * .35}px) scaleY(${1 + Math.min(.5, Math.abs(d) / 300)})`, offset: .38 }, { transform: 'none' }], { duration: 360, easing: EASE9 }); }
+  const y = on.offsetTop, h = on.offsetHeight, o = mark.dataset.y; mark.style.cssText = `opacity:1;top:${y}px;height:${h}px;left:${on.offsetLeft}px;width:${on.offsetWidth}px`; mark.dataset.y = y; if (o !== '' && +o !== y && moves()) { const d = +o - y; mark.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 200, easing: EASE9 }); }
 }
 
 // ---------- 4. numbers count up, 5. bars fill, when one sees them for the first time
@@ -67,5 +53,5 @@ function fold(e) { const d = e.target; if (!(d instanceof HTMLDetailsElement) ||
 export function motionOn(view) {
   addEventListener('pointerdown', e => { at = [e.clientX, e.clientY, performance.now()]; const s = e.target.closest && e.target.closest('summary'); if (s) s.parentNode.dataset.f9 = 1; }, { capture: true, passive: true });
   const ON = '[aria-checked="true"],.on'; addEventListener('click', e => { const s = e.target.closest && e.target.closest('.seg'); if (!s) return; const was = $(ON, s), i = $$('.seg').indexOf(s), j = [...s.children].indexOf(was), n = s.children.length; requestAnimationFrame(() => { let S = s, W = was; if (!s.isConnected) { S = $$('.seg')[i]; if (!S || S.children.length !== n) return; W = S.children[j]; } const now = $(ON, S); if (now) slide(S, W, now); }); }, true); document.addEventListener('toggle', fold, true);
-  let q = 0; new MutationObserver(L => { for (const m of L) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList.contains('scrim')) { grow(n); onSheet.forEach(f => f(n)); } if (!q) q = requestAnimationFrame(() => { q = 0; watch(document.body); }); }).observe(document.body, { childList: true }); new MutationObserver(L => { later(L); if (!q) q = requestAnimationFrame(() => { q = 0; watch(view); }); }).observe(view, { childList: true, subtree: true });
+  let q = 0; new MutationObserver(L => { for (const m of L) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList.contains('scrim')) { grow(n); onSheet.forEach(f => f(n)); } if (!q) q = requestAnimationFrame(() => { q = 0; watch(document.body); }); }).observe(document.body, { childList: true }); new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; watch(view); }); }).observe(view, { childList: true, subtree: true });
 }

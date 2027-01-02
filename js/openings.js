@@ -58,7 +58,7 @@ export function opening(host, o, nav) { if (!o.road && !o.drill && !lineOpen(o.l
 class Opening {
   constructor(host, o, nav) {
     const { rep, line } = lineById(o.line); this.o = o; this.rep = rep; this.line = line; this.nav = nav; this.on = true; this.me = rep.me; this.pos = [new Pos()]; this.mv = []; for (const s of line.moves.split(' ')) { const p = this.pos[this.pos.length - 1], m = p.parse(s); this.mv.push(m); this.pos.push(p.play(m)); }
-    this.st = new Stage(host, { onMove: (m, h) => this.move(m, h), strips: false, bar: false, ask: () => this.askCtx() }); this.b = this.st.board; this.b.turn(this.me === 'b'); warm(Object.keys(line.n).map(k => words(this.txt(+k)))); this.start(!o.road && (o.drill || (state.book[line.id] && isDue(line.id))) ? 'drill' : 'learn');
+    this.st = new Stage(host, { onMove: (m, h) => this.move(m, h), strips: false, bar: false, ask: () => this.askCtx() }); this.b = this.st.board; this.b.turn(this.me === 'b'); this.st.side(this.me); warm(Object.keys(line.n).map(k => words(this.txt(+k)))); this.start(!o.road && (o.drill || (state.book[line.id] && isDue(line.id))) ? 'drill' : 'learn');
   }
   destroy() { this.keep(); this.on = false; this.st.stopShow(); }
   keep() { const n = this.i; if (this.fin || !n || n >= this.mv.length) return; spot.set('op:' + this.line.id, { o: { line: this.line.id, road: this.o.road }, mode: this.mode, i: n, err: this.err, info: { t: this.line.name, s: `Opening, move ${Math.ceil((n + 1) / 2)}`, fen: this.pos[n].fen(), flip: this.me === 'b', ic: 'book-open', col: this.rep.col } }); }

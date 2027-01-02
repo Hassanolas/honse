@@ -102,12 +102,12 @@ export class Board {
   /** little stars to collect */
   stars(l) { $$('.str', this.tops).forEach(x => x.remove()); for (const s of l) { const [a, b] = this.xy(s); this.tops.append(el(`<i class="str" style="left:${a * 12.5}%;top:${b * 12.5}%">${icon('star')}</i>`)); } }
   /** light up pieces for a moment: somebody is talking about them */
-  ping(sqs) { for (const x of sqs) { const s = typeof x === 'string' ? sq(x) : x, p = this.els.get(s); if (!p) continue; const [a, b] = this.xy(s), i = el(`<i class="png" style="left:${a * 12.5}%;top:${b * 12.5}%"></i>`); this.tops.append(i); setTimeout(() => i.remove(), 1500); if (!calm()) spin(p, [{ scale: 1 }, { scale: 1.2 }, { scale: 1 }, { scale: 1.1 }, { scale: 1 }], { duration: 700, easing: 'ease-out' }); } }
+  ping(sqs) { for (const x of sqs) { const s = typeof x === 'string' ? sq(x) : x, p = this.els.get(s); if (!p) continue; const [a, b] = this.xy(s), i = el(`<i class="png" style="left:${a * 12.5}%;top:${b * 12.5}%"></i>`); this.tops.append(i); setTimeout(() => i.remove(), 1500); /* the piece itself stays still: a whole sentence of them made the board wobble */ } }
   clear() { this.arrows = []; this.lit = []; this.extra = {}; this.user = []; this.badge = null; this.paint(); }
   /** pop a judgement badge on a square, with the right amount of drama */
   judge(s, c, { big = true } = {}) {
     this.badge = { sq: s, c }; this.paint(); const [x, y, w] = this.center(s), k = CLASS[c].col;
-    snd({ brilliant: 'brilliant', great: 'great', best: 'best', excellent: 'good', good: '', book: '', forced: '', inaccuracy: 'bad', mistake: 'mistake', miss: 'mistake', blunder: 'blunder', decent: 'select', other: 'select' }[c]); if (!big) return;
+    snd({ brilliant: 'brilliant', great: 'great', tricky: 'good', best: 'best', excellent: 'good', good: '', book: '', forced: '', inaccuracy: 'bad', mistake: 'mistake', miss: 'mistake', blunder: 'blunder', decent: 'select', other: 'select' }[c]); if (!big) return;
     if (c === 'brilliant') { ring(x, y, k, w * 2.6, 9, .8); setTimeout(() => ring(x, y, '#fff', w * 1.7, 5, .6), 120); burst(x, y, [k, '#c8fff6', '#fff'], 40, { kind: 'star', v: w / 9, z: w / 6, g: .02, d: 1.2 }); if (big !== 'soft') this.stamp('Brilliant!!', c); } else if (c === 'great') { ring(x, y, k, w * 1.8, 7, .6); burst(x, y, [k, '#fff'], 18, { kind: 'star', z: w / 7, g: .02 }); } else if (c === 'best') ring(x, y, k, w * 1.2, 5, .45);
     else if (c === 'blunder') { shake(this.root, 1); ring(x, y, k, w * 2.2, 8, .55); burst(x, y, [k, '#7d1713', '#ffb3a8'], 24, { v: w / 11, z: w / 8 }); this.stamp('Blunder', c); } else if (c === 'decent') { ring(x, y, k, w * 1.2, 5, .45); this.stamp('Decent!', c); } else if (c === 'mistake' || c === 'miss') shake(this.root, .4, true);
   }
@@ -127,7 +127,7 @@ export class Board {
   down(e) {
     if (this.act) this.act.end();
     this.root.classList.remove('kb');
-    if (e.button === 2 && this.sel >= 0 && !this.pen) { e.preventDefault(); this.sel = -1; this.paint(); return; } if (e.button === 2 || (this.pen && !e.button)) { e.preventDefault(); return this.sketch(e); } if (e.button) return; const s = this.at(e); if (s < 0) return; if (this.pick9) { const f = this.pick9; if (this.pos && this.pos.b[s]) { this.pick9 = null; return f(s); } return; } const drawn = this.user; if (drawn.length && !this.can(s) && !(this.sel >= 0 && this.goes(this.sel, s).length)) this.ink.wipe();
+    if (e.button === 2 && this.sel >= 0 && !this.pen) { e.preventDefault(); this.sel = -1; this.paint(); return; } if (e.button === 2 || (this.pen && !e.button)) { e.preventDefault(); return this.sketch(e); } if (e.button) return; const s = this.at(e); if (s < 0) return; if (this.pick9) { const f = this.pick9; if (this.pos && this.pos.b[s]) { this.pick9 = null; return f(s); } return; } const drawn = this.user; if (this.sel < 0 && !this.want && this.ink.has(s)) { e.preventDefault(); return this.ink.sketch(e, true); } if (drawn.length && !this.can(s) && !(this.sel >= 0 && this.goes(this.sel, s).length)) this.ink.wipe();
     if (this.o.onTap && this.o.onTap(s) === true) return; if (e.pointerType === 'touch' && this.sel < 0 && !this.can(s)) this.press(e, drawn); if (this.early && this.plan) { this.plan = null; this.paint(); }
     if (this.want) { const w = this.want; $$('.sure', this.root).forEach(x => x.remove()); this.lit = []; if (s === w.to) return this.choose([w], true); this.want = null; const p = this.els.get(w.from); if (p) this.put(p, w.from); this.paint(); }
     if (this.sel >= 0 && s !== this.sel) { const m = this.goes(this.sel, s); if (m.length) { e.preventDefault(); return this.choose(m, false); } }

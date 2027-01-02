@@ -6,6 +6,7 @@ import { state } from './store.js';
 import { MOODS } from './moods.js';
 import { NOBODY, SARGE, WISP } from './crew.js';
 import { MX, RX, CX, CRX } from './rude.js';
+import { BURN, burnKind } from './burn.js';
 
 const CREW = { nobody: NOBODY, sarge: SARGE, wisp: WISP, plush: PLUSH };
 export { MOODS };
@@ -23,7 +24,7 @@ const hard = () => { const C = crew(), sw = swears(), own = low() ? [RX, CRX] : 
 
 const fresh = l => one(l);
 /** one line out of the tables that have some for it. get: table -> list, L: the tables, the first ones come more often */
-const from = (L, get) => { const P = L.filter(Boolean).map(get).filter(l => l && l.length); if (!P.length) return null; let i = 0; while (i < P.length - 1 && Math.random() > .62) i++; return fresh(P[i]); };
+const from = (L, get) => { const P = L.filter(Boolean).map(get).filter(l => l && l.length).map(l => (crew() ? l.filter(t => !/\b(chat|stream|streaming|sing|concert|subscribers)\b/i.test(t)) : l)).filter(l => l.length); /* only Miku and The Rook have an audience */ if (!P.length) return null; let i = 0; while (i < P.length - 1 && Math.random() > .62) i++; for (const l of [P[i], ...P.filter((_, j) => j !== i)]) { const t = one(l, true); if (t) return t; } return fresh(P[i]); };
 const mine = get => from([mood(), crew()], get), sure = l => (typeof l === 'string' ? [l] : l);
 
 /** what the coach says first about a move. null: the old lines are fine */
@@ -37,6 +38,11 @@ export function roast1(k, piece, level = 0) {
   const key = k === 'missMate' || k === 'allowMate' || k === 'stalemate' ? k : piece && piece !== 'pawn' ? piece : k === 'ignored' ? 'ignored' : 'any', C = crew(); let T;
   if (brutal()) { if (!C && !swears() && Math.random() < .35) return null; const R = [...hard(), mood() && mood().roast], q = level >= 2 && Math.random() < .4 ? 'again' : key; T = from(R, t => t[q]) || from(R, t => t.any); if (C && state.set.co === 'wisp' && Math.random() < .35) T = from([swears() ? MX : CX], t => t[q] || t.any) + ' Sorry!'; return T; }
   const q = level >= 2 && Math.random() < .45 ? 'again' : key; return mine(t => t.roast[q]) || mine(t => t.roast.any);
+}
+/** a blunder gets the full load, unless somebody chose a nicer coach. prev: their move before, k: how many moves they made. null: this time one of the other lines */
+export function burn1(n, prev, k = 99) {
+  if (!brutal() || Math.random() < .12) return null; const w = swears() ? 's' : 'c', me = state.set.co || '', own = (BURN[me] || BURN.miku)[w], big = (low() ? BURN.rook : BURN.miku)[w], K = burnKind(n, prev, k), T = K.flatMap(x => own[x] || (me === 'wisp' || me === 'plush' ? big[x] : null) || []);
+  if (T.length && Math.random() < .6) return fresh(T); return fresh(own === big || own.any.length > 9 || Math.random() < .7 ? own.any : big.any.filter(t => !/sing|stream|chat/i.test(t)));
 }
 export const calm1 = () => (brutal() && Math.random() < .8 ? from([...hard(), mood() || crew()], t => t.calm) : null) || mine(t => t.calm);
 /** win, lose, draw, start, wrong, gift, sure: one line, or null */

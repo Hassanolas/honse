@@ -3,7 +3,7 @@
 import { wave, no } from './special.js';
 import { $, el, esc, icon, clicks, calm, wait, pick } from './ui.js';
 import { Pos } from './chess.js';
-import { Board } from './board.js';
+import { Board, pieceImg } from './board.js';
 import { state, save, xp } from './store.js';
 import { play as snd, babble } from './sound.js';
 import { confetti, burst, mid } from './fx.js';
@@ -54,7 +54,7 @@ class Neigh {
   async start() { this.c.innerHTML = ''; this.r = []; this.list = null; await profile(getGame).catch(() => 0); const L = await round(); if (!this.on) return; if (L.length < 4) { this.x.textContent = 'The questions did not arrive. Try again in a moment.'; this.c.innerHTML = `<button class="b p big wide" data-do="start">${icon('rotate-ccw')}Again</button>`; return; } this.L = L; this.next(); }
   next() {
     if (!this.on) return; this.wait = false; const i = this.r.length; if (i >= this.L.length) return this.end(); const q = this.g = this.L[i]; let p; try { p = new Pos(q.f); this.mv = p.find(q.m); } catch (e) { this.mv = null; } if (!this.mv) { this.L.splice(i, 1); return this.next(); }
-    this.p = p; this.b.turn(p.turn === 'b'); this.b.clear(); this.b.set(p, { quiet: true, last: q.a ? [q.a.slice(0, 2), q.a.slice(2, 4)].map(s => (s.charCodeAt(0) - 97) + 8 * (+s[1] - 1)) : null, arrows: [[this.mv.from, this.mv.to, 'blue']] }); this.dots(); this.face('neutral'); this.tell(pick(TALK.ask)); this.x.innerHTML = `You are ${p.turn === 'w' ? 'white' : 'black'}. Would you play it?`; this.live = true;
+    this.p = p; this.b.turn(p.turn === 'b'); this.b.clear(); this.b.set(p, { quiet: true, last: q.a ? [q.a.slice(0, 2), q.a.slice(2, 4)].map(s => (s.charCodeAt(0) - 97) + 8 * (+s[1] - 1)) : null, arrows: [[this.mv.from, this.mv.to, 'blue']] }); this.dots(); this.face('neutral'); this.tell(pick(TALK.ask)); this.x.innerHTML = `<span class="me7" data-c="${p.turn}" title="You play ${p.turn === 'w' ? 'white' : 'black'}">${pieceImg(p.turn === 'w' ? 'K' : 'k')}<b>You</b></span> Would you play it?`; this.live = true;
     this.c.innerHTML = `<button class="b big nga no" data-do="no">Neigh</button><button class="b big nga ye" data-do="yes">Yeah</button>`;
   }
   async say(v) {

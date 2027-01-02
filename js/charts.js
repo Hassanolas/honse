@@ -8,7 +8,7 @@ const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'
 export function heat(S, bad = false) {
   const top = Math.max(1, ...S), best = S.indexOf(top); return `<div class="htb${bad ? ' bad' : ''}" role="img" aria-label="${bad ? 'Where your pieces were taken' : 'Where you moved to'}, the most on one square: ${top}">${Array.from({ length: 64 }, (_, k) => { const i = (7 - (k >> 3)) * 8 + (k & 7), n = S[i]; return `<i class="${((k >> 3) + k) % 2 ? 'd' : ''}${i === best ? ' mx' : ''}" style="--v:${(n / top).toFixed(3)};--k:${(k >> 3) + (k & 7)}" title="${n === 1 ? 'once' : `${n} times`}">${i === best ? `<b>${n}</b>` : ''}</i>`; }).join('')}<span>your side</span></div>`;
 }
-const ORDER = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'miss', 'mistake', 'blunder'];
+const ORDER = ['brilliant', 'great', 'tricky', 'best', 'excellent', 'good', 'book', 'forced', 'inaccuracy', 'miss', 'mistake', 'blunder'];
 /** how many moves of every sign. a sign that never came up has its line too: otherwise one looks for it and doesn't find it */
 export function signs(M) {
   const L = ORDER.filter(k => CLASS[k]), N = Object.fromEntries(L.map(k => [k, M[k] || 0])), all = L.reduce((n, k) => n + N[k], 0) || 1, top = Math.max(1, ...L.map(k => N[k])); return `<div class="sgb">${L.map((k, i) => `<div class="${N[k] ? '' : 'nix'}" style="--i:${i}">${badge(k)}<span>${CLASS[k].name}</span><i><u class="g-${k}" style="width:${Math.max(1.5, 100 * N[k] / top).toFixed(1)}%"></u></i><b>${N[k]}</b><small>${!N[k] ? '' : `${N[k] / all < .01 ? 'under 1' : Math.round(100 * N[k] / all)}%`}</small></div>`).join('')}</div>`;

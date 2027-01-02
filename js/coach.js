@@ -19,7 +19,7 @@ let CODE = false; /** the claim checker wants squares, people want words */ expo
 export const piece = (pos, i, own = 'the') => (CODE ? `${own} ${pc(pos, i)} on ${nameOf(i)}` : `⟦${pos.b[i]}|${nameOf(i)}|${own} ${pc(pos, i)}⟧`);
 export const capT = s => (s[0] === '⟦' ? s.replace(/^(⟦[^|]*\|[^|]*\|)(.)/, (_, a, b) => a + b.toUpperCase()) : cap1(s));
 /** only the words, for reading aloud */
-export const flat = s => String(s || '').replace(/⟦[^|⟧]*\|[^|⟧]*\|([^⟧]*)⟧/g, '$1');
+export const flat = s => String(s || '').replace(/⟦@\|[^⟧]*⟧/g, '').replace(/⟦[^|⟧]*\|[^|⟧]*\|([^⟧]*)⟧/g, '$1');
 
 /** best material balance (for the side to move) after simple captures */
 export function quiet(pos, d = 4) {
@@ -432,7 +432,7 @@ export function did(pos, m, me, end = false) {
 // ---------- judging a move ------------------------------------------------------------------------------------------
 
 export const CLASS = {
-  brilliant: { name: 'Brilliant', mark: '!!', col: '#1fbfb0' }, great: { name: 'Great', mark: '!', col: '#4f8fd6' }, best: { name: 'Best', mark: '★', col: '#7fb74b' },
+  brilliant: { name: 'Brilliant', mark: '!!', col: '#1fbfb0' }, great: { name: 'Great', mark: '!', col: '#4f8fd6' }, tricky: { name: 'Tricky', mark: '!?', col: '#9a6be0' }, best: { name: 'Best', mark: '★', col: '#7fb74b' },
   excellent: { name: 'Excellent', mark: '✓', col: '#7fb74b' }, good: { name: 'Good', mark: '✓', col: '#77a37c' }, book: { name: 'Book', mark: 'B', col: '#b08a63' }, forced: { name: 'Forced', mark: '→', col: '#8fa5a7' },
   inaccuracy: { name: 'Inaccuracy', mark: '?!', col: '#f2b632' }, mistake: { name: 'Mistake', mark: '?', col: '#f28c38' }, miss: { name: 'Miss', mark: '×', col: '#ee6b55' }, blunder: { name: 'Blunder', mark: '??', col: '#e5342b' },
   /* only where one certain move is wanted: puzzles, lessons, openings */ decent: { name: 'Decent', mark: '~', col: '#5f9fb4' }, other: { name: 'Another move', mark: '~', col: '#7d97a3' },
@@ -480,7 +480,7 @@ export function plainReply(P, m, after) {
 }
 
 /** lv: the level of whoever moved. with it the sign follows the rules chess.com gives for its own: how many expected points a move loses for somebody of this level. without it, Honse's own way */
-export function judge(P, m, before, after, opt = {}) { const o = ownWay(P, m, before, after, opt); return opt.lv ? { ...o, ...likeThem(P, m, before, after, opt), own: o.c } : o; }
+export function judge(P, m, before, after, opt = {}) { const o = ownWay(P, m, before, after, opt); return opt.lv ? { ...o, ...likeThem(P, m, before, after, opt), own: o.c, lv: opt.lv } : o; }
 /** Excellent up to .02, Good up to .05, Inaccuracy up to .10, Mistake up to .20, then Blunder. Miss: the other side slipped and gave a winning position away, and this move did not take it */
 export const WINNING = .64;
 export const byLoss = x => (x <= .02 ? 'excellent' : x <= .05 ? 'good' : x <= .10 ? 'inaccuracy' : x <= .20 ? 'mistake' : 'blunder');
@@ -491,7 +491,24 @@ function likeThem(P, m, before, after, { book = false, prevEp = 0, last = null, 
   const sac = loss <= .02 ? sacrifice(P, m) : null; if (sac && A >= .48 && (sec === null || sec < .88) && (same || loss <= .01)) return r('brilliant'); if (book && loss <= .05) return r('book');
   if (same || loss <= .003) { const easy = (last && last.to === m.to && m.cap) || (m.cap && P.seeMove(m) >= 2); return r(same && sec !== null && E - sec >= .11 && E >= .42 && !easy ? 'great' : same ? 'best' : 'excellent'); }
   if (best && best.mate > 0 && !(after && after[0] && after[0].mate < 0) && A >= .5) return r(best.mate === 1 || A < WINNING ? 'miss' : byLoss(loss)); // a checkmate in one that was not played, or a win that is gone
-  return r(isMiss(E, A, loss, prevEp) ? 'miss' : byLoss(loss));
+  const c = isMiss(E, A, loss, prevEp) ? 'miss' : byLoss(loss); return r(['good', 'inaccuracy'].includes(c) && tricky(P, m, before, after, { last, lv }) ? 'tricky' : c);
+}
+/**
+ * Tricky: chess.com has it since December 2026 and only says "an OK move that is difficult to play against". The exact rule is not public, so this is Honse's own version of it:
+ * a good move or an inaccuracy that gives a piece away or threatens something (a fork, a checkmate, a line that opens), with one good answer that is not simply taking, while the best move does nothing of that kind.
+ * {k, hit}: what it threatens, or null
+ */
+export function tricky(P, m, before, after, { last = null, lv = 1000 } = {}) {
+  const S = P.turn, Q = P.play(m), a = after && after[0], b = after && after[1]; if (!a || !b || P.inCheck() || m.promo || m.castle || (last && last.cap && last.to === m.to) || a.mate > 0) return null;
+  const r = Q.find(a.uci), W = l => winAt(l, lv); if (!r || W(a) - W(b) < .13 || 1 - W(a) < .25) return null; // the second best answer has to be clearly worse
+  const t = x => { const q = P.play(x), chk = q.inCheck(), it = chk ? null : idleThreat(q, S); if (it) return { k: 'mate' }; const f = fork(P, x, q, S); if (f) return { k: 'fork', hit: f }; const d = discovered(P, x, q, S); if (d) return { k: 'disc', hit: [d.s] }; const g = sacrifice(P, x); return g ? { k: 'sac', hit: g } : null; };
+  const k = t(m); if (!k) return null; if (r.cap && (r.to === m.to || Q.seeMove(r) >= 1.9)) return null; // taking something for free is no riddle
+  const best = before && before[0] && P.find(before[0].uci), y = best && t(best); return y && y.k === k.k ? null : k;
+}
+/** why a tricky move is tricky, in words */
+export function trickyWhy(P, m, k, me) {
+  const w = words(P.turn, me), Q = P.play(m), lead = k.k === 'mate' ? `It threatens checkmate on ${w.Ur} next move.` : k.k === 'fork' ? `${capT(piece(Q, m.to, w.Ur))} attacks ${many(Q, k.hit.slice(0, 3), w.Tr)} at the same time.` : k.k === 'disc' ? `It opens a line, and now ${piece(Q, k.hit[0], w.Tr)} is attacked.` : `${cap1(w.U)} leave ${an(NAME[k.hit])} there to be taken.`;
+  const mine = P.turn === me; return { k: 'tricky', head: 'Hard to answer', lead, text: `${lead} ${mine ? 'Not the best move, but they have only one good answer.' : 'There is only one good answer.'}`, sq: k.hit && Array.isArray(k.hit) ? k.hit : [m.to], ar: Array.isArray(k.hit) ? k.hit.slice(0, 3).filter(() => k.k === 'fork').map(s => [nameOf(m.to), nameOf(s), 'orange']) : [], kinds: ['tricky'] };
 }
 function ownWay(P, m, before, after, { book = false, prevSwing = 0, last = null } = {}) {
   const Q = P.play(m), best = before[0], E = win(best), over = Q.moves().length === 0;
@@ -574,7 +591,10 @@ export function idea(P, m, pv, me = P.turn) {
  * P: position, m: the move played, reply: engine line for the position after m, bestFacts: facts about the best move, bestSan.
  * Returns {k, head, text, sq, ar, skill, reply: uci}
  */
-export function badWhy(P, m, reply, { me = P.turn, best = null, bestFacts = [], threat = null, last = null, judged = null, bpv = [], bl = null, al = null } = {}) {
+/** the better move by its name, for the page to say now and then: e4, knight to f3 */
+const nameIt = (P, b) => (b.castle ? 'castling' : typeOf(b.piece) === 'p' ? nameOf(b.to) : `${NAME[typeOf(b.piece)]}_to_${nameOf(b.to)}`);
+export function badWhy(P, m, reply, opt = {}) { const r = badWhy1(P, m, reply, opt); if (r && !CODE && opt.best && typeof r.text === 'string' && /he green arrow/.test(r.text)) r.text += `⟦@|${nameIt(P, opt.best)}|⟧`; return r; }
+function badWhy1(P, m, reply, { me = P.turn, best = null, bestFacts = [], threat = null, last = null, judged = null, bpv = [], bl = null, al = null } = {}) {
   const S = P.turn, T = other(S), Q = P.play(m), w = words(S, me), t = typeOf(m.piece), bestSan = best ? P.san(best) : '';
   const mk = (k, head, text, o = {}) => ({ k, head, text, sq: [], ar: [], reply: reply ? reply.uci : null, ...o });
   if (Q.moves().length === 0 && !Q.inCheck()) return mk('stalemate', 'Stalemate!', `${cap1(w.T)} have no legal move left and are not in check, so it is a draw. ${cap1(w.U)} were winning, so always leave ${w.Tm} one move.`, { skill: 'stalemate', sq: [Q.king(T)] });

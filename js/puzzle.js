@@ -2,7 +2,7 @@
 import { deal, wave, no, streak9, starsIn } from './special.js';
 import { isKept, keepPz } from './ease.js';
 import { now as lesNow } from './learn.js';
-import { $, $$, esc, icon, wait, toast, clamp, sheet, clicks, copy } from './ui.js';
+import { $, $$, esc, icon, wait, toast, clamp, sheet, clicks, copy, pick } from './ui.js';
 import { Pos, other } from './chess.js';
 import { Stage, Explorer, BAD } from './stage.js';
 import { mini } from './board.js';
@@ -86,9 +86,9 @@ class Puzzle {
   /** looked it up: that one does not count as solved alone */
   touch() { const s = this.s; if (!s.done && !s.wrong) { s.wrong = .5; this.streak = 0; this.score(false); } }
   ui() {
-    const o = this.o, [ic, col] = LOOK[o.mode] || LOOK.rated, s = this.s, z = s && s.z, L = this.log;
-    if (this.rush || this.surv) { if (this.rush) this.st.head({ ic, title: 'Rush', sub: 'Three minutes, three lives.', col }); else this.st.head({ ic, col, title: this.fin ? 'Survival' : (s && s.task) || 'Survival', sub: s && s.me && !this.fin ? `You are ${s.me === 'w' ? 'white' : 'black'}.` : 'No clock, three lives.' }); this.st.extra.innerHTML = `<div class="big3"><div>${this.rush ? '<span class="v" id="rt">3:00</span>' : `<span class="v">${z ? Math.round(z.rating) : ''}</span><small>how hard</small>`}</div><div style="text-align:center"><span class="v" id="rs">${this.good}</span><small>solved</small></div><div class="hts" aria-label="Lives left: ${this.lives}">${[0, 1, 2].map(i => `<span class="${i < this.lives ? '' : 'e'}">${icon('heart')}</span>`).join('')}</div></div>`; return; }
-    const n = this.n, k = this.k + 1, side = s && s.me ? `You are ${s.me === 'w' ? 'white' : 'black'}. ` : '', where = z && z.mine ? `From ${whichGame(z.g).when}. ` : side, lv = o.mode === 'lvl' ? `Level ${o.lvl}. ` : '', dots = L.map(x => x.dot || (x.met ? 'open' : ''));
+    const o = this.o, [ic, col] = LOOK[o.mode] || LOOK.rated, s = this.s, z = s && s.z, L = this.log; this.st.side(s && s.me);
+    if (this.rush || this.surv) { if (this.rush) this.st.head({ ic, title: 'Rush', sub: 'Three minutes, three lives.', col }); else this.st.head({ ic, col, title: this.fin ? 'Survival' : (s && s.task) || 'Survival', sub: 'No clock, three lives.' }); this.st.extra.innerHTML = `<div class="big3"><div>${this.rush ? '<span class="v" id="rt">3:00</span>' : `<span class="v">${z ? Math.round(z.rating) : ''}</span><small>how hard</small>`}</div><div style="text-align:center"><span class="v" id="rs">${this.good}</span><small>solved</small></div><div class="hts" aria-label="Lives left: ${this.lives}">${[0, 1, 2].map(i => `<span class="${i < this.lives ? '' : 'e'}">${icon('heart')}</span>`).join('')}</div></div>`; return; }
+    const n = this.n, k = this.k + 1, where = z && z.mine ? `From ${whichGame(z.g).when}. ` : '', lv = o.mode === 'lvl' ? `Level ${o.lvl}. ` : '', dots = L.map(x => x.dot || (x.met ? 'open' : ''));
     this.st.head({ ic, col, title: (s && s.task) || 'Find the best move', sub: `${esc(lv || where)}${n > 1 ? `Puzzle ${clamp(k, 1, n)} of ${n}` : o.mode === 'theme' ? TH[o.theme] ? TH[o.theme][0] : '' : o.mode === 'rated' ? `Your level: ${state.puzzle}` : o.mode === 'mix' ? `Puzzle ${Math.max(1, k)}` : ''}`, dots: n > 1 ? [n, k - 1, dots] : L.length > 1 ? [Math.min(15, L.length), Math.min(14, k - 1), dots.slice(-15)] : null });
     const st9 = this.sk9; this.sk9 = this.streak; this.st.extra.innerHTML = this.streak > 1 ? `<span class="combo ${this.streak > 4 ? 'hot' : ''}">${icon('flame')}${this.streak} in a row</span>` : ''; if (this.streak > 1 && this.streak > (st9 || 0)) streak9(this.st.extra, this.streak);
   }
@@ -157,7 +157,7 @@ class Puzzle {
       s.task = 'What would you play now?'; this.ui(); this.b.set(p, { quiet: true, last: ls }); rewind(this.b); snd('rewind'); this.st.say({ mood: 'point', head: 'Your turn!', text: 'You get a second chance. Find a better move.', loud: true });
     } else {
       s.task = z.own9 ? 'Punish yourself' : 'Find the best move'; this.ui(); this.b.set(s.path[0].pos, { anim: false, quiet: true }); if (!this.rush) deal(this.b); this.normal(); await wait(this.rush ? 260 : 820); if (!same()) return; this.b.set(p, { move: last, slow: !this.rush }); const k = this.k, th = o.theme || (o.mode === 'lvl' && worldOf(o.lvl).th.length === 1 && worldOf(o.lvl).th[0]), kinds = o.theme ? [o.theme] : th && o.lvl % 10 ? [th] : null;
-      if (!this.rush) this.st.say({ mood: 'think', head: `You have the ${s.me === 'w' ? 'white' : 'black'} pieces`, text: z.own9 ? k ? `${esc(z.from[0].toUpperCase() + z.from.slice(1))}. What did they do to you?` : `This was ${esc(z.from)}. You just saw your own mistake. Now you sit on their side: what do you do to yourself?` : kinds ? `${k ? '' : `The trick here: <b>${TH[th] ? TH[th][0].toLowerCase() : 'tactics'}</b>. `}${lookFor(kinds, z.themes, k)}` : o.mode === 'check' && k < 1 ? 'No hints this time, so I can see what you already know. Find the best move!' : k < 2 ? 'Find the best move! Look at every check, then every capture, then every threat.' : 'Find the best move!' }); else if (k < 1) this.st.say({ mood: 'happy', head: 'Go go go!', text: 'Find the best move, as fast as you can!', instant: true });
+      if (!this.rush) this.st.say({ mood: 'think', head: pick(['Your move!', 'Your turn!', 'What do you see?', 'What do you play?']), text: z.own9 ? k ? `${esc(z.from[0].toUpperCase() + z.from.slice(1))}. What did they do to you?` : `This was ${esc(z.from)}. You just saw your own mistake. Now you sit on their side: what do you do to yourself?` : kinds ? `${k ? '' : `The trick here: <b>${TH[th] ? TH[th][0].toLowerCase() : 'tactics'}</b>. `}${lookFor(kinds, z.themes, k)}` : o.mode === 'check' && k < 1 ? 'No hints this time, so I can see what you already know. Find the best move!' : k < 2 ? 'Find the best move! Look at every check, then every capture, then every threat.' : 'Find the best move!' }); else if (k < 1) this.st.say({ mood: 'happy', head: 'Go go go!', text: 'Find the best move, as fast as you can!', instant: true });
     }
     this.b.enable(s.me); this.normal();
   }

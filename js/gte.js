@@ -7,7 +7,7 @@ import { play as snd } from './sound.js';
 import { confetti } from './fx.js';
 import { CLASS } from './coach.js';
 
-const D = () => { const F = (state.fun = state.fun || {}); return (F.gte = F.gte || {}); }, SIGN = { B: 'brilliant', G: 'great', b: 'best', e: 'excellent', g: 'good', k: 'book', i: 'inaccuracy', m: 'mistake', s: 'miss', x: 'blunder', f: 'forced' }, N = 5, LO = 100, HI = 2400;
+const D = () => { const F = (state.fun = state.fun || {}); return (F.gte = F.gte || {}); }, SIGN = { B: 'brilliant', G: 'great', b: 'best', e: 'excellent', g: 'good', k: 'book', i: 'inaccuracy', m: 'mistake', s: 'miss', x: 'blunder', f: 'forced', t: 'tricky' }, N = 5, LO = 100, HI = 2400;
 let DATA = null; const data = () => (DATA = DATA || fetch('data/gte.json').then(r => { if (!r.ok) throw new Error('gte'); return r.json(); }).catch(e => { DATA = null; throw e; }));
 export const gteBest = () => D().best || 0;
 const points = d => (d <= 100 ? 5 : d <= 200 ? 4 : d <= 350 ? 3 : d <= 550 ? 2 : d <= 800 ? 1 : 0), about = n => (n < 300 ? 'just learned the rules' : n < 600 ? 'plays sometimes' : n < 1000 ? 'plays every week' : n < 1400 ? 'is good at a party' : n < 1800 ? 'goes to a club' : n < 2100 ? 'wins at the club' : 'does nothing else');

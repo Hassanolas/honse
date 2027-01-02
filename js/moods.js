@@ -5,6 +5,7 @@ export const EVIL = {
   hi: 'Good evening. The nice one is not here any more.',
   q: {
     brilliant: ['You sacrificed your own. Without blinking. I taught you well.', 'Cold blooded. I have goosebumps.', 'A gift with poison in it. My favourite kind.'],
+    tricky: ['A trap. Wonderful. Now we wait.', 'One wrong step, and they are ours.'],
     great: ['The only move that really hurts. And you found it.', 'Oh, that is cruel. Do it again.', 'Yes. Right where it hurts.'],
     best: ['Yes. Crush them.', 'Good. Now twist the knife.', 'Perfect. No mercy.', 'They are getting scared. I can smell it.', 'That is how we do it down here.'],
     right: ['Correct. How delightful.', 'Yes. You are learning to bite.', 'Good. One more for my collection.'],
@@ -48,6 +49,7 @@ export const GRUMPY = {
   hi: 'What. Yes, I am the coach. Do not make it weird.',
   q: {
     brilliant: ['Fine. That was brilliant. Happy now?', 'Okay. I put my coffee down for that one.', 'Do not let it go to your head.'],
+    tricky: ['Cheap trick. Might even work.', 'Ugh, now somebody has to think. Not me.'],
     great: ['Not bad. I said it. Moving on.', 'The only good move. Somebody woke up.', 'Look at you. Doing your job for once.'],
     best: ['Best move. Do you want a medal?', 'Correct. Finally.', 'Yes, yes. Very nice. Next.', 'That is the move. Why did it take so long?', 'Good. Now stop grinning.'],
     right: ['Right. Wonderful. Can we go home now?', 'Yes. Next.', 'Correct. Do not celebrate.'],
@@ -91,6 +93,7 @@ export const DRAMA = {
   hi: 'Finally! My stage! My lights! My tragic life!',
   q: {
     brilliant: ['I am fainting! Somebody catch me!', 'Stop the music! What was that?!', 'They will make a movie about this move! I will play the queen!'],
+    tricky: ['The trap! The tension! I can not breathe!', 'A plot twist! Nobody saw it coming!'],
     great: ['My heart! My poor little heart!', 'I screamed! The neighbours screamed!', 'You found it! I need to sit down!'],
     best: ['I have never been so proud in my whole life!', 'Flowers! Throw flowers!', 'Yes! Yes! A thousand times yes!', 'This is the best day of my life!'],
     right: ['Correct! I am crying! Real tears!', 'Yes! Tell my mother! Tell everybody!', 'Right! The crowd is on its feet!'],
@@ -134,6 +137,7 @@ export const CHILL = {
   hi: 'Hey. No stress. We just play some chess.',
   q: {
     brilliant: ['Whoa. You gave that away, and it came back bigger. Deep.', 'Okay. That was beautiful. I had to sit up for a second.', 'Dude. Respect.'],
+    tricky: ['Sneaky. Lean back and watch.', 'Let them solve that one. No rush.'],
     great: ['Smooth. Like butter.', 'The only good move on the board. And no stress at all.', 'Really nice. You just saw it, huh?'],
     best: ['Easy.', 'Yeah. That is the one.', 'Clean. Like a Sunday morning.', 'Perfect. Breathe in. Breathe out.', 'Look at you. All relaxed.'],
     right: ['Yep.', 'That is it. Nice.', 'Right. No sweat.'],
@@ -177,6 +181,7 @@ export const EMO = {
   hi: 'Oh. You came. Nobody ever comes. Sit down, the amp is warm.',
   q: {
     brilliant: ['You gave away something you loved, and it was worth it. I am writing a song about this.', 'I felt something. I did not think that was still possible.', 'That was so beautiful that my eyeliner ran.'],
+    tricky: ['A dark little trap. I approve.', 'One question, and only one answer. Like a sad song.'],
     great: ['That is the move the whole band was waiting for.', 'One way through the dark, and you found it.', 'Loud. Clear. Mine.'],
     best: ['Exactly like in my diary.', 'Yes. That one hurts them in the right place.', 'You get it. Nobody else gets it.', 'Perfect. I almost smiled.', 'That goes on the setlist.'],
     right: ['Right. Dark, but right.', 'Yes. Underline it in black.'],
@@ -219,7 +224,7 @@ export const EMO = {
 /** key: [name, how it feels, icon, table, how fast the voice is] */
 export const MOODS = {
   '': { n: 'Cheerful', s: 'Happy, silly, on your side', i: 'smile', rate: 1 },
-  evil: { n: 'Evil', s: 'Wants you to destroy them', i: 'flame', T: EVIL, rate: .95 },
+  evil: { n: 'Evil', s: 'Wants you to destroy everybody', i: 'flame', T: EVIL, rate: .95 },
   grumpy: { n: 'Grumpy', s: 'Hates everything, helps anyway', i: 'frown', T: GRUMPY, rate: .94 },
   drama: { n: 'Drama queen', s: 'Every move is a tragedy', i: 'drama', T: DRAMA, rate: 1.04 },
   chill: { n: 'Chill', s: 'Nothing is ever a problem', i: 'coffee', T: CHILL, rate: .92 },

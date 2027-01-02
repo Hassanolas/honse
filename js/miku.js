@@ -5,6 +5,7 @@ import { pokes } from './talk.js';
 import { quip1, moodHi } from './persona.js';
 import { fresh } from './said.js';
 import { MORE_Q, MORE_HUNG } from './lines.js';
+import { more, MIKU2 } from './quips2.js';
 import { RQ, RHUNG, chat as rookOn, say as rookChat } from './rooktalk.js';
 import { fxOn } from './fx.js';
 import { CLASS } from './coach.js';
@@ -127,16 +128,16 @@ export class Miku {
 
 // ---------- her short reactions. {p}: a piece. short enough to say out loud
 export const Q = {
-  brilliant: ['You gave that up on purpose! And it works!', 'I had to look twice! Brilliant!', 'That is a real sacrifice! Wow!'], great: ['The only good move! You found it!', 'Not easy to see! And you saw it!', 'Ooh! Great find!'],
+  brilliant: ['You gave that up on purpose! And it works!', 'I had to look twice! Brilliant!', 'That is a real sacrifice! Wow!'], tricky: ['Ooh, sneaky! Now they have to think!', 'That one is a little trap! I like it!', 'Hehe. Good luck answering that!'], great: ['The only good move! You found it!', 'Not easy to see! And you saw it!', 'Ooh! Great find!'],
   best: ['Yesss! The best move!', 'That\'s the one!', 'Exactly!', 'Perfect!', 'Hehe! Clean!'], right: ['That\'s the one!', 'Exactly!', 'Perfect!', 'Hehe! Clean!'], excellent: ['Strong move!', 'Ooh, nice!', 'Really good!'], good: ['Nice!', 'That works!', 'Good!'], book: ['A classic opening move!', 'By the book!'], forced: ['The only move you had!'],
   inaccuracy: ['Okay, but not the best one!', 'Hmm, a little loose!'], mistake: ['Uh oh!', 'Careful!', 'Oh no, not that one!'], miss: ['Wait! There was a gift!', 'You walked right past it!', 'Aww, so close!'], blunder: ['Oh no!', 'Nooo!', 'Eek!'],
 };
 const HUNG = { queen: ['Not the queen!', 'The queen! Nooo!'], rook: ['Your rook!', 'Nooo, the rook!'], bishop: ['Poor bishop!'], knight: ['The poor horse!'], pawn: ['There goes a pawn!'] };
-const LQ = { brilliant: ['Sparkle sparkle! What a move!', 'My lights went on all by themselves!'], great: ['Ooh! I felt that in my ribbons!', 'Splash! Great find!'], best: ['Blub! The best one!', 'That was smooth like water!', 'La la la! Perfect!'], good: ['Floats nicely!', 'Blub blub! Good!'], mistake: ['Ouch! That one stings!', 'Oh no, a cold current!'], blunder: ['My lights went out!', 'Blub? BLUB?!'], miss: ['It swam right past you!'] };
-for (const k of Object.keys(MORE_Q)) Q[k] = [...(Q[k] || []), ...MORE_Q[k]]; for (const k of Object.keys(MORE_HUNG)) HUNG[k] = [...(HUNG[k] || []), ...MORE_HUNG[k]];
-export const quip = (c, piece) => { const rk = co() === 'rook', H = rk ? RHUNG : HUNG, q = rk ? RQ : Q; if (rk) rookChat(c); const x = quip1(c, piece); if (x) return x; if (piece && H[piece] && (c === 'blunder' || c === 'mistake')) return fresh(H[piece]); if (co() === 'lumi' && LQ[c] && Math.random() < .4) return fresh(LQ[c]); return fresh(q[c] || q.good); };
+const LQ = { brilliant: ['Sparkle sparkle! What a move!', 'My lights went on all by themselves!'], tricky: ['Blub! Sneaky like an eel!', 'That one shines, but it bites!'], great: ['Ooh! I felt that in my ribbons!', 'Splash! Great find!'], best: ['Blub! The best one!', 'That was smooth like water!', 'La la la! Perfect!'], good: ['Floats nicely!', 'Blub blub! Good!'], mistake: ['Ouch! That one stings!', 'Oh no, a cold current!'], blunder: ['My lights went out!', 'Blub? BLUB?!'], miss: ['It swam right past you!'] };
+more(Q, MIKU2); for (const k of Object.keys(MORE_Q)) Q[k] = [...(Q[k] || []), ...MORE_Q[k]]; for (const k of Object.keys(MORE_HUNG)) HUNG[k] = [...(HUNG[k] || []), ...MORE_HUNG[k]];
+export const quip = (c, piece) => { const rk = co() === 'rook', H = rk ? RHUNG : HUNG, q = rk ? RQ : Q; if (rk) rookChat(c); const x = quip1(c, piece); if (x) return x; if (piece && H[piece] && (c === 'blunder' || c === 'mistake')) return fresh(H[piece]); if (co() === 'lumi' && LQ[c] && Math.random() < .4) { const l = fresh(LQ[c], true); if (l) return l; } return fresh(q[c] || q.good); };
 export const QUIPS = [...Object.values(Q).flat(), ...Object.values(HUNG).flat()], LUMI = Object.values(LQ).flat();
-export const MOOD = { brilliant: 'mind', great: 'hype', best: 'happy', excellent: 'happy', good: 'neutral', book: 'neutral', forced: 'neutral', inaccuracy: 'think', mistake: 'oops', miss: 'shock', blunder: 'scream' };
+export const MOOD = { brilliant: 'mind', great: 'hype', tricky: 'sus', best: 'happy', excellent: 'happy', good: 'neutral', book: 'neutral', forced: 'neutral', inaccuracy: 'think', mistake: 'oops', miss: 'shock', blunder: 'scream' };
 export const moodFor = (c, piece) => (c === 'blunder' && piece === 'queen' ? 'facepalm' : c === 'blunder' && piece === 'rook' ? 'cry' : MOOD[c] || 'neutral');
 
 /** a question that makes you find the problem yourself, without giving it away */

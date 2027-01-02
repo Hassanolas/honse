@@ -1,10 +1,11 @@
 // The Rook's way of talking. He streams everything, he has viewers, and his chat has opinions. An own character: nobody real talks here.
+import { more, ROOK2 } from './quips2.js';
 import { pick, el, esc } from './ui.js';
 import { state } from './store.js';
 
 /** what he shouts first. short, because he says it out loud */
 export const RQ = {
-  brilliant: ['CLIP IT! CLIP IT NOW!', 'Are you KIDDING me?!', 'Chat. CHAT. Did you see that?!', 'I am standing up! I don\'t even have legs!'], great: ['Oh, that is NASTY!', 'He found it! HE FOUND IT!', 'Somebody has been training!', 'That is thumbnail material!'],
+  brilliant: ['CLIP IT! CLIP IT NOW!', 'Are you KIDDING me?!', 'Chat. CHAT. Did you see that?!', 'I am standing up! I don\'t even have legs!'], tricky: ['Oh, you little SNAKE. I love it!', 'Good luck finding the answer to THAT, buddy!', 'That is a trap, chat. That is a TRAP!'], great: ['Oh, that is NASTY!', 'You found it! YOU FOUND IT!', 'Somebody has been training!', 'That is thumbnail material!'],
   best: ['BOOM! Best move!', 'Yes! YES! That one!', 'Clean. So clean.', 'That is what I am talking about!', 'Computer approved!'], right: ['Correct! Next!', 'Easy points!', 'That is it!'], excellent: ['Ohh, I like that!', 'That is strong!', 'Good stuff! Good stuff!'], good: ['Okay! Okay!', 'Sure, why not!', 'That works, chat.', 'Solid.'], book: ['Theory! We know theory here!', 'Straight from the book!'], forced: ['Well. That was the only one.'],
   inaccuracy: ['Hmm. Chat is not impressed.', 'It is fine. It is NOT great. But fine.'], mistake: ['Oh no. Oh no no no.', 'Wait. What are we doing?', 'Chat, close your eyes.'], miss: ['You had it! YOU HAD IT!', 'It was RIGHT there!', 'Rewind the stream. It was there!'], blunder: ['NOOOO!', 'What was THAT?!', 'I need to mute my microphone.', 'We are losing viewers!'],
 };
@@ -26,7 +27,7 @@ export const RJ = {
 /** more of him */
 const RM2 = {
   sac: ['Chat, he sacrificed it. I repeat, he SACRIFICED it.'], great: ['Okay, that was cold. That was ICE cold.'], slay: ['Look at her go. LOOK AT HER GO!'], disc: ['One steps aside, and BOOM. Hidden camera!'], skewer: ['Straight through both of them. Like a barbecue!'], pin: ['Red light! Nobody moves!'], trap: ['Welcome to the hotel. Nobody checks out.'], quiet: ['A quiet move. I hate how good that is.'], castle: ['The king is in his little house. Adorable. Moving on.'], endgame: ['We are in the endgame now, chat.'],
-  lone: ['He is alone. In the whole kingdom. Somebody hug him.'], underdog: ['Nobody in this chat believed in him. Admit it.'], blunder: ['I need a minute. Chat, talk among yourselves.', 'That is going in the thumbnail.'], queenlost: ['She is gone, chat. Lower the flags.'], fine: ['He did not see it. Chat, he did NOT see it.'], throwing: ['He is throwing it. Live. For free.'], undo3: ['Third take. We fix it in the edit.'], lucky: ['He got away with it! HOW did he get away with it?'], slow: ['Still thinking. I had time to make a sandwich.'], lowclock: ['The clock! Look at the clock! MOVE SOMETHING!'],
+  lone: ['He is alone. In the whole kingdom. Somebody hug him.'], underdog: ['Nobody in this chat believed in him. Admit it.'], blunder: ['I need a minute. Chat, talk among yourselves.', 'That is going in the thumbnail.'], queenlost: ['She is gone, chat. Lower the flags.'], fine: ['They did not see it. Chat, they did NOT see it.'], throwing: ['You are throwing it. Live. For free.'], undo3: ['Third take. We fix it in the edit.'], lucky: ['You got away with it! HOW did you get away with it?'], slow: ['Still thinking. I had time to make a sandwich.'], lowclock: ['The clock! Look at the clock! MOVE SOMETHING!'],
   fullcombo: ['Twelve in a row! TWELVE! Somebody check him for wires!'], group7: ['Move seven. You know what that means. Nothing. It means nothing.'], night: ['It is the middle of the night. This is when the crazy games happen.'], hooked: ['One more, he said. Six games ago.'], high: ['This is a boss fight. I am scared, and I am only watching.'], scholarlost: ['Four moves. We have all been there. I have been there twice.'], stonks: ['The bar goes up! I love it when the bar goes up!'], retry: ['Take two! Action!'], thirsty: ['Water break, chat. I mean it. Hydrate.'],
 };
 for (const k in RM2) RJ[k] = [...(RJ[k] || []), ...RM2[k]];
@@ -44,3 +45,5 @@ export function chat(root) { clearInterval(idle); box = null; if (state.set.co !
 function count(d) { view = Math.max(3, view + d); const t = box && box.parentElement && box.parentElement.querySelector('.tag'); if (t) t.innerHTML = `<i></i>${fmt(view)}`; }
 /** the chat reacts. k: a judgement or something that happened, n: how many people write */
 export function say(k, n = 1 + Math.floor(Math.random() * 2)) { if (!box || !box.isConnected || !SAY[k]) return; for (let i = 0; i < n; i++) setTimeout(() => { if (!box || !box.isConnected) return; const w = WHO[Math.floor(Math.random() * WHO.length)]; box.append(el(`<p><b style="color:${COLR[w.length % COLR.length]}">${w}</b> ${esc(pick(SAY[k]))}</p>`)); while (box.children.length > 5) box.firstChild.remove(); }, i * 420 + Math.random() * 300); count({ brilliant: view * .45 + 60, great: view * .2 + 20, best: view * .05 + 4, win: view * .5 + 80, blunder: -view * .22, mistake: -view * .1, miss: -view * .08, lose: -view * .15 }[k] || 0); }
+
+more(RQ, ROOK2);

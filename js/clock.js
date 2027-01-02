@@ -1,5 +1,5 @@
 // Beat the clock: for everybody who loses more games to the clock than to the other side. Four parts: fast or slow, seconds per move, one minute left, and where the time went.
-import { $, el, esc, icon, wait, clicks, calm } from './ui.js';
+import { $, el, esc, icon, wait, clicks, calm, pick } from './ui.js';
 import { Pos, other } from './chess.js';
 import { Stage } from './stage.js';
 import { state, save, xp, getGame } from './store.js';
@@ -71,7 +71,7 @@ class Ex {
   /** the bar runs empty, slowly and without blinking */
   run(sec, out) { const B = $('.ckb', this.st.root), I = $('i', B), T = $('b', B), t0 = performance.now(); this.t0 = t0; cancelAnimationFrame(this.raf); let ls = 99; const f = () => { if (!this.on) return; const l = sec - (performance.now() - t0) / 1000; I.style.transform = `scaleX(${Math.max(0, l / sec)})`; const s = Math.max(0, Math.ceil(l)); if (s !== ls) { ls = s; T.textContent = s; B.classList.toggle('low', s <= 2); if (s <= 2 && s > 0) snd('tick'); } if (l <= 0) return out(); this.raf = requestAnimationFrame(f); }; f(); }
   stop() { cancelAnimationFrame(this.raf); return (performance.now() - this.t0) / 1000; }
-  put(x) { const p = new Pos(x.f); this.x = x; this.p = p; this.b.turn(p.turn === 'b'); this.b.set(p, { anim: false, quiet: true, arrows: [], lit: [] }); return p; }
+  put(x) { const p = new Pos(x.f); this.x = x; this.p = p; this.b.turn(p.turn === 'b'); this.st.side(p.turn); this.b.set(p, { anim: false, quiet: true, arrows: [], lit: [] }); return p; }
   dots() { this.st.head({ dots: [this.n, this.i, this.res.map(r => (r ? 'ok' : 'no'))] }); }
   over(k, need, L, head, text) {
     const ok = this.res.filter(Boolean).length, m = M(), lv = Math.min(L.length - 1, m[k] || 0), up = ok >= need && lv < L.length - 1; if (up) m[k] = lv + 1; m[k + 'n'] = (m[k + 'n'] || 0) + 1; xp(Math.min(25, ok * 2), 'clock'); roadDone(this.o.road, ok); save(); this.b.enable(null); this.i = this.n; this.dots(); $('.ckb', this.st.root).hidden = true; if (ok >= need) { confetti(70); snd('win'); } else snd('good');
@@ -113,7 +113,7 @@ class Fast extends Ex {
   async start() { if (!this.L) { await data(); await wait(30); } this.next(); }
   next() {
     if (!this.on) return; if (++this.i >= this.n) return this.over('fast', 10, FAST, (ok, up, a, b) => (up ? `You see it in ${a} seconds. Next time you get ${b}.` : ok >= 10 ? 'You know at a glance when it matters!' : 'Ten right ones, and the next level opens.'), 'Save your time for the positions where it matters.');
-    this.dots(); const p = this.put(this.L[this.i]); this.live = true; this.st.say({ mood: 'think', head: p.turn === 'w' ? 'You are white.' : 'You are black.', text: '', instant: true }); this.st.controls(`<div class="act4 two"><button class="b big" data-do="fast">${icon('zap')}Just play</button><button class="b big" data-do="slow">${icon('hand')}Stop and think</button></div>`); this.run(this.sec, () => this.say(-1));
+    this.dots(); const p = this.put(this.L[this.i]); this.live = true; this.st.say({ mood: 'think', head: pick(['Your move.', 'Your turn!', 'What do you see?', 'What do you play?']), text: '', instant: true }); this.st.controls(`<div class="act4 two"><button class="b big" data-do="fast">${icon('zap')}Just play</button><button class="b big" data-do="slow">${icon('hand')}Stop and think</button></div>`); this.run(this.sec, () => this.say(-1));
   }
   say(a) {
     if (!this.live) return; this.live = false; const t = this.stop(), x = this.x, p = this.p, ok = a === x.k; this.res[this.i] = ok; this.dots(); snd(ok ? 'good' : 'bad'); let why = ''; if (x.k) { const m = p.find(x.pv[0]), f = m && facts(p, m, { pv: x.pv, me: p.turn })[0]; if (m) this.b.marks({ arrows: [[m.from, m.to, 'green']] }); why = `One move is much better than all the others here. ${f ? f.text : ''}`; } else why = 'Nobody can win anything right now, and at least six moves are all fine. Play one and save your time.';
@@ -130,7 +130,7 @@ class Ten extends Ex {
   async start() { if (!this.L) { await data(); await wait(30); } this.st.controls(''); this.next(); }
   next() {
     if (!this.on) return; if (++this.i >= this.n) { const a = (this.spent || 0) / this.n; return this.over('ten', 8, TEN, (ok, up, x, y) => (up ? `That works with ${x} seconds. Now try ${y}!` : ok >= 8 ? 'That is real speed chess!' : 'Eight healthy moves in time, and the next level opens.'), `You needed ${a.toFixed(1)} seconds for a move.`); }
-    this.dots(); const p = this.put(this.L[this.i]); this.live = true; this.st.say({ mood: 'neutral', head: p.turn === 'w' ? 'White to move. Go!' : 'Black to move. Go!', text: '', instant: true }); this.b.enable(p.turn); this.run(this.sec, () => this.done(null));
+    this.dots(); const p = this.put(this.L[this.i]); this.live = true; this.st.say({ mood: 'neutral', head: 'Go!', text: '', instant: true }); this.b.enable(p.turn); this.run(this.sec, () => this.done(null));
   }
   move(m) { if (this.live) this.done(m); }
   async done(m) {

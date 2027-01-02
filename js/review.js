@@ -2,7 +2,7 @@
 // and a summary of what went right and wrong.
 import { Pos, START, typeOf, other, VAL, colorOf } from './chess.js';
 import { win } from './engine.js';
-import { facts, sayFacts, judge, badWhy, plainReply, gameAccuracy, walk, honest, costly } from './coach.js';
+import { facts, sayFacts, judge, badWhy, plainReply, gameAccuracy, walk, honest, costly, tricky, trickyWhy } from './coach.js';
 
 let BOOK = null; // Map: position key -> [eco, name] ; positions along the way have name of the last named one
 function* reading(rows) {
@@ -49,6 +49,7 @@ export async function explainMove(P, m, before, after, { me, last = null, engine
   const bf = best ? facts(P, best, { pv: before[0].pv, me, last, threat, line: before[0] }) : [];
   const out = { bestSan: best ? P.san(best) : null, bestUci: best ? best.uci : null, bestSay: sayFacts(bf) };
   if (bad) { const y = await whyBad(P, m, plainReply(P, m, after), { me, best, bestFacts: bf, threat, last, judged, bpv: before[0] ? before[0].pv : [], bl: before[0], al: after && after[0] }, engine, { prio, tag }); if (y.reply) out.reply = (y.reply.pv || [y.reply.uci]).slice(0, 8); out.why = y.why; }
+  else if (judged.c === 'tricky') { const k = tricky(P, m, before, after, { last, lv: judged.lv }); out.why = k ? trickyWhy(P, m, k, me) : null; }
   else { const l = before.find(x => x.uci === m.uci), f = l && best && m.uci === best.uci ? bf : facts(P, m, { pv: l ? l.pv : [m.uci, ...((after && after[0] && after[0].pv) || [])], me, last, threat, line: l || null }); out.why = sayFacts(f); const h = P.turn === me ? honest(P, m, before, after) : null; if (h && h.honest) out.why = h; else if (h) { const y = out.why, t = y && !/^(quiet|safe)/.test((y.kinds || [])[0] || '') && !/in danger/.test(y.text); out.why = { sq: [], ar: [], ...(t ? y : {}), kinds: [], head: y ? y.head : '', gone: 1, lead: `${h.text}${t ? ` ${y.lead}` : ''}`, text: `${h.text}${t ? ` ${y.text}` : ''}` }; }  else if (P.turn === me && out.why && /Nothing of yours is in danger/.test(out.why.text) && costly(P, m, after)) { const cutt = x => String(x || '').replace(/\s*Nothing of yours is in danger(?: after it)?\./g, '').trim() || 'A quiet move.'; out.why = { ...out.why, lead: cutt(out.why.lead), text: cutt(out.why.text) }; } }
   return out;
 }
@@ -58,7 +59,7 @@ export async function clearly(P, m, engine, { prio = 5, tag } = {}) {
   const a = await engine.look(P.fen(), { depth: 18, time: 3500, multipv: 2, prio, tag }), b = a && await engine.look(P.play(m).fen(), { depth: 18, time: 3500, multipv: 2, prio, tag }); if (!a || !b || !a.lines.length || !b.lines.length) return null;
   const loss = win(a.lines[0]) - (1 - win(b.lines[0])); return a.lines[0].uci !== m.uci && loss >= .1 ? { before: a.lines, after: b.lines, loss } : null;
 }
-export const STRONG = ['inaccuracy', 'mistake', 'miss', 'blunder', 'brilliant', 'great'];
+export const STRONG = ['tricky', 'inaccuracy', 'mistake', 'miss', 'blunder', 'brilliant', 'great'];
 /**
  * a verdict. anything strong gets a second and much deeper look first, and only that one counts. {j, before, after}
  * measured on 1,032 moves against a depth 17 analysis: false alarms went from 22 to 2. praise needs no second look, it was only wrong in positions that were won or lost anyway

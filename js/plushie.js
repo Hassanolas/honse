@@ -1,8 +1,10 @@
 // The plushie: a small toy who is completely sure that she is the real one. Brave, soft, and afraid of exactly one thing.
+import { more, PLUSH2 } from './quips2.js';
 export const PLUSH = {
   hi: 'Squeak! Hi! I am the real Miku. The soft one is always the real one. I am your coach now!',
   q: {
     brilliant: ['My buttons nearly popped off!', 'You gave it away like a toy you love. And it worked!', 'Everybody on the shelf is standing up! And they have no legs!', 'I just lost a little stuffing. From joy!'],
+    tricky: ['You hid a needle in the cushion! Hihi!', 'Sneaky! Like a sock behind the dryer!'],
     great: ['You found the one good move! It was behind the sofa!', 'My button eyes did not see that one. Yours did!', 'Squeak squeak! That was hard to find!', 'I want to hug that move!'],
     best: ['Squeeeak! Perfect!', 'Softly done!', 'That one goes in my tummy. With the good cotton.', 'Plushie is proud!', 'I clap! It makes no sound, but I clap!', 'Ten out of ten buttons!', 'You are my favourite human. Top one. Maybe top one and a half.', 'That was sewn perfectly!', 'I tell the teddy about this one!', 'My seams are tingling!'],
     right: ['Squeak! Right!', 'Yes! Hug time!', 'Correct! I nod. My whole body nods.', 'That is the one!', 'Good human!', 'You did it! I fell over from joy!', 'Yay! Roll over! Oh, that was me.'],
@@ -48,3 +50,5 @@ export const PLUSH = {
 };
 /** small talk during a match */
 export const PLUSH_TALK = { their: ['Something moved! Was that the wind?', 'They pushed a toy around.', 'I saw that. With both buttons.', 'Hmm. I squeak once for that.', 'They play nice. I do not trust it.', 'That one smells like the attic.', 'Oh! New corner, same guy.', 'Clonk. That is how wood sounds. I go pff.'], lost: ['Hey! That one was from our box!', 'Give him back! Please?', 'We lost one. Hold my hand.', 'There goes a friend.', 'I keep his spot warm.'], took: ['He lives in our box now!', 'Mine! I mean ours!', 'I sit on him, so he does not run away.', 'One more for the shelf!', 'Yoink! With tiny arms!'], check: ['Check! Hide me!', 'Somebody knocks at the blanket fort!', 'Squeak! The king!'], mine: ['Go, go, go!', 'I pushed along! Did you feel it?', 'That was us! Me and you!', 'Soft landing!', 'My turn next, okay?', 'He goes where the crumbs are.', 'Look at him walk! Nobody even holds him!'], goon: ['We sew it later. Go on!', 'Up again!', 'Dust it off!'], talk: ['I have a tag. It says wash cold. I say no.', 'The teddy wants to know who is winning. I said soft.', 'I can not blink. I win every staring contest.', 'I once rolled under a door. It was very dark, and very far down.', 'There is glitter in me. Nobody knows why.', 'My arms are short, but my heart is huge. It is also cotton.', 'Do you think the real one has a toy of me?', 'If you hear something at night, it is me. I practice walking.', 'I smell like a cupboard. It is my perfume.', 'Somebody sewed a little song into me. I do not know how it starts.', 'The cat of this house thinks I am a rival.', 'I count sheep. They are also plushies. We know each other.', 'Is it snack time? I do not eat. I just like to ask.', 'I am small enough to hide behind a rook. I checked.', 'One of my buttons is from a coat. A very sad coat.'] };
+
+more(PLUSH.q, PLUSH2);

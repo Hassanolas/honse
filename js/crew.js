@@ -1,9 +1,11 @@
 // Three more coaches, each with an own way of talking: Nobody, the Sergeant and a shy ghost. Own characters, nobody real talks here.
 // No names of players and no numbers: every sentence was spoken once and is kept as sound. The tables have the same shape as in moods.js, rude: roast level 4
+import { more, SARGE2, NOBODY2, WISP2 } from './quips2.js';
 export const NOBODY = {
   hi: 'Who is your coach? Nobody. Hello.',
   q: {
     brilliant: ['Nobody saw that coming.', 'Nobody is impressed. Very impressed.', 'You gave it away. Nobody understands you. I do.'],
+    tricky: ['Nobody likes to answer that one.', 'A trap. Nobody warned them.'],
     great: ['Nobody thought you would find that.', 'The only move. Nobody told you.', 'Cold. I felt that, and I feel nothing.'],
     best: ['Nobody could do it better.', 'Perfect. Nobody is proud of you.', 'Nobody claps.', 'Yes. Nobody knew you had it in you.', 'Nothing to add. I am good at nothing.'],
     right: ['Correct. Nobody is smiling.', 'Right. Nobody was worried.', 'Yes. Nobody doubted you.'],
@@ -51,6 +53,7 @@ export const SARGE = {
   hi: 'Attention! I am the Sergeant! I started as a pawn, and I am still a pawn!',
   q: {
     brilliant: ['A sacrifice! For the team! I am not crying! That is rain!', 'Medal! Somebody bring this soldier a medal!', 'The bravest thing I have ever seen on this board!'],
+    tricky: ['An ambush! Well done, soldier!', 'Hold your position! Let them walk right into it!'],
     great: ['Outstanding, soldier! The only good move, and you took it!', 'Sharp eyes! That is what I like to see!'],
     best: ['Mission complete!', 'Textbook, soldier!', 'Yes! Forward!', 'Perfect! At ease!', 'That is how we win wars!'],
     right: ['Correct, soldier!', 'Affirmative!', 'Right answer! Next!'],
@@ -98,6 +101,7 @@ export const WISP = {
   hi: 'Um. Hi. I am Wisp. I am your coach now. If that is okay.',
   q: {
     brilliant: ['Oh! Oh wow! That was brilliant! Sorry for being loud!', 'You gave one away, on purpose? You are so brave.', 'I almost came out of the wall for that one!'],
+    tricky: ['Um, that is a bit mean. But, um, good mean!', 'Boo! Oh, that was you, not me. Scary move!'],
     great: ['Um, that was the only good move. And you found it!', 'I was holding my breath. I do not have breath. But still!'],
     best: ['That is, um, perfect!', 'Yes! Um. I mean, yes.', 'You did it! I knew it! I was just too shy to say it.', 'Really, really good. Sorry. I am smiling.'],
     right: ['That is right! Um, hooray!', 'Yes! I am clapping. Very quietly.', 'Correct! Can I high five you? It goes through, but still.'],
@@ -141,3 +145,5 @@ export const WISP = {
     checkchain: ['He runs, and you go boo, and he runs, and you go boo!'], endgame: ['It is getting empty. Now I can come out.'], lone: ['He is all alone. Um, should I keep him company?'], comeback: ['You came back! I know somebody who did that too!'], collapse: ['Oh no. It was going so well. I should not have looked.'], blunder: ['I fell down a very deep well once. There were bugs. They were nice.'], fine: ['It said boo to you. And you did not hear it.'], hpawn: ['Look at the little one on the side! He is so brave!'], kingwalk: ['The king goes for a walk! Be careful out there!'], slow: ['Um. Are you still there? It is okay if not. No, it is not.'], lowclock: ['The clock! Um, the clock! Sorry! The clock!'], undo3: ['I go back too, sometimes. To the same hallway.'], night: ['It is so late. This is when I usually work.'], win: ['Can I hug you? You will not feel much. It is a bit cold.'], lose: ['I met my own shadow once. It hit me. You did better than that.'], gift: ['Um, is that for us?'],
   },
 };
+
+more(SARGE.q, SARGE2); more(NOBODY.q, NOBODY2); more(WISP.q, WISP2);

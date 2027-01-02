@@ -1,5 +1,6 @@
 // Brutal. Only for people who chose it in Settings. MX and RX: with real swearing. CX and CRX: as mean, but clean. Always about the move, never about who somebody is.
 // No names and no numbers in here: every sentence was spoken once and is kept as sound.
+import { more, RUDE2 } from './quips2.js';
 /** Miku and Lumi */
 export const MX = {
   queen: ['You gave away the fucking queen! For free! What is wrong with you?', 'Holy shit. The queen. You just threw the goddamn queen in the trash.', 'Are you blind or just stupid? That was the queen, dumbass!', 'I have seen drunk pigeons take better care of a queen. What the fuck.', 'The queen! My piece! You absolute shithead!', 'Congratulations, idiot. You now play chess without a queen.', 'That was the dumbest shit I have seen all day. And I live in this app.', 'She was the strongest thing you had. Past fucking tense.', 'You traded the queen for nothing. Nothing! That is not a trade, that is a donation, dumbass!', 'The queen walked in, looked around, and died. Brilliant fucking plan.', 'They are laughing right now. I would too.'],
@@ -74,3 +75,5 @@ export const CRX = {
   sure: ['Hand off the piece! Hand off the piece!', 'Wait! What are you doing? Look again!'],
   on: 'You want the real talk? Alright. Chat, leave the room.',
 };
+
+const part = i => Object.fromEntries(Object.entries(RUDE2).map(([k, v]) => [k, v[i]])); for (const T of [MX, RX]) more(T.q, part(0)); for (const T of [CX, CRX]) more(T.q, part(1));

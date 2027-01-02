@@ -6,8 +6,8 @@ body{--nav:calc(70px + max(12px,var(--sb) - 8px))}
 #app>nav{position:absolute!important;z-index:60;left:50%;translate:-50% 0;bottom:max(12px,calc(var(--sb) - 8px));width:min(430px,calc(100% - 24px));height:60px;padding:0 9px;gap:0;align-items:center;border-radius:22px;background:color-mix(in srgb,var(--bg2) 82%,#14181d);box-shadow:inset 0 0 0 1px #ffffff17,0 14px 30px #000b,0 2px 6px #0007;overflow:visible!important}
 #app>nav::before{content:"";position:absolute;z-index:-1;left:-40px;right:-40px;top:-34px;bottom:-40px;background:linear-gradient(#0000,var(--bg) 70%);pointer-events:none}#app:has(.pth,.twr,.tw)>nav::before{display:none}
 #app>nav::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:22px;background:color-mix(in srgb,var(--bg2) 82%,#14181d);box-shadow:inset 0 0 0 1px #ffffff17,0 14px 30px #000b}
-#app>nav button.n{flex:none;width:calc((100% - 74px)/4);flex-direction:row;gap:7px;height:44px;min-height:44px;padding:0;border-radius:15px;font-size:14px;font-weight:760;color:var(--mut);transition:width .26s cubic-bezier(.3,1.1,.4,1),background .2s,color .2s}
-#app>nav button.n span{max-width:0;opacity:0;overflow:hidden;transition:max-width .26s,opacity .18s}
+#app>nav button.n{flex:none;width:calc((100% - 74px)/4);flex-direction:row;gap:7px;height:44px;min-height:44px;padding:0;border-radius:15px;font-size:14px;font-weight:760;color:var(--mut);transition:background .2s,color .2s}
+#app>nav button.n span{max-width:0;opacity:0;overflow:hidden;}
 #app>nav button.n .ic{width:25px;height:25px;flex:none}
 #app>nav button.n:not([data-go=path]):is([aria-current=page],.up1){width:calc((100% - 74px)*.355);background:var(--ink);color:var(--bg2)}#app>nav button.n:not([data-go=path]):is([aria-current=page],.up1) span{max-width:80px;opacity:1}
 #app>nav button.n:not([data-go=path]):is([aria-current=page],.up1) .ic{color:inherit;transform:none}
@@ -130,7 +130,7 @@ html,body,#app{overflow:clip!important}
 /* dots that say if a square is safe, and more ways to look */
 .marks .dsb::before{background:#f0453a!important;border-color:#f0453a!important;box-shadow:0 0 0 2px #0006!important}.marks .dot.dsb::before{inset:31%}.marks .dsw::before{background:#ffc22e;border-color:#ffc22e!important;box-shadow:0 0 0 2px #0006!important}.marks .cap.dsw::before,.marks .cap.dsb::before{background:none!important}
 .lnb{grid-template-columns:repeat(5,minmax(0,1fr))!important}.lnb button{flex-direction:column;justify-content:center;gap:3px;text-align:center;font-size:12.5px;line-height:1.15;padding:7px 3px;min-height:56px}.lnb .ic{width:20px;height:20px}.lkb{flex:none}.ask:not(.solo) .lkb{width:48px;padding:0;justify-content:center}.stage.game .lkb{display:none}.solo .lkb span{display:inline}.eyl{display:grid}.h3+.eyl{margin-top:-4px}
-.ask.solo{grid-template-columns:minmax(0,1fr) auto!important}.stage.game .ask.solo{grid-template-columns:minmax(0,1fr)!important}@media(max-width:860px){.stage:not(.game) .ask:not(.solo){grid-template-columns:minmax(0,1fr) auto auto}}
+@media(max-width:860px){.stage:not(.game) .ask:not(.solo){grid-template-columns:minmax(0,1fr) auto auto}}
 
 /* Red Thread: concrete, white lines, one colour */
 .rth .ngb .board{box-shadow:0 18px 40px #000a,0 0 0 1px #0008;border-radius:6px;overflow:hidden;background:#3a3a3e}.rth .sqs i.l,.rth .sqs i.d{background:none!important}.rth .sqs{background:url(../img/board/concrete.webp) 0 100%/calc(800%/var(--gw)) calc(800%/var(--gh))!important}.rth .sqs i{box-shadow:inset 0 0 0 1px #0000001c}.thb .pc{background-size:112%!important;background-position:50% 62%!important;filter:drop-shadow(0 6px 5px #0007)}.thb .pc.sel{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 6px 5px #0009)}.thb .pc.sel::after{content:"";position:absolute;inset:3%;border:3px solid #fff;border-radius:6px}
@@ -360,7 +360,8 @@ body:has(.oc9) #view.lock{overflow:hidden auto;-webkit-overflow-scrolling:touch}
 
 /* drawing on the board (js/ideas.js) */
 .board:not(.grd)>.arr{overflow:visible}.board:not(.grd)>.arr g{animation:none}.board:not(.grd)>.arr g.nw{animation:fade .16s ease-out}.board:not(.grd)>.arr g.by{opacity:0;transition:opacity .16s}.arr text{font-family:inherit}
-.gho9{position:absolute;inset:0;pointer-events:none}.gho9 .gh9{opacity:.5;filter:saturate(.7);transition:none}.aim9{position:absolute;left:0;top:0;width:12.5%;height:12.5%;box-shadow:inset 0 0 0 3px #ffffffb0;background:#ffffff24;border-radius:5px;pointer-events:none;transition:transform .07s ease-out,opacity .1s}
+.gho9{position:absolute;inset:0;pointer-events:none}.gho9 .gh9{opacity:.56;transition:opacity .18s;pointer-events:auto}.gho9 .g2{opacity:.4}.gho9 .g3{opacity:.29}.gho9 .g4{opacity:.21}.gho9 .in9{animation:fade .16s ease-out}.gho9 .tr9{opacity:.13;pointer-events:none}.pcs .pc.at9{opacity:0}
+.et9,.ck9{position:absolute;left:0;top:0;width:12.5%;height:12.5%;pointer-events:none}.et9 i{position:absolute;right:1%;top:1%;width:37%;height:37%;background-size:100% 100%;opacity:.85}.et9 i:nth-last-child(2){right:25%}.et9 i:nth-last-child(3){right:49%}.et9.lt9 i{right:62%}.et9.lt9 i:nth-last-child(2){right:38%}.et9.lt9 i:nth-last-child(3){right:14%}.ck9::before{content:'';position:absolute;inset:5%;border-radius:50%;border:2px solid #ee5a4f;opacity:.85}.ck9.mt9::before{background:#ee5a4f55;border-width:3px}.aim9{position:absolute;left:0;top:0;width:12.5%;height:12.5%;box-shadow:inset 0 0 0 3px #ffffffb0;background:#ffffff24;border-radius:5px;pointer-events:none;transition:transform .07s ease-out,opacity .1s}
 .board.pk9>.pcs:not(.fut9),.board.pk9>.gho9,.board.pk9>.marks{opacity:0}.board.pk9>.arr{opacity:.22}.board.pk9{outline:4px solid #ffc83d;outline-offset:0}
 .pl9{position:absolute;z-index:7;left:50%;bottom:7px;translate:-50% 0;display:flex;gap:2px;padding:4px;border-radius:22px;background:#15141af2;box-shadow:0 4px 16px #0009;white-space:nowrap}.pl9 button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 13px;border:0;border-radius:18px;background:none;color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}.pl9 button .ic{width:17px;height:17px}.pl9 button:hover{background:#ffffff1f}.pl9 button[data-k=ask]{background:var(--acc);color:var(--accink)}
 .saw9{position:absolute;z-index:9;translate:-50% -60%;display:flex;gap:5px;align-items:center;padding:5px 10px;border-radius:14px;background:#1f8f4d;color:#fff;font-weight:800;font-size:13.5px;white-space:nowrap;pointer-events:none;animation:fade .15s}.saw9.dn{translate:-50% 90%}.saw9 .ic{width:15px;height:15px}
@@ -462,3 +463,37 @@ body:has(.oc9) #view.lock{overflow:hidden auto;-webkit-overflow-scrolling:touch}
 .wlc9{position:absolute;left:-12%;width:124%;top:43.5%;height:13%;pointer-events:none}.wlc9 svg{width:100%;height:100%;display:block;fill:#d3142f}
 
 .kn9{display:contents}
+
+/* the tower: names stay clear of the sign and of what stands in the room */
+.fl.rm[data-x=kevin] .tx{right:124px}.fl.rm[data-x=nova] .tx{right:136px}@media(max-width:860px){.fl.rm[data-x=kevin] .tx{right:88px}.fl.rm[data-x=nova] .tx{right:96px}}
+@media(hover:hover) and (pointer:fine){.tw[data-grab]{cursor:auto}.twr .fl{cursor:grab}}
+
+.own1 .set-r>*,.own1 .set-r:has(.seg)>div:first-child{flex:none!important}
+@media(max-width:560px){.setp .set-r .seg label,.setp .set-r .seg button{padding-inline:7px;font-size:14px}}
+.sky9{cursor:pointer}.sky9>svg:first-child{pointer-events:none}@media(hover:hover) and (pointer:fine){.sky9:hover .skt button{text-decoration:underline;text-underline-offset:5px}}
+.seg [aria-pressed=true]{background:var(--pan3);color:var(--ink)}[data-day="1"] .seg [aria-pressed=true]{background:var(--pan);box-shadow:0 1px 4px #0002}.seg .ic{vertical-align:-3px;margin-right:5px}
+.wlk8{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));overflow:visible!important;gap:8px}.wlk8 button{width:auto!important;min-width:0!important;position:relative}.wlk8 [aria-pressed=true]{box-shadow:none;outline:2.5px solid var(--ink);outline-offset:-2.5px;background:var(--pan3)}
+
+.cmp8,.flk1{scale:none!important}.cmp8 .bd8{position:absolute;width:calc(var(--u)*1.9);height:calc(var(--u)*1.9);left:calc(var(--u)*-.95);top:calc(var(--u)*-1.75);transform-origin:50% 92%;display:block}.cmp8 .bd8 img,.cmp8 .bd8 canvas{position:absolute;inset:0;width:100%;height:100%;left:0;top:0;object-fit:contain;transform:none;filter:drop-shadow(0 3px 3px #0005)}.cmp8::before{content:"";position:absolute;width:calc(var(--u)*1.25);height:calc(var(--u)*.4);left:calc(var(--u)*-.62);top:calc(var(--u)*-.13);background:radial-gradient(closest-side,#000a,#0005 55%,#0000)}
+
+/* whatever is chosen has a mark, in every list of pictures, also in lists that come later */
+:where(.page,.sheet,.stage) :where(button:has(img,canvas,small,.chp))[aria-pressed=true]:not(.fl,.wlk8 *,.wlg9 *,.kits *,.pset *,.sty *,.fits *,.lks *,.ownl *,.bgr *,.pks *,.cos *,.tlv *,.cps *,.wy4 *){outline:2.5px solid var(--ink);outline-offset:-2.5px}.mds [aria-pressed=true]{background:var(--pan3);position:relative}.mds [aria-pressed=true]::after{content:"";position:absolute;right:9px;top:9px;width:22px;height:22px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808086' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 12.5 3.6 3.6 7.4-8'/%3E%3C/svg%3E") center/100%}
+
+.pcard{transition:opacity .2s!important}
+
+.rq9{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:4px}.rq9 .b{justify-content:flex-start;text-align:left;font-size:14px;min-height:42px;padding:6px 11px;margin:0;width:auto}
+
+.askl .sn{background:var(--pan3);color:var(--ink)}.askl:focus-within{border-color:rgb(var(--ov) / .35)}
+
+/* whoever talks: the bubble is there or not there. no growing, no sliding, so nothing around it is drawn anew */
+.chat,.hbb,.smo9 .chat{transform:none!important;transition:none!important}
+.side{scrollbar-gutter:stable}
+.wcd img{transition:none!important}
+/* somebody talks: only the mouth moves. words get their colour on the spot, no layer of their own, so the letters around them stay where they are */
+.say .w{opacity:1;color:transparent;transition:color .14s}
+.say .w.in{color:inherit}
+.say .pw.w:not(.in) img{visibility:hidden}
+.cam.talking .fw,.fw{animation:none!important;will-change:auto}
+.say .pw.w.in{color:var(--ink)}
+/* connecting a real AI: three short steps */
+.aist{list-style:none;margin:14px 0 2px;padding:0;display:grid;gap:9px}.aist li{display:flex;gap:11px;align-items:baseline}.aist i{flex:none;width:25px;height:25px;border-radius:50%;background:rgb(var(--ov) / .13);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px}.aist a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px}.ais .row{margin-top:16px}.b.aic9{margin-top:7px;width:100%}

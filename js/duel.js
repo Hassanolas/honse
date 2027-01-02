@@ -40,7 +40,7 @@ export function duel(host, o, nav) {
     /** two horses on one track: a right answer is a step. the other one runs the way the friend did */
     tm = setInterval(() => { const t = el1(), e = $('#dt', st.root); if (e) e.textContent = fmt(t); if (gh) go9('.gh', gh.right * Math.min(1, t / Math.max(1, gh.secs))); }, 200); run.go9 = () => { go9('.me', res.filter(Boolean).length); const m = $('.rc9 .me', st.root); if (m && m.animate) m.animate([{ translate: '0 0' }, { translate: '0 -11px', offset: .4 }, { translate: '0 0' }], { duration: 300, easing: 'ease-out' }); }; next();
     async function next() {
-      if (!alive) return; k++; if (k >= N) return done(); z = L[k]; i = 0; p = new Pos(z.fen); b.clear(); b.turn(p.turn === 'w'); b.set(p, { quiet: true, anim: false }); st.head({ dots: [N, k, res.map(r => (r ? 'ok' : 'no'))] }); st.say({ mood: 'think', head: `Number ${k + 1}`, text: `You have the ${p.turn === 'w' ? 'black' : 'white'} pieces.`, instant: true }); await wait(330); if (!alive) return; const m = p.find(z.moves[0]); p = p.play(m); b.set(p, { move: m }); i = 1; st.now = z.moves[1]; b.enable(p.turn);
+      if (!alive) return; k++; if (k >= N) return done(); z = L[k]; i = 0; p = new Pos(z.fen); b.clear(); b.turn(p.turn === 'w'); st.side(p.turn === 'w' ? 'b' : 'w'); b.set(p, { quiet: true, anim: false }); st.head({ dots: [N, k, res.map(r => (r ? 'ok' : 'no'))] }); st.say({ mood: 'think', head: `Number ${k + 1}`, text: '', instant: true }); await wait(330); if (!alive) return; const m = p.find(z.moves[0]); p = p.play(m); b.set(p, { move: m }); i = 1; st.now = z.moves[1]; b.enable(p.turn);
     }
     st.go = m => move(m);
     async function mv(m, how) {

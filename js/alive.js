@@ -13,6 +13,8 @@ const LOW9 = { hush: '12%', mare: '12%', neigh: '2%', rv: '4%', nobody: '-4%', c
 const STARE = ['gus', 'basil', 'mare', 'rv'];
 /** what the sign over their head means for the face */
 const SAYS = { sweat: 'shock', vein: 'sulk', wow: 'shock', note: 'smug', dots: 'look' };
+/** where the extra faces of somebody are, for other pages. null: has none */
+export const spotOf = id => { const i = WHO.indexOf(id); return i < 0 ? null : k => [`img/bots/x${Math.floor(i / ROWS) + 1}.webp`, (i % ROWS) * X.length + Math.max(0, X.indexOf(k === 'neutral' || k === 'looku' ? 'look' : k)), X.length, ROWS]; };
 /** how the body goes along. slow and small */
 const MOVE = {
   shock: [[{ transform: 'none' }, { transform: 'translateY(-7%) scale(1.05)', offset: .3 }, { transform: 'translateY(0) scale(1)' }], 620],
@@ -27,7 +29,7 @@ export const go = (e, m) => { const A = MOVE[m]; if (!A || calm() || !e || !e.an
 
 export class Alive {
   /** root: the stage, id: whose pictures */
-  constructor(root, id) { this.root = root; this.id = id; this.i = WHO.indexOf(id); this.base = 'neutral'; this.now = ''; this.cv = document.createElement('canvas'); this.cv.className = 'al9'; this.cv.setAttribute('aria-hidden', 'true'); if (this.i >= 0 && aliveOn()) { this.blink(); setTimeout(() => X.forEach(k => this.get(k)), 1500); } }
+  constructor(root, id) { this.root = root; this.id = id; this.i = WHO.indexOf(id); this.base = 'neutral'; this.now = ''; this.cv = document.createElement('canvas'); this.cv.className = 'al9'; this.cv.setAttribute('aria-hidden', 'true'); if (this.i >= 0 && aliveOn()) { this.blink(); setTimeout(() => this.i >= 0 && X.forEach(k => this.get(k)), 1500); } }
   get(k) { return cut(`img/bots/x${Math.floor(this.i / ROWS) + 1}.webp`, (this.i % ROWS) * X.length + X.indexOf(k), X.length, ROWS); }
   /** the line with the name was written again: the face goes back where it was. mood: how they feel about the match */
   hang(mood) { const was = this.base; this.base = mood; const a = this.root.querySelector('.avw .ava'); if (!a) return; this.ava = a; if (LOW9[this.id] !== undefined) a.style.setProperty('--fy', LOW9[this.id]); if (this.cv.parentNode !== a) a.append(this.cv); if (this.now && this.cv._k === this.now) a.classList.add('x9'); else this.rest(); if (was !== mood && !this.now && mood !== 'neutral') go(this.cv, mood); }

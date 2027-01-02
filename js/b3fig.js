@@ -17,6 +17,8 @@ const GLOWS = [0, 0, 0, 0, 0, .9, 2.2, 0, 0, 1.6, 0, .05], ROUGH = { h_glass: .1
 
 export async function loadFigures(url) {
   const b = await fetch(url).then(async r => { if (!r.ok) throw new Error('figures ' + r.status); if (!url.endsWith('.json')) return r.arrayBuffer(); /* the pages in Claude only give away text */ const t = atob((await r.json()).b), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u.buffer; }), [mg, hl, nv, ni] = new Uint32Array(b, 0, 4); if (mg !== 0x33424153) throw new Error('not the figures'); const head = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 16, hl))); let o = 16 + hl; const pos = new Int16Array(b, o, nv * 4); o += nv * 8; const nrm = new Int8Array(b, o, nv * 4); o += nv * 4; const hul = new Int8Array(b, o, nv * 4); o += nv * 4; const idx = new Uint16Array(b, o, ni);
+  /* the pillow lies on the bed and can be lifted: its own part, turned around its back edge */
+  if (head.bed && head.bed.p.length < 2) { const [v, c] = head.bed.v; for (let i = v * 4; i < (v + c) * 4; i += 4) if (Math.abs(pos[i]) < 2231 && pos[i + 1] > 3720 && pos[i + 2] > -5450 && pos[i + 2] < -3000 && pos[i + 3] === 10) pos[i + 3] += 16; head.bed.p.push(['pillow', 0, .47, -.68]); }
   const geo = new Map(); return { head, has: n => !!head[n], geo(n) {
     if (geo.has(n)) return geo.get(n); const h = head[n], [v, c] = h.v, [i, k] = h.i, g = new T.BufferGeometry(), A = new T.InterleavedBuffer(pos.slice(v * 4, (v + c) * 4), 4), B = new T.InterleavedBuffer(nrm.slice(v * 4, (v + c) * 4), 4), C = new T.InterleavedBuffer(hul.slice(v * 4, (v + c) * 4), 4), a = (B_, n_, o_, z = false) => new T.InterleavedBufferAttribute(B_, n_, o_, z);
     g.setAttribute('position', a(A, 3, 0)); g.setAttribute('aPM', a(A, 1, 3)); g.setAttribute('normal', a(B, 3, 0, true)); g.setAttribute('aAo', a(B, 1, 3)); g.setAttribute('aHu', a(C, 3, 0, true)); g.setAttribute('aCh', a(C, 1, 3)); g.setIndex(new T.BufferAttribute(idx.slice(i, i + k), 1)); g.boundingSphere = new T.Sphere(new T.Vector3(), 9); geo.set(n, g); return g;
@@ -79,6 +81,7 @@ export class Figure {
     else if (N === 'g') { this.part('head', Math.sin(t * 1.1 + k) * .05, this.hx * .6, Math.sin(t * .8 + k) * .06); this.body.position.y = .10 + Math.sin(t * 1.5 + k) * .05; this.part('armL', 0, 0, Math.sin(t * 1.5) * .15); this.part('armR', 0, 0, -Math.sin(t * 1.5) * .15); }
     else if (N === 'o') this.part('head', 0, 0, 0, 1 + Math.sin(t * 2.2 + k) * .04 + w.rest * .04); else if (/^h_/.test(N) || N === 'H') { this.part('head', nod * .5 + Math.sin(t * 1.9 + k) * .02, 0, q * .035 + (this.nod || 0)); this.part('armR', Math.sin(t * 2.6) * .10, Math.sin(t * 2.1) * .18, 0); }
     else { this.part('head', this.hy + nod, this.hx + (N === 'u' ? 0 : sh), q * .03 + sh + (N === 'u' ? .16 : 0)); const a = Math.sin(t * 1.6 + k) * .05; this.part('armL', w.fear * -.5, 0, a + w.fear * .3); this.part('armR', w.fear * -.5 + (this.sweep || 0), (this.swy || 0), -a - w.fear * .3); }
+    if (this.pose) for (const n in this.pose) this.part(n, ...this.pose[n]); // a scene decides how he holds himself
   }
   free() { this.mat.dispose(); this.lmat.dispose(); this.dep.dispose(); if (this.root.parent) this.root.parent.remove(this.root); }
 }

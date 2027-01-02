@@ -1,5 +1,6 @@
 // The screen every board activity uses: a line on top that says what to do, the board, Miku, the buttons and the box to ask her.
 // Plus "Show me" (the pieces really move) and the free board where every idea can be tried.
+import { vary } from './vary.js';
 import { dot9 } from './special.js';
 import { $, $$, el, esc, icon, clicks, wait, sheet, toast, copy } from './ui.js';
 import { Board, pieceImg } from './board.js';
@@ -22,7 +23,7 @@ export const mineGreen = ar => ar.map(([a, b, c]) => [a, b, c === 'red' ? 'green
 export class Stage {
   /** ask: () => what the question box needs to know about the position. false: no box */
   constructor(host, { onMove, strips = true, bar = true, cls = '', ask = null } = {}) {
-    host.innerHTML = ''; this.root = el(`<div class="stage ${cls}${strips ? '' : ' nostrip'}"><header class="hd"><button class="leave" aria-label="Leave">${icon('arrow-left')}</button><span class="sy"></span><div class="ht"><h1></h1><p></p></div><span class="dots"></span><button class="more" aria-label="Tools">${icon('ellipsis')}<span>Tools</span></button></header><div class="col"><div class="strip top"></div><div class="mid">${bar && state.set.evb !== 0 ? '<div class="ev" title="Who is winning" aria-hidden="true"><i></i></div>' : ''}<div class="fit"></div></div><div class="strip bot"></div></div><div class="rt"><div class="sc"></div><div class="tb" role="toolbar" aria-label="Tools" hidden></div><div class="ctl"></div><div class="lowr"></div><div class="xtra"></div><div class="mvs" role="list" aria-label="Your moves so far"></div><div class="ask"></div></div></div>`); host.append(this.root);
+    host.innerHTML = ''; this.root = el(`<div class="stage ${cls}${strips ? '' : ' nostrip'}"><header class="hd"><button class="leave" aria-label="Leave">${icon('arrow-left')}</button><span class="sy"></span><div class="ht"><h1></h1><p></p></div><span class="dots"></span><span class="me7" hidden></span><button class="more" aria-label="Tools">${icon('ellipsis')}<span>Tools</span></button></header><div class="col"><div class="strip top"></div><div class="mid">${bar && state.set.evb !== 0 ? '<div class="ev" title="Who is winning" aria-hidden="true"><i></i></div>' : ''}<div class="fit"></div></div><div class="strip bot"></div></div><div class="rt"><div class="sc"></div><div class="tb" role="toolbar" aria-label="Tools" hidden></div><div class="ctl"></div><div class="lowr"></div><div class="xtra"></div><div class="mvs" role="list" aria-label="Your moves so far"></div><div class="ask"></div></div></div>`); host.append(this.root);
     this.ro = new Miku($('.sc', this.root)); this.ro.box.addEventListener('click', () => { if (this.showing && this.hurry) this.hurry(); }); this.board = new Board($('.fit', this.root), { onMove, onTap: s => { if (this.held) { this.stopShow(); return true; } return this.onTap && this.onTap(s); } }); this.ctl = $('.ctl', this.root); this.tb = $('.tb', this.root); this.extra = $('.xtra', this.root); this.low = $('.lowr', this.root); this.mvs = $('.mvs', this.root); this.ev = $('.ev', this.root); this.map = {}; this.run = 0;
     clicks(this.root, new Proxy({}, { get: (_, k) => this.map[k] })); $('.leave', this.root).addEventListener('click', () => this.root.dispatchEvent(new CustomEvent('leave', { bubbles: true })));
     this.board.onink = L => this.ink9(L); this.sp9 = e => { if (!this.root.isConnected) return document.removeEventListener('keydown', this.sp9), document.removeEventListener('keyup', this.sp9); if (e.code !== 'Space' || e.repeat || e.target.closest('input,textarea,button,a,[contenteditable]')) return; if (e.type === 'keyup') return this.board.ink.peek(false); if (this.board.cur >= 0 || this.board.ink.line().length < 1) return; e.preventDefault(); this.board.ink.peek(true); }; document.addEventListener('keydown', this.sp9); document.addEventListener('keyup', this.sp9);
@@ -36,6 +37,8 @@ export class Stage {
   }
   /** what stays on the board without a word (js/lens.js). eyes: this board wants it, a match does */
   eyesDraw() { const B = this.board; if (!this.eyes || this.nolook || !B.pos) { B.safe = null; return; } const me = this.meOf ? this.meOf() : B.flip ? 'b' : 'w'; B.safe = eyeOn('vsq') ? safeDot : null; if (!eyeOn('vat') && !eyeOn('vhg')) return; B.ws = watch(B.pos, me, B.last); if (B.ws.cls.length || B.ws.ar.length) B.paint(); }
+  /** away with it, without a word */
+  lensOff() { const B = this.board; this.lens = ''; $$('[data-do=look]', this.root).forEach(b => b.classList.remove('p')); B.lz = null; B.marks({ arrows: [], lit: [] }); B.paint(); }
   async lensDraw(tell) {
     const B = this.board, P = B.pos, k = this.lens; if (!k || !P) return; if (k === 'want' && tell) this.say({ mood: 'think', head: 'Let me look…', text: '', instant: true, extra: lensBar(k) }); const me = this.meOf ? this.meOf() : B.flip ? 'b' : 'w', r = await see(k, P, me, { sq: this.lsq }); if (this.lens !== k || B.pos !== P) return; B.lz = r; B.paint(); if (tell) return this.say({ mood: k === 'danger' ? 'sus' : 'point', head: r.head, text: r.text, instant: true, extra: lensBar(k) });
   }
@@ -44,7 +47,9 @@ export class Stage {
     if (ic) $('.hd .sy', this.root).innerHTML = icon(ic); if (col) $('.hd .sy', this.root).style.background = col; if (title !== undefined) { const h = $('.hd h1', this.root); h.textContent = title; h.dataset.l = title.length > 21 ? 2 : title.length > 14 ? 1 : 0; } if (sub !== undefined) $('.hd p', this.root).innerHTML = sub; const d = $('.hd .dots', this.root);
     const w9 = dots ? $$('i', d).map(i => i.className) : null; if (dots !== undefined) d.innerHTML = !dots ? '' : dots[0] > 15 ? `<i class="bar"><b style="width:${Math.max(4, 100 * dots[1] / dots[0])}%"></b></i>` : Array.from({ length: dots[0] }, (_, i) => `<i class="${i === dots[1] ? 'nw' : ''} ${dots[2] && dots[2][i] ? dots[2][i] : i < dots[1] && !dots[2] ? 'ok' : ''}"></i>`).join(''); if (w9) dot9(d, w9);
   }
-  say(o) { this.root.classList.remove('hushd'); return this.ro.say(o); }
+  /** which colour is yours: a small white or black sign with your king, there as long as the board is. '' takes it away */
+  side(c) { const m = $('.me7', this.root); if (!m || m.dataset.c === (c || '')) return; m.dataset.c = c || ''; m.hidden = !c; if (!c) return; m.title = m.ariaLabel = `You play ${c === 'w' ? 'white' : 'black'}`; m.role = 'img'; m.innerHTML = `${pieceImg(c === 'w' ? 'K' : 'k')}<b>You</b>`; }
+  say(o) { this.root.classList.remove('hushd'); return this.ro.say(vary(o)); }
   /** wait until she is done and everybody could read it */
   async done() { for (;;) { const c = this.ro.cur; await c; if (this.showing) { await this.showing; await wait(1500); } if (c === this.ro.cur && !this.showing) return; } }
   /** the game waits while she talks. one button, always at the same place, goes on at once. tap: nothing goes on without it. and when somebody presses anything in her box, they want to know more: then it waits for the button, too */

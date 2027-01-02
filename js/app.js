@@ -1,6 +1,6 @@
 // Start of the app: views, navigation, settings that affect the whole page.
 import { onLock } from './lock.js';
-import { enter, glide, motionOn, onSheet } from './motion.js';
+import { glide, motionOn, onSheet } from './motion.js';
 import { paper9, draws } from './special.js';
 import { greySoon } from './grey.js';
 import { partner } from './partner.js';
@@ -99,7 +99,7 @@ let cur = null, name = '', from = '', tab9 = '', lvl9 = 0; const way = trail(vie
 export function nav(v, o = {}, quiet = false) {
   if (!V[v]) v = 'home'; been(v, o); untoast(300); way.leave(); if (cur && cur.destroy) cur.destroy(); $$(v === name ? '.scrim,.fin' : '.scrim,.fin,.scene').forEach(s => s.remove()); /* a story scene belongs to the page it began on */ name = v; forget(view); drain(view); view.innerHTML = ''; sweep(); view.scrollTop = 0; document.body.classList.remove('scd'); view.className = lockd(v, o) ? 'lock' : ''; voice.hush(); const t0 = TAB[v] || v, t = v === 'me' || v === 'awards' ? v : UP[t0] || t0; from = o.road ? 'path' : o.mode === 'lvl' ? 'levels' : o.mode === 'mine' ? 'mistakes' : o.mode === 'after' ? 'games' : ''; setBoard(boardFor(v, o)); document.body.dataset.par = (v === 'learn' && o.at) || (v === 'openings' && o.rep) ? v : PAR[v] || ''; document.body.dataset.view = v; music(landOf(o.road ? o.road.c : landNow()).id, lockd(v, o) ? 'quiet' : v === 'home' || v === 'path' ? 'full' : 'menu'); $('nav .hcn img').src = pic('honse', 'cool'); chip(v); dock($('nav'), nav, FULL.includes(v) || v === 'clock' || v === 'online' || (v === 'home' && still()[0] && Date.now() - still()[0].t < 18 * 36e5)); $$('nav [data-go]').forEach(b => { const on = b.dataset.go === t; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); b.classList.toggle('up1', !on && PAR[t] === b.dataset.go); });
   try { cur = V[v](view, o, nav) || null; } catch (e) { console.error(e); view.innerHTML = `<div class="page"><h1>Something broke</h1><p class="sub">${esc(e.message)}</p><button class="b p" onclick="location.reload()">Reload</button></div>`; }
-  way.enter(v, o, quiet); { const d9 = TAB[v] ? 1 : 0; glide($('nav')); if (!o.keep && !(quiet && v === tab9)) enter(view, tab9, t, t === tab9 && d9 < lvl9); tab9 = t; lvl9 = d9; if (v === 'review' && !o.keep) draws(view.querySelector('.rw-g')); }
+  way.enter(v, o, quiet); { const d9 = TAB[v] ? 1 : 0; glide($('nav')); tab9 = t; lvl9 = d9; if (v === 'review' && !o.keep) draws(view.querySelector('.rw-g')); }
 }
 motionOn(view); onSheet.push(paper9); addEventListener('resize', () => glide($('nav')));
 Stage.extra = () => quick(nav); awardsOn(); newYear(); easeOn(nav, openToday); Stage.quiet = quiet8; airOn(); findOn(nav);

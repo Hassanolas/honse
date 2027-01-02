@@ -4,6 +4,22 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-02h', t: 'Quiet screen, loud coaches', items: [
+    ['chess-king', 'You always see which colour is yours', 'A small white or black sign next to the title, as long as the board is there. In the one minute games you are always white', ['puzzles']],
+    ['eye', 'Nothing shakes any more', 'Not when you change the tab, and not when somebody talks. Pieces stay still when a coach says their name', ['play']],
+    ['message-circle', 'The coaches stop repeating themselves', 'More than 500 new lines and wordings, with voices. The line you heard longest ago comes next', ['play']],
+    ['flame', 'Blunders get a real roast', 'Every coach insults in their own way, about what just happened. Settings, Coach: pick how mean', ['settings']],
+    ['hand', 'Ghosts can move on', 'Draw an arrow, then pull the ghost to its next square. It gets fainter with every step, it can eat and be eaten, and a red ring shows check. Right mouse button, or a long press on the phone', ['play']],
+    ['pencil', 'New arrows', 'Slim, and they fade in at your piece. Numbers also work for a plan with only your own moves. Settings, Board: soft, ink or strong', ['settings']],
+    ['circle-help', 'Ask your coach in every version', 'Type a question under the board: is my queen safe, who is winning, can I castle. The answer is one or two sentences. In the installed app you can connect a real AI, too: Settings, Coach', ['play']],
+    ['zap', 'A new sign: Tricky', 'For a move that sets a trap and is hard to answer. Forced moves have their own sign, too', ['play']],
+    ['map-pin', 'Squares by name', 'The coach says things like e4 now and then. Settings, Coach: never, sometimes or often', ['settings']],
+    ['hand', 'Your companion on the Path reacts', 'Tap it: every character has eight reactions and talks', ['path']],
+    ['door-open', 'The Basement plays every answer', 'You hand over the heart, he writes it down, things come out and fly to you. More than 90 short scenes. Tap to speed them up', ['basement']],
+    ['swords', 'The Caretaker is a real fight', 'He has more hearts, sweeps your rows too, and answers every hit. Marked squares still show it one turn before', ['basement']],
+    ['shield', 'Always a way out', 'Basement rooms no longer start with every jump getting hit. There is a hallway behind every door, and your horse hits where the enemy stands', ['basement']],
+    ['mouse', 'Rows move with the mouse wheel', 'Hold and pull works as well, in the tower and everywhere else', ['play']],
+  ] },
   { id: '2027-01-02f', t: 'Alive', items: [
     ['message-circle', 'New faces for the coaches', 'Ten more for every coach and outfit. They look at your move, yawn, giggle, gasp and whisper', ['play']],
     ['eye', 'Opponents react', 'They look at the board, get nervous, enjoy your mistakes and take a loss badly. Off in Settings if you don\'t like it', ['play']],
