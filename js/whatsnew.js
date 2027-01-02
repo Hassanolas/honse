@@ -4,10 +4,6 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
-  { id: '2027-01-02g', t: 'A new main coach', items: [
-    ['chess-rook', 'The Rook is the main coach', 'You can choose another one in Settings', ['settings', { tab: 'miku' }]],
-    ['lock', 'Pass words open more', 'Some coaches, opponents and looks are locked now. The field for the pass word is in Settings under You', ['settings', { tab: 'me' }]],
-  ] },
   { id: '2027-01-02f', t: 'Alive', items: [
     ['message-circle', 'New faces for the coaches', 'Ten more for every coach and outfit. They look at your move, yawn, giggle, gasp and whisper', ['play']],
     ['eye', 'Opponents react', 'They look at the board, get nervous, enjoy your mistakes and take a loss badly. Off in Settings if you don\'t like it', ['play']],
@@ -331,7 +327,7 @@ const NEWS = [
   ] },
 ];
 /** something nobody looked at yet. on the first day everything is new, so nothing is */
-export const fresh = () => { if (state.wn === NEWS[0].id) return null; if (Object.keys(state.days || {}).length < 2 && !state.wn) { state.wn = NEWS[0].id; save(); return null; } return NEWS[0]; };
+export const fresh = () => { if (state.wn && state.wn >= NEWS[0].id) return null; if (Object.keys(state.days || {}).length < 2 && !state.wn) { state.wn = NEWS[0].id; save(); return null; } return NEWS[0]; };
 /** the list. every line leads there */
 export function whatsNew(nav) {
   state.wn = NEWS[0].id; save(); document.querySelectorAll('.nwb').forEach(b => b.classList.remove('unr')); const L = NEWS.flatMap(n => n.items).filter(x => fine(x[1] + ' ' + x[2])), d = sheet(`<h2 class="h">New in Honse</h2><div class="mnu">${L.map(([i, t, s], k) => `<button data-n="${k}">${icon(i)}<span><b>${esc(t)}</b><small>${esc(s)}</small></span></button>`).join('')}</div>`);

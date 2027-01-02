@@ -460,3 +460,5 @@ body:has(.oc9) #view.lock{overflow:hidden auto;-webkit-overflow-scrolling:touch}
 .ans9{position:absolute;inset:0;border-radius:inherit;display:grid;justify-items:end;align-items:center;padding-right:14px;pointer-events:none;border:3px solid var(--k);--k:#4fc07a}.ans9.n{--k:#e0403f}.ans9 .ic{width:28px;height:28px;padding:5px;border-radius:50%;background:var(--k);color:#fff;stroke-width:3.4}
 .stp9{position:absolute;z-index:12;left:4%;right:4%;top:50%;height:21%;transform:translateY(-50%) rotate(-3deg);display:grid;place-items:center;pointer-events:none}.stp9>*{grid-area:1/1}.stp9 svg{width:100%;height:100%;fill:#c9132c}.stp9 b{position:relative;color:#fff;font-size:clamp(24px,5.6vw,46px);font-stretch:118%;font-weight:850;letter-spacing:.01em;white-space:nowrap}
 .wlc9{position:absolute;left:-12%;width:124%;top:43.5%;height:13%;pointer-events:none}.wlc9 svg{width:100%;height:100%;display:block;fill:#d3142f}
+
+.kn9{display:contents}

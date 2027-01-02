@@ -30,6 +30,8 @@ export function settle() {
   if (!has('m')) { if (s.mrnd === 'gry') delete s.mrnd; for (const p in s.bp || {}) if (GREYB.includes(s.bp[p])) { (v.bp = v.bp || {})[p] = s.bp[p]; delete s.bp[p]; } } else if (v.bp) { s.bp = { ...v.bp, ...(s.bp || {}) }; delete v.bp; }
   const n = `${has('k')}${has('m')}`; if (n !== was) { const first = !was; was = n; if (!first) subs.forEach(f => f()); }
 }
-/** opens or closes one of them */
-export function turn(k, on) { state.lk = state.lk || {}; state.lk[k] = { v: on ? 1 : 0, t: Date.now() }; if (k === 'm' && on) (state.secret = state.secret || {}).tou = 1; settle(); }
+/** is there a switch for it? the pass word brings it, and the pass word takes it away again */
+export const known = k => has(k) || !!(state.lk && state.lk[k] && state.lk[k].s);
+/** opens or closes one of them. s: the switch in the settings stays, so it can be opened again without the pass word */
+export function turn(k, on, s = on) { state.lk = state.lk || {}; state.lk[k] = { v: on ? 1 : 0, s: s ? 1 : 0, t: Date.now() }; if (k === 'm' && on) (state.secret = state.secret || {}).tou = 1; settle(); }
 settle(); onTake(settle); onChange(settle);
