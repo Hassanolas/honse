@@ -90,7 +90,7 @@ export class Stage {
   score(l, turn) { if (!this.ev) return; const w = l ? (turn === 'w' ? win(l) : 1 - win(l)) : .5; this.ev.style.setProperty('--v', (Math.max(.03, Math.min(.97, w)) * 100).toFixed(1) + '%'); this.ev.classList.toggle('flip', this.board.flip); }
   /** the game as a row of small pictures: [{m, c, mine}]. tapping one goes there */
   moves(list, cur, act = 'goto') {
-    this.mvs.innerHTML = list.map((x, i) => `<button data-do="${act}" data-x="${i}" class="${i === cur ? 'on' : ''}${x.mine === false ? ' tmv' : ''}" aria-label="${x.m ? esc(`${x.mine === false ? 'Their' : 'Your'} ${NAME[typeOf(x.m.piece)]}${x.c ? ', ' + CLASS[x.c].name : ''}`) : ''}">${x.m ? pieceImg(x.m.piece, 'mp') : ''}${x.m && x.m.cap ? pieceImg(x.m.cap, 'mc') : ''}${x.c ? badge(x.c, 's') : ''}</button>`).join('');
+    this.mvs.innerHTML = list.map((x, i) => `<button data-do="${act}" data-x="${i}" class="${i === cur ? 'on' : ''}${x.mine === false ? ' tmv' : ''}${x.w !== undefined ? ' cv9' : ''}"${x.w !== undefined ? ` style="--w:${(x.w * 100).toFixed(0)}%"` : ''} aria-label="${x.m ? esc(`${x.mine === false ? 'Their' : 'Your'} ${NAME[typeOf(x.m.piece)]}${x.c ? ', ' + CLASS[x.c].name : ''}`) : ''}">${x.m ? pieceImg(x.m.piece, 'mp') : ''}${x.m && x.m.cap ? pieceImg(x.m.cap, 'mc') : ''}${x.c ? badge(x.c, 's') : ''}</button>`).join('');
     const o = $('.on', this.mvs); if (o) { const r = this.mvs; r.scrollTop = Math.max(0, o.offsetTop - r.clientHeight + 50); r.scrollLeft = o.offsetLeft - r.clientWidth / 2; }
   }
   /**
@@ -121,7 +121,7 @@ export class Stage {
 
 /** taken pieces for a strip */
 /** from: how the game began, when it wasn't the normal way */
-export function taken(pos, c, from) { const n = { p: 8, n: 2, b: 2, r: 2, q: 1 }, foe = other(c), have = {}; if (from) { for (const t in n) n[t] = 0; for (const x of from.b) if (x && colorOf(x) === foe && typeOf(x) !== 'k') n[typeOf(x)]++; } for (const x of pos.b) if (x && colorOf(x) === foe) have[typeOf(x)] = (have[typeOf(x)] || 0) + 1; let h = ''; for (const t of 'qrbnp') for (let i = have[t] || 0; i < n[t]; i++) h += pieceImg(foe === 'w' ? t.toUpperCase() : t, 'tk'); return `<span class="tkn">${h}</span>`; }
+export function taken(pos, c, from) { const n = { p: 8, n: 2, b: 2, r: 2, q: 1 }, foe = other(c), have = {}; if (from) { for (const t in n) n[t] = 0; for (const x of from.b) if (x && colorOf(x) === foe && typeOf(x) !== 'k') n[typeOf(x)]++; } for (const x of pos.b) if (x && colorOf(x) === foe) have[typeOf(x)] = (have[typeOf(x)] || 0) + 1; let h = ''; for (const t of 'qrbnp') for (let i = have[t] || 0; i < n[t]; i++) h += pieceImg(foe === 'w' ? t.toUpperCase() : t, 'tk'); const W = { p: 1, n: 3, b: 3, r: 5, q: 9 }; let d = 0; for (const x of pos.b) if (x && W[typeOf(x)]) d += W[typeOf(x)] * (colorOf(x) === c ? 1 : -1); return `<span class="tkn${h ? ' has' : ''}">${h}</span>${d > 0 ? `<b class="tkd" title="Worth more than the other side">+${d}</b>` : ''}`; }
 
 /** who has more, in words */
 export const lead = (pos, me) => { const b = pos.balance(me), a = Math.abs(b); return a < .5 ? 'You both have the same.' : `${b > 0 ? 'You have' : 'They have'} ${a < 2 ? 'a little more' : a < 5 ? 'clearly more' : 'much more'}.`; };

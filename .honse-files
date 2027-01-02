@@ -665,6 +665,7 @@ js/traplv.js
 js/ui.js
 js/variants.js
 js/voice.js
+js/whatif.js
 js/whatsnew.js
 js/wheel.js
 js/year.js

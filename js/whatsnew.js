@@ -3,6 +3,13 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-02a', t: 'Matches, a big step further', items: [
+    ['split', 'What if, made new', 'The futures lie on the board as numbered arrows. Tap one and it plays. Red is a trap', ['play']],
+    ['users', 'Other answers', 'In What if: see what people at their level really play there, and go on from it', ['play']],
+    ['list-checks', 'Plan', 'In What if: up to three things you can work on now', ['play']],
+    ['eye', 'Look at their pieces', 'Tap a piece of theirs: where it can go and what it can take', ['play']],
+    ['chart-line', 'The course of the match', 'The row with your moves shows after each move how good it looks for you', ['play']],
+  ] },
   { id: '2027-01-01zr', t: 'Arrows that think with you', items: [
     ['pencil', 'New arrows', 'Right mouse button. On the phone: the three dots, then Draw on the board. The colour shows what the move does', ['play']],
     ['list', 'Draw a whole plan', 'Your move, their answer, your next move. It gets numbers and stays while it comes true', ['play']],

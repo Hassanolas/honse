@@ -42,7 +42,7 @@ export class Board {
 
   /** show a position. o.move: the move that led here (animated), o.quiet: no sound */
   set(pos, o = {}) {
-    const m = o.move, old = this.pos; this.root.classList.toggle('slow', !!o.slow); this.pos = pos; if (!(this.early && m && this.sel >= 0 && m.to !== this.sel)) this.sel = -1; this.last = m ? [m.from, m.to] : o.last || null; this.badge = null; this.arrows = o.arrows || []; this.lit = o.lit || []; this.extra = {}; this.user = this.ink.next(m, old, pos); this.lz = null; this.ws = null; this.promoOff(); if (this.onpos) queueMicrotask(() => this.onpos());
+    const m = o.move, old = this.pos; this.root.classList.toggle('slow', !!o.slow); this.pos = pos; if (!(this.early && m && this.sel >= 0 && m.to !== this.sel)) this.sel = -1; this.last = m ? [m.from, m.to] : o.last || null; this.badge = null; this.arrows = o.arrows || []; this.lit = o.lit || []; this.extra = {}; this.spy = -1; this.user = this.ink.next(m, old, pos); this.lz = null; this.ws = null; this.promoOff(); if (this.onpos) queueMicrotask(() => this.onpos());
     const anim = o.anim !== false && !calm(), next = new Map(), now = performance.now(), quick = now - (this.tSet || 0) < 380; let show = null; this.tSet = now; if (this.act) this.act.end();
     if (m && old && this.els.has(m.from)) {
       const p = this.els.get(m.from), foe = m.enp ? m.to + (m.piece === 'P' ? -8 : 8) : m.to;
@@ -89,7 +89,7 @@ export class Board {
     if (this.plan) for (const s of this.plan) put(s, 'plan');
     if (this.sel >= 0) { put(this.sel, 'sel'); if (this.early) { for (const t of this.pos.dream(this.sel)) if (state.set.dots !== 0) put(t, 'dot'); } else if (this.o.dots !== false && state.set.dots !== 0) for (const m of this.pos.moves(this.sel)) if (!m.promo || m.promo === 'q') put(m.to, (m.cap ? 'cap' : 'dot') + (this.safe ? this.safe(this.pos, m) : '')); }
     if (this.cur >= 0) put(this.cur, 'cur');
-    this.mk.innerHTML = h; this.draw();
+    if (this.spy >= 0 && this.pos.b[this.spy]) { const s = this.spy; put(s, 'spy9'); for (const t of this.reach(s)) put(t, this.pos.b[t] ? 'rcb9' : 'rcd9'); } this.mk.innerHTML = h; this.draw();
     const b = this.badge; this.tops.innerHTML = b ? (() => { const [a, c] = this.xy(b.sq), k = CLASS[b.c]; return `<span class="bdg${a === 7 ? ' in' : ''}${c === 0 ? ' dn' : ''}" style="left:${(a + 1) * 12.5}%;top:${c * 12.5}%;background:${k.col}">${k.mark}</span>`; })() : ''; if (Z) this.tops.insertAdjacentHTML('beforeend', Z.tag.map(([s, t, c]) => { const [a, r] = this.xy(s); return `<div class="lzt ${c}" style="left:${a * 12.5}%;top:${r * 12.5}%"><span>${t}</span></div>`; }).join(''));
   }
   draw() {
@@ -119,6 +119,8 @@ export class Board {
   planned() { const p = this.plan; this.plan = null; this.pre = null; if (!p) return null; const m = this.pos.moves(p[0]).find(z => z.to === p[1] && (!z.promo || z.promo === 'q')); this.paint(); if (!m) snd('select'); return m || null; }
   goes(a, b) { return this.early ? (this.pos.dream(a).includes(b) ? [{ from: a, to: b, early: true }] : []) : this.pos.moves(a).filter(m => m.to === b); }
   can(s) { const p = this.pos && this.pos.b[s]; if (p && this.o.lock && this.o.lock(s)) return false; if (this.early) return !!p && colorOf(p) === this.pre; return p && this.free && (this.free === 'both' || this.free === colorOf(p)) && colorOf(p) === this.pos.turn && this.pos.moves(s).length > 0; }
+  /** where a piece of the side that is not to move could go */
+  reach(s) { const Q = this.pos.pass(), L = Q.moves(s).map(m => m.to); return [...new Set(L)]; }
   enable(c) { this.free = c; if (c && (this.plan || this.pre)) { this.plan = null; this.pre = null; } this.root.classList.toggle('on', !!c); if (!c) { this.sel = -1; this.paint(); } else if (this.sel >= 0) this.paint(); }
   down(e) {
     if (this.act) this.act.end();
@@ -127,7 +129,7 @@ export class Board {
     if (this.o.onTap && this.o.onTap(s) === true) return; if (e.pointerType === 'touch' && this.sel < 0 && !this.can(s)) this.press(e, drawn); if (this.early && this.plan) { this.plan = null; this.paint(); }
     if (this.want) { const w = this.want; $$('.sure', this.root).forEach(x => x.remove()); this.lit = []; if (s === w.to) return this.choose([w], true); this.want = null; const p = this.els.get(w.from); if (p) this.put(p, w.from); this.paint(); }
     if (this.sel >= 0 && s !== this.sel) { const m = this.goes(this.sel, s); if (m.length) { e.preventDefault(); return this.choose(m, false); } }
-    if (!this.can(s)) { if (this.sel >= 0) { this.sel = -1; this.paint(); } return; }
+    if (!this.can(s)) { const p = this.pos && this.pos.b && this.pos.b[s], sp = this.spy; this.spy = this.onspy && p && sp !== s && !this.early && this.free && colorOf(p) !== this.pos.turn ? s : -1; if (this.sel >= 0 || sp !== this.spy) { this.sel = -1; this.paint(); } if (this.spy >= 0) { snd('select'); this.onspy(s); } return; } this.spy = -1;
     e.preventDefault(); this.root.focus({ preventScroll: true }); const again = this.sel === s; this.sel = s; this.cur = -1; this.paint(); snd('select');
     const p = this.els.get(s), id = e.pointerId, r = this.root.getBoundingClientRect(), w = r.width / 8, touch = e.pointerType === 'touch', x0 = e.clientX, y0 = e.clientY; let moved = false;
     const mv = ev => { if (ev.pointerId !== id || state.set.grab === 'tap') return; if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return; moved = true; p.classList.add('drag'); const k = touch ? 1.7 : 1.12; p.style.transform = `translate(${ev.clientX - r.left - w / 2}px,${ev.clientY - r.top - w / 2 - (touch ? w * .75 : 0)}px) scale(${k})`; const o = this.at(ev); if (o !== this.over) { this.over = o; $('.over', this.mk)?.remove(); if (o >= 0) { const [a, b] = this.xy(o); this.mk.insertAdjacentHTML('beforeend', `<i class="over" style="transform:translate(${a * 100}%,${b * 100}%)"></i>`); } } };
