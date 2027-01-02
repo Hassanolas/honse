@@ -16,7 +16,8 @@ import { pic } from './cast.js';
 
 /** all judged matches of this player, the newest last */
 export const matches = () => [...((YOU && YOU.games) || []), ...state.games.map(g => getGame(g.id)).filter(g => g && g.steps && !g.duo && !((YOU && YOU.games) || []).some(y => y.date && y.date === g.date))].filter(g => g.steps.length > 8).sort((a, b) => (a.at || a.date * 1000) - (b.at || b.date * 1000));
-const idOf = g => String(g.id || g.url || g.date || g.at), when = g => new Date(g.at || g.date * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }), whoIs = g => { const b = botById(g.bot); return b ? b.name : 'chess.com'; };
+export const idOf = g => String(g.id || g.url || g.date || g.at), when = g => new Date(g.at || g.date * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+export const whoIs = g => { const b = botById(g.bot); return b ? b.name : 'chess.com'; };
 const shuffle = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 
 // ---------- who is winning?

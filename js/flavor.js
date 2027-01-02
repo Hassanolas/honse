@@ -1,4 +1,5 @@
 // The personal and playful layer of a game: goals, memory of earlier mistakes, roasts, references, combos.
+import { hidden } from './hidden.js';
 import { typeOf, colorOf, nameOf, rank, file, dist, other, VAL } from './chess.js';
 import { ref, roast, calm1 } from './talk.js';
 import { isRude } from './persona.js';
@@ -29,6 +30,7 @@ export function rage(n, level) {
 /** a reference that belongs to this move */
 export function flavor(G, n, mine) {
   const m = n.m, P = G.nodes[G.nodes.indexOf(n) - 1]?.pos; if (!P) return ''; const S = P.turn, t = typeOf(m.piece), k = (n.why && (n.why.kinds || [n.why.k])) || [], bad = BAD.includes(n.c), my = G.nodes.filter((x, i) => i && G.nodes[i - 1].pos.turn === G.me && x.c), i = my.indexOf(n), before = my[i - 1], rel = s => (S === 'w' ? rank(s) : 7 - rank(s));
+  const hd = hidden(G, n, mine, P); if (hd) { const x = ref(hd, true); if (x) return x; }
   if (P.full === 39 && !G.s39) { G.s39 = 1; return ref('n39', true); }
   if (mine && (G.combo || 0) >= 12 && !G.sFc && !bad) { G.sFc = 1; const x = ref('fullcombo', true); if (x) return x; } 
   if (m.enp) return ref(mine ? 'enpassantMe' : 'enpassant', true); 

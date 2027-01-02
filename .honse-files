@@ -563,9 +563,11 @@ js/grey.js
 js/grid.js
 js/gte.js
 js/guide.js
+js/habit.js
 js/heist.js
 js/heistlv.js
 js/heistrules.js
+js/hidden.js
 js/home.js
 js/honse.js
 js/icons.js
@@ -626,6 +628,7 @@ js/rooktalk.js
 js/rude.js
 js/said.js
 js/say.js
+js/scars.js
 js/scene.js
 js/seek.js
 js/setfx.js

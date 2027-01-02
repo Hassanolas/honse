@@ -3,6 +3,11 @@ import { sheet, icon, esc } from './ui.js';
 import { state, save } from './store.js';
 
 const NEWS = [
+  { id: '2027-01-02b', t: 'Your lost matches want to fight', items: [
+    ['brick-wall', 'The wall', 'Under My games: every match you lost is an opponent now. Beat them at the point where it went wrong', ['wall']],
+    ['heart', 'Three hearts', 'A mistake costs a heart, and the move goes back. Win, and the picture gets crossed out', ['wall']],
+    ['target', 'One habit per week', 'On Home: the mistake that costs you the most, one question against it, and after seven days the comparison', ['home']],
+  ] },
   { id: '2027-01-02a', t: 'Matches, a big step further', items: [
     ['split', 'What if, made new', 'The futures lie on the board as numbered arrows. Tap one and it plays. Red is a trap', ['play']],
     ['users', 'Other answers', 'In What if: see what people at their level really play there, and go on from it', ['play']],
